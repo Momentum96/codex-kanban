@@ -1,0 +1,279 @@
+:root {
+  color: #1b1f24;
+  background: #f6f7f4;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+  border: 1px solid #b7bcb4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1b1f24;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: #476650;
+}
+
+input,
+textarea {
+  width: 100%;
+  border: 1px solid #b7bcb4;
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: #ffffff;
+  color: #1b1f24;
+}
+
+textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.topbar h1,
+.detail-stack h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #5b625c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.primary-button,
+.task-form button,
+.comment-form button {
+  background: #263b2c;
+  color: #ffffff;
+  border-color: #263b2c;
+}
+
+.workbench {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.task-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+
+.task-form span,
+.comment-form span {
+  display: block;
+  margin-bottom: 4px;
+  color: #4a514b;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.notice {
+  margin: 0;
+  color: #4a514b;
+  font-size: 14px;
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(220px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.board-column {
+  min-height: 260px;
+  border: 1px solid #d5d9d0;
+  border-radius: 8px;
+  background: #fbfbf8;
+  padding: 10px;
+}
+
+.board-column header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.board-column h2,
+.detail-stack h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.board-column header span {
+  min-width: 28px;
+  border-radius: 999px;
+  background: #e6ece4;
+  padding: 3px 8px;
+  text-align: center;
+}
+
+.card-list,
+.detail-stack,
+.run-list {
+  display: grid;
+  gap: 10px;
+}
+
+.task-card,
+.run-card,
+.spec-box {
+  border: 1px solid #d7dbd2;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 10px;
+}
+
+.task-card.selected {
+  border-color: #476650;
+}
+
+.card-open {
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.card-open strong,
+.card-open span,
+.run-card span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.card-open span,
+.muted,
+.run-card span,
+.timeline span {
+  color: #606962;
+  font-size: 13px;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.card-actions button {
+  min-height: 36px;
+  padding: 6px 10px;
+}
+
+.detail-panel {
+  margin-top: 16px;
+  border-top: 2px solid #d5d9d0;
+  padding-top: 16px;
+}
+
+.detail-stack p {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.mini-list strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.mini-list ul,
+.timeline {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.mini-list li,
+.timeline li {
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.comment-form {
+  display: grid;
+  gap: 10px;
+}
+
+@media (min-width: 820px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-areas:
+      "top top"
+      "tools detail"
+      "board detail";
+    gap: 0 18px;
+    padding: 24px;
+  }
+
+  .topbar {
+    grid-area: top;
+  }
+
+  .workbench {
+    grid-area: tools;
+  }
+
+  .board-grid {
+    grid-area: board;
+  }
+
+  .detail-panel {
+    grid-area: detail;
+    margin-top: 0;
+    border-top: 0;
+    border-left: 2px solid #d5d9d0;
+    padding: 0 0 0 18px;
+  }
+
+  .task-form {
+    grid-template-columns: minmax(180px, 260px) minmax(240px, 1fr) 110px;
+  }
+}

@@ -1,0 +1,15 @@
+PASS dashboard smoke url=http://127.0.0.1:5173/
+manual-channel=browser use with Chrome Playwright
+page.fill('[name="title"]','Update README') PASS
+page.fill('[name="body"]','Clean copy') PASS
+page.click('text=Create') PASS
+page.click('[data-testid="move-triage"]') PASS
+page.click('text=Run dispatch') triage PASS
+page.click('text=Run dispatch') executor PASS
+desktop=/Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashboard.png
+mobile=/Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashboard-mobile.png
+cleanup=browser closed
+cleanup=vite closed
+cleanup=api closed
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-smoke-GThTEm
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-injected if present

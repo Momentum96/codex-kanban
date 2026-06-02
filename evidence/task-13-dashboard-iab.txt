@@ -1,0 +1,8 @@
+PASS in-app Browser opened http://127.0.0.1:5173/
+heading Board count=1
+button Create count=1
+button Run dispatch count=1
+artifact=evidence/task-13-dashboard-iab.png
+cleanup=terminated PID 49137 on 127.0.0.1:5173
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-iab-RmQJXn
+cleanup=removed /tmp/ck-dashboard-iab-state.json
