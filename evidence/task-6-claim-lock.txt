@@ -1,0 +1,13 @@
+
+> @codex-kanban/core@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/core
+> vitest run -- --run claim-lock
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/core
+
+
+ Test Files  3 passed (3)
+      Tests  8 passed (8)
+   Start at  15:22:11
+   Duration  139ms (transform 45ms, setup 0ms, import 85ms, tests 13ms, environment 0ms)
+

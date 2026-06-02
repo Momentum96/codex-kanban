@@ -1,0 +1,13 @@
+Scenario: Competing dispatcher cannot double-claim
+initialized board at /tmp/ck-dispatch-race-qa/board.db
+{"id":"t_f367870501ac","title":"Race","body":"single claim","status":"triage","spec_json":null,"created_at":"2026-06-02T06:21:57.269Z","updated_at":"2026-06-02T06:21:57.660Z"}
+status-a=1
+database is locked
+status-b=0
+{"processed":[{"taskId":"t_f367870501ac","runId":"r_df7aeee799f5","role":"triage","finalStatus":"todo","runStatus":"succeeded"}]}
+[{"id":"r_df7aeee799f5","task_id":"t_f367870501ac","role":"triage","status":"succeeded","started_at":"2026-06-02T06:21:58.062Z","heartbeat_at":"2026-06-02T06:21:58.062Z","finished_at":"2026-06-02T06:21:58.375Z","metadata_json":"{\"fixture\":\"slow-success\",\"reason\":\"fake worker slow success\"}"}]
+{"id":"t_f367870501ac","title":"Race","body":"single claim","status":"todo","spec_json":null,"created_at":"2026-06-02T06:21:57.269Z","updated_at":"2026-06-02T06:21:58.375Z"}
+run_count=1
+task_status=todo
+PASS competing dispatchers produced one owned run and no DB corruption
+cleanup: removed /tmp/ck-dispatch-race-qa /tmp/ck-dispatch-race-a.out /tmp/ck-dispatch-race-b.out

@@ -1,0 +1,13 @@
+
+> @codex-kanban/cli@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/cli
+> vitest run -- --run dispatch
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/cli
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  15:22:11
+   Duration  3.29s (transform 14ms, setup 0ms, import 20ms, tests 3.16s, environment 0ms)
+

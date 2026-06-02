@@ -1,0 +1,60 @@
+
+> @codex-kanban/cli@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/cli
+> vitest run -- --run dispatch
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/cli
+
+ ❯ src/index.test.ts (10 tests | 2 failed) 2142ms
+     × dispatches one triage task with fake codex and leaves another triage task unclaimed 398ms
+     × runs tail returns task run rows and fake timeout routes to review_needed 231ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/index.test.ts > cli dispatch operations > dispatches one triage task with fake codex and leaves another triage task unclaimed
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/index.test.ts:237:29
+    235|
+    236|     const dispatch = runCli(["dispatch", "--home", home, "--fake-codex…
+    237|     expect(dispatch.status).toBe(0);
+       |                             ^
+    238|     const payload = JSON.parse(dispatch.stdout) as { processed: Array<…
+    239|     expect(payload.processed).toEqual([expect.objectContaining({ taskI…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/index.test.ts > cli dispatch operations > runs tail returns task run rows and fake timeout routes to review_needed
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/index.test.ts:276:29
+    274|       "--json"
+    275|     ]);
+    276|     expect(dispatch.status).toBe(0);
+       |                             ^
+    277|
+    278|     const shown = JSON.parse(runCli(["task", "show", "--home", home, "…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  15:12:55
+   Duration  2.25s (transform 12ms, setup 0ms, import 18ms, tests 2.14s, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/packages/cli:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/cli@0.1.0 test: `vitest run -- --run dispatch`
+Exit status 1

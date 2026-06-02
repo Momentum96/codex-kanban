@@ -1,0 +1,72 @@
+
+> @codex-kanban/core@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/core
+> vitest run -- --run claim-lock
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/core
+
+ ❯ src/claim-lock.test.ts (4 tests | 4 failed) 8ms
+     × claim-lock moves one eligible task to running and prevents double claim 4ms
+     × claim-lock heartbeat extends run heartbeat and lock expiry 1ms
+     × claim-lock expired lock returns task to original status and writes an event 0ms
+     × claim-lock finishRun routes timeout to review_needed with metadata 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/claim-lock.test.ts > claim-lock > claim-lock moves one eligible task to running and prevents double claim
+TypeError: claimNextTask is not a function
+ ❯ src/claim-lock.test.ts:23:24
+     21|     transitionTask(board, { taskId: task.id, to: "triage", actor: "tes…
+     22|
+     23|     const firstClaim = claimNextTask(board, {
+       |                        ^
+     24|       owner: "dispatcher-a",
+     25|       eligibleStatuses: ["triage"],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/claim-lock.test.ts > claim-lock > claim-lock heartbeat extends run heartbeat and lock expiry
+TypeError: claimNextTask is not a function
+ ❯ src/claim-lock.test.ts:48:19
+     46|     applyMigrations(board);
+     47|     const task = createTask(board, { title: "Execute me", body: "Need …
+     48|     const claim = claimNextTask(board, {
+       |                   ^
+     49|       owner: "dispatcher",
+     50|       eligibleStatuses: ["todo"],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/claim-lock.test.ts > claim-lock > claim-lock expired lock returns task to original status and writes an event
+TypeError: claimNextTask is not a function
+ ❯ src/claim-lock.test.ts:69:19
+     67|     applyMigrations(board);
+     68|     const task = createTask(board, { title: "Retry me", body: "Stale l…
+     69|     const claim = claimNextTask(board, {
+       |                   ^
+     70|       owner: "dispatcher",
+     71|       eligibleStatuses: ["todo"],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/claim-lock.test.ts > claim-lock > claim-lock finishRun routes timeout to review_needed with metadata
+TypeError: claimNextTask is not a function
+ ❯ src/claim-lock.test.ts:91:19
+     89|     applyMigrations(board);
+     90|     const task = createTask(board, { title: "Timeout", body: "Fake tim…
+     91|     const claim = claimNextTask(board, {
+       |                   ^
+     92|       owner: "dispatcher",
+     93|       eligibleStatuses: ["todo"],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  4 failed | 3 passed (7)
+   Start at  15:10:33
+   Duration  160ms (transform 46ms, setup 0ms, import 79ms, tests 16ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/packages/core:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/core@0.1.0 test: `vitest run -- --run claim-lock`
+Exit status 1

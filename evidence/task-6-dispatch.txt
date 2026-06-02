@@ -1,0 +1,10 @@
+Scenario: One-shot dispatch claims one triage task
+initialized board at /tmp/ck-dispatch-qa/board.db
+{"id":"t_f3f5c1703e4f","title":"Triage A","body":"A","status":"triage","spec_json":null,"created_at":"2026-06-02T06:20:16.233Z","updated_at":"2026-06-02T06:20:17.006Z"}
+{"id":"t_6fa3f965148f","title":"Triage B","body":"B","status":"triage","spec_json":null,"created_at":"2026-06-02T06:20:16.618Z","updated_at":"2026-06-02T06:20:17.388Z"}
+{"processed":[{"taskId":"t_f3f5c1703e4f","runId":"r_9a01931f5764","role":"triage","finalStatus":"todo","runStatus":"succeeded"}]}
+first_status=todo
+second_status=triage
+run_count=1
+PASS one-shot dispatch claimed exactly one triage task
+cleanup: removed /tmp/ck-dispatch-qa

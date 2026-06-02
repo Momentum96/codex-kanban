@@ -10,7 +10,7 @@
     "typecheck": "node scripts/lint.mjs && tsc -b --pretty false",
     "test": "vitest run",
     "test:e2e": "node scripts/e2e-placeholder.mjs",
-    "ck": "pnpm --filter @codex-kanban/cli ck",
+    "ck": "pnpm --filter @codex-kanban/cli ck --",
     "mcp:smoke": "node scripts/mcp-smoke.mjs",
     "dashboard:smoke": "node scripts/dashboard-smoke.mjs",
     "package:check": "node scripts/package-check.mjs"

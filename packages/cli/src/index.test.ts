@@ -26,11 +26,13 @@ function createTempHome() {
 }
 
 beforeAll(() => {
-  const result = spawnSync("pnpm", ["--filter", "@codex-kanban/cli", "build"], {
-    cwd: repoRoot,
-    encoding: "utf8"
-  });
-  expect(result.status, result.stderr || result.stdout).toBe(0);
+  for (const pkg of ["@codex-kanban/core", "@codex-kanban/cli"]) {
+    const result = spawnSync("pnpm", ["--filter", pkg, "exec", "tsc", "-b", "--force"], {
+      cwd: repoRoot,
+      encoding: "utf8"
+    });
+    expect(result.status, result.stderr || result.stdout).toBe(0);
+  }
 });
 
 describe("cli baseline", () => {
@@ -223,3 +225,91 @@ describe("cli board operations", () => {
     rmSync(home, { recursive: true, force: true });
   });
 });
+
+describe("cli dispatch operations", () => {
+  it("dispatches one triage task with fake codex and leaves another triage task unclaimed", () => {
+    const home = createTempHome();
+    expect(runCli(["board", "init", "--home", home]).status).toBe(0);
+    const first = createTaskInHome(home, "Triage A", "A");
+    const second = createTaskInHome(home, "Triage B", "B");
+    expect(runCli(["task", "move", "--home", home, "--id", first, "--to", "triage", "--json"]).status).toBe(0);
+    expect(runCli(["task", "move", "--home", home, "--id", second, "--to", "triage", "--json"]).status).toBe(0);
+
+    const dispatch = runCli(["dispatch", "--home", home, "--fake-codex", "--max", "1", "--once", "--json"]);
+    expect(dispatch.status).toBe(0);
+    const payload = JSON.parse(dispatch.stdout) as { processed: Array<{ taskId: string; runStatus: string }> };
+    expect(payload.processed).toEqual([expect.objectContaining({ taskId: first, runStatus: "succeeded" })]);
+
+    const firstShown = JSON.parse(runCli(["task", "show", "--home", home, "--id", first, "--json"]).stdout) as {
+      status: string;
+    };
+    const secondShown = JSON.parse(runCli(["task", "show", "--home", home, "--id", second, "--json"]).stdout) as {
+      status: string;
+    };
+    expect(firstShown.status).toBe("todo");
+    expect(secondShown.status).toBe("triage");
+
+    const runs = JSON.parse(runCli(["task", "runs", "--home", home, "--id", first, "--json"]).stdout) as Array<{
+      status: string;
+    }>;
+    expect(runs).toEqual([expect.objectContaining({ status: "succeeded" })]);
+
+    rmSync(home, { recursive: true, force: true });
+  });
+
+  it("runs tail returns task run rows and fake timeout routes to review_needed", () => {
+    const home = createTempHome();
+    expect(runCli(["board", "init", "--home", home]).status).toBe(0);
+    const task = createTaskInHome(home, "Timeout task", "timeout");
+    setTaskStatus(home, task, "todo");
+
+    const dispatch = runCli([
+      "dispatch",
+      "--home",
+      home,
+      "--fake-codex",
+      "--fixture",
+      "timeout",
+      "--max",
+      "1",
+      "--once",
+      "--json"
+    ]);
+    expect(dispatch.status).toBe(0);
+
+    const shown = JSON.parse(runCli(["task", "show", "--home", home, "--id", task, "--json"]).stdout) as {
+      status: string;
+    };
+    expect(shown.status).toBe("review_needed");
+
+    const tail = runCli(["runs", "tail", "--home", home, "--json"]);
+    expect(tail.status).toBe(0);
+    expect(JSON.parse(tail.stdout)).toEqual([
+      expect.objectContaining({ task_id: task, status: "timed_out", metadata_json: expect.stringContaining("timeout") })
+    ]);
+
+    rmSync(home, { recursive: true, force: true });
+  });
+});
+
+function createTaskInHome(home: string, title: string, body: string): string {
+  const created = runCli(["task", "create", "--home", home, "--title", title, "--body", body, "--json"]);
+  expect(created.status, created.stderr).toBe(0);
+  const task = JSON.parse(created.stdout) as { id: string };
+  return task.id;
+}
+
+function setTaskStatus(home: string, taskId: string, status: string): void {
+  const sqlite = spawnSync(
+    process.execPath,
+    [
+      "-e",
+      "const { DatabaseSync } = require('node:sqlite'); const db = new DatabaseSync(process.argv[1]); db.prepare('UPDATE tasks SET status = ? WHERE id = ?').run(process.argv[3], process.argv[2]);",
+      join(home, "board.db"),
+      taskId,
+      status
+    ],
+    { encoding: "utf8" }
+  );
+  expect(sqlite.status, sqlite.stderr).toBe(0);
+}

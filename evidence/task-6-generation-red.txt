@@ -1,0 +1,68 @@
+
+> @codex-kanban/core@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/core
+> vitest run -- --run claim-lock
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/core
+
+ ❯ src/claim-lock.test.ts (5 tests | 1 failed) 10ms
+     × claim-lock can ignore tasks updated after the dispatcher generation started 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/claim-lock.test.ts > claim-lock > claim-lock can ignore tasks updated after the dispatcher generation started
+AssertionError: expected { task: { …(7) }, run: { …(8) }, …(1) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "lock": {
+    "claimed_at": "2026-01-01T00:00:00.003Z",
+    "expires_at": "2026-01-01T00:01:00.003Z",
+    "owner": "dispatcher-b",
+    "previous_status": "todo",
+    "run_id": "r_8cad82524e8c",
+    "task_id": "t_4dad20db5844",
+  },
+  "run": {
+    "finished_at": null,
+    "heartbeat_at": "2026-01-01T00:00:00.003Z",
+    "id": "r_8cad82524e8c",
+    "metadata_json": null,
+    "role": "executor",
+    "started_at": "2026-01-01T00:00:00.003Z",
+    "status": "running",
+    "task_id": "t_4dad20db5844",
+  },
+  "task": {
+    "body": "Do not process twice",
+    "created_at": "2026-06-02T06:19:22.099Z",
+    "id": "t_4dad20db5844",
+    "spec_json": null,
+    "status": "running",
+    "title": "Race",
+    "updated_at": "2026-01-01T00:00:00.003Z",
+  },
+}
+
+ ❯ src/claim-lock.test.ts:147:25
+    145|     });
+    146|
+    147|     expect(secondClaim).toBeNull();
+       |                         ^
+    148|     expect(getTask(board, task.id)?.status).toBe("todo");
+    149|     expect(listTaskRuns(board, task.id)).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 7 passed (8)
+   Start at  15:19:21
+   Duration  150ms (transform 50ms, setup 0ms, import 85ms, tests 16ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/packages/core:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/core@0.1.0 test: `vitest run -- --run claim-lock`
+Exit status 1

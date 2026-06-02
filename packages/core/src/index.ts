@@ -38,6 +38,26 @@ export interface TaskEvent {
   created_at: string;
 }
 
+export interface TaskRun {
+  id: string;
+  task_id: string;
+  role: string;
+  status: string;
+  started_at: string;
+  heartbeat_at: string | null;
+  finished_at: string | null;
+  metadata_json: string | null;
+}
+
+export interface TaskLock {
+  task_id: string;
+  run_id: string;
+  owner: string;
+  claimed_at: string;
+  expires_at: string;
+  previous_status: TaskStatus;
+}
+
 export interface CreateTaskInput {
   title: string;
   body: string;
@@ -49,6 +69,51 @@ export interface TransitionTaskInput {
   to: TaskStatus;
   actor: string;
   message?: string;
+}
+
+export interface ClaimNextTaskInput {
+  owner: string;
+  eligibleStatuses: TaskStatus[];
+  lockTtlMs: number;
+  now?: Date;
+  notUpdatedAfter?: Date;
+}
+
+export interface ClaimResult {
+  task: Task;
+  run: TaskRun;
+  lock: TaskLock;
+}
+
+export interface HeartbeatRunInput {
+  runId: string;
+  owner: string;
+  lockTtlMs: number;
+  now?: Date;
+}
+
+export interface HeartbeatResult {
+  run: TaskRun;
+  lock: TaskLock;
+}
+
+export interface ExpireStaleLocksInput {
+  now?: Date;
+}
+
+export interface FinishRunInput {
+  runId: string;
+  taskId: string;
+  owner: string;
+  finalStatus: Extract<TaskStatus, "todo" | "done" | "review_needed" | "blocked">;
+  runStatus: "succeeded" | "failed" | "timed_out" | "blocked";
+  metadata?: Record<string, unknown>;
+  now?: Date;
+}
+
+export interface FinishRunResult {
+  task: Task;
+  run: TaskRun;
 }
 
 const REQUIRED_TABLES = [
@@ -156,7 +221,8 @@ export function applyMigrations(db: DatabaseSync): void {
       run_id TEXT NOT NULL,
       owner TEXT NOT NULL,
       claimed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-      expires_at TEXT NOT NULL
+      expires_at TEXT NOT NULL,
+      previous_status TEXT NOT NULL CHECK (previous_status IN ('backlog', 'triage', 'todo', 'running', 'done', 'review_needed', 'blocked', 'archived'))
     );
 
     CREATE TABLE IF NOT EXISTS settings (
@@ -213,6 +279,198 @@ export function listTaskEvents(db: DatabaseSync, taskId: string): TaskEvent[] {
     .map((row) => rowToTaskEvent(row as Record<string, unknown>));
 }
 
+export function listTaskRuns(db: DatabaseSync, taskId: string): TaskRun[] {
+  return db
+    .prepare("SELECT * FROM task_runs WHERE task_id = ? ORDER BY started_at ASC, id ASC")
+    .all(taskId)
+    .map((row) => rowToTaskRun(row as Record<string, unknown>));
+}
+
+export function claimNextTask(db: DatabaseSync, input: ClaimNextTaskInput): ClaimResult | null {
+  if (input.eligibleStatuses.length === 0) {
+    throw new Error("CK_CLAIM_NO_ELIGIBLE_STATUSES");
+  }
+  for (const status of input.eligibleStatuses) {
+    assertStatus(status);
+  }
+
+  const now = input.now ?? new Date();
+  const claimedAt = iso(now);
+  const expiresAt = iso(new Date(now.getTime() + input.lockTtlMs));
+  const placeholders = input.eligibleStatuses.map(() => "?").join(", ");
+  const updatedCutoff = input.notUpdatedAfter ? iso(input.notUpdatedAfter) : null;
+  const updatedFilter = updatedCutoff ? "AND updated_at <= ?" : "";
+  const queryValues = updatedCutoff ? [...input.eligibleStatuses, updatedCutoff] : input.eligibleStatuses;
+  const taskRow = db
+    .prepare(
+      `SELECT * FROM tasks
+       WHERE status IN (${placeholders})
+       ${updatedFilter}
+       ORDER BY created_at ASC, id ASC
+       LIMIT 1`
+    )
+    .get(...queryValues);
+
+  if (!taskRow) {
+    return null;
+  }
+
+  const task = rowToTask(taskRow as Record<string, unknown>);
+  const role = task.status === "triage" ? "triage" : "executor";
+  const runId = `r_${randomId()}`;
+
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const stillEligible = db
+      .prepare(`SELECT * FROM tasks WHERE id = ? AND status IN (${placeholders}) ${updatedFilter}`)
+      .get(task.id, ...queryValues);
+    if (!stillEligible) {
+      db.exec("COMMIT");
+      return null;
+    }
+    const previous = rowToTask(stillEligible as Record<string, unknown>);
+
+    db.prepare(
+      "UPDATE tasks SET status = ?, updated_at = ? WHERE id = ?"
+    ).run("running", claimedAt, previous.id);
+    db.prepare(
+      "INSERT INTO task_runs (id, task_id, role, status, started_at, heartbeat_at) VALUES (?, ?, ?, ?, ?, ?)"
+    ).run(runId, previous.id, role, "running", claimedAt, claimedAt);
+    db.prepare(
+      "INSERT INTO task_locks (task_id, run_id, owner, claimed_at, expires_at, previous_status) VALUES (?, ?, ?, ?, ?, ?)"
+    ).run(previous.id, runId, input.owner, claimedAt, expiresAt, previous.status);
+    insertEvent(db, {
+      taskId: previous.id,
+      type: "task_claimed",
+      actor: input.owner,
+      fromStatus: previous.status,
+      toStatus: "running",
+      message: `claimed by ${input.owner}`,
+      data: { runId, role, expiresAt }
+    });
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+
+  const updatedTask = getTask(db, task.id);
+  const run = getRun(db, runId);
+  const lock = getLock(db, task.id);
+  if (!updatedTask || !run || !lock) {
+    throw new Error(`CK_CLAIM_INCONSISTENT_STATE: ${task.id}`);
+  }
+
+  return { task: updatedTask, run, lock };
+}
+
+export function heartbeatRun(db: DatabaseSync, input: HeartbeatRunInput): HeartbeatResult {
+  const run = requireRun(db, input.runId);
+  const lock = requireLock(db, run.task_id);
+  if (lock.owner !== input.owner) {
+    throw new Error(`CK_LOCK_OWNER_MISMATCH: ${input.owner}`);
+  }
+
+  const now = input.now ?? new Date();
+  const heartbeatAt = iso(now);
+  const expiresAt = iso(new Date(now.getTime() + input.lockTtlMs));
+  db.prepare("UPDATE task_runs SET heartbeat_at = ? WHERE id = ?").run(heartbeatAt, input.runId);
+  db.prepare("UPDATE task_locks SET expires_at = ? WHERE task_id = ?").run(expiresAt, run.task_id);
+
+  const updatedRun = requireRun(db, input.runId);
+  const updatedLock = requireLock(db, run.task_id);
+  return { run: updatedRun, lock: updatedLock };
+}
+
+export function expireStaleLocks(db: DatabaseSync, input: ExpireStaleLocksInput = {}): ClaimResult[] {
+  const now = iso(input.now ?? new Date());
+  const rows = db.prepare("SELECT * FROM task_locks WHERE expires_at <= ? ORDER BY claimed_at ASC").all(now);
+  const expired: ClaimResult[] = [];
+
+  for (const row of rows) {
+    const lock = rowToTaskLock(row as Record<string, unknown>);
+    const run = requireRun(db, lock.run_id);
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      db.prepare("UPDATE tasks SET status = ?, updated_at = ? WHERE id = ?").run(
+        lock.previous_status,
+        now,
+        lock.task_id
+      );
+      db.prepare("UPDATE task_runs SET status = ?, finished_at = ?, metadata_json = ? WHERE id = ?").run(
+        "expired",
+        now,
+        JSON.stringify({ reason: "lock_expired" }),
+        lock.run_id
+      );
+      db.prepare("DELETE FROM task_locks WHERE task_id = ?").run(lock.task_id);
+      insertEvent(db, {
+        taskId: lock.task_id,
+        type: "lock_expired",
+        actor: lock.owner,
+        fromStatus: "running",
+        toStatus: lock.previous_status,
+        message: `lock expired for ${lock.owner}`,
+        data: { runId: lock.run_id }
+      });
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+
+    const task = requireTask(db, lock.task_id);
+    expired.push({ task, run: { ...run, status: "expired", finished_at: now }, lock });
+  }
+
+  return expired;
+}
+
+export function finishRun(db: DatabaseSync, input: FinishRunInput): FinishRunResult {
+  const run = requireRun(db, input.runId);
+  const lock = requireLock(db, input.taskId);
+  if (run.task_id !== input.taskId) {
+    throw new Error(`CK_RUN_TASK_MISMATCH: ${input.runId}`);
+  }
+  if (lock.run_id !== input.runId || lock.owner !== input.owner) {
+    throw new Error(`CK_LOCK_OWNER_MISMATCH: ${input.owner}`);
+  }
+  assertStatus(input.finalStatus);
+
+  const now = iso(input.now ?? new Date());
+  const metadata = JSON.stringify(input.metadata ?? {});
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.prepare("UPDATE tasks SET status = ?, updated_at = ? WHERE id = ?").run(
+      input.finalStatus,
+      now,
+      input.taskId
+    );
+    db.prepare("UPDATE task_runs SET status = ?, finished_at = ?, metadata_json = ? WHERE id = ?").run(
+      input.runStatus,
+      now,
+      metadata,
+      input.runId
+    );
+    db.prepare("DELETE FROM task_locks WHERE task_id = ?").run(input.taskId);
+    insertEvent(db, {
+      taskId: input.taskId,
+      type: "run_finished",
+      actor: input.owner,
+      fromStatus: "running",
+      toStatus: input.finalStatus,
+      message: input.runStatus,
+      data: { runId: input.runId, runStatus: input.runStatus, metadata: input.metadata ?? {} }
+    });
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+
+  return { task: requireTask(db, input.taskId), run: requireRun(db, input.runId) };
+}
+
 export function transitionTask(db: DatabaseSync, input: TransitionTaskInput): Task {
   assertStatus(input.to);
 
@@ -230,17 +488,14 @@ export function transitionTask(db: DatabaseSync, input: TransitionTaskInput): Ta
     db.prepare(
       "UPDATE tasks SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?"
     ).run(input.to, input.taskId);
-    db.prepare(
-      "INSERT INTO task_events (id, task_id, type, actor, from_status, to_status, message) VALUES (?, ?, ?, ?, ?, ?, ?)"
-    ).run(
-      `e_${randomUUID().replaceAll("-", "").slice(0, 12)}`,
-      input.taskId,
-      "status_changed",
-      input.actor,
-      current.status,
-      input.to,
-      input.message ?? null
-    );
+    insertEvent(db, {
+      taskId: input.taskId,
+      type: "status_changed",
+      actor: input.actor,
+      fromStatus: current.status,
+      toStatus: input.to,
+      message: input.message ?? null
+    });
     db.exec("COMMIT");
   } catch (error) {
     db.exec("ROLLBACK");
@@ -252,6 +507,66 @@ export function transitionTask(db: DatabaseSync, input: TransitionTaskInput): Ta
     throw new Error(`CK_TASK_NOT_FOUND_AFTER_TRANSITION: ${input.taskId}`);
   }
   return updated;
+}
+
+function requireTask(db: DatabaseSync, taskId: string): Task {
+  const task = getTask(db, taskId);
+  if (!task) {
+    throw new Error(`CK_TASK_NOT_FOUND: ${taskId}`);
+  }
+  return task;
+}
+
+function getRun(db: DatabaseSync, runId: string): TaskRun | null {
+  const row = db.prepare("SELECT * FROM task_runs WHERE id = ?").get(runId);
+  return row ? rowToTaskRun(row as Record<string, unknown>) : null;
+}
+
+function requireRun(db: DatabaseSync, runId: string): TaskRun {
+  const run = getRun(db, runId);
+  if (!run) {
+    throw new Error(`CK_RUN_NOT_FOUND: ${runId}`);
+  }
+  return run;
+}
+
+function getLock(db: DatabaseSync, taskId: string): TaskLock | null {
+  const row = db.prepare("SELECT * FROM task_locks WHERE task_id = ?").get(taskId);
+  return row ? rowToTaskLock(row as Record<string, unknown>) : null;
+}
+
+function requireLock(db: DatabaseSync, taskId: string): TaskLock {
+  const lock = getLock(db, taskId);
+  if (!lock) {
+    throw new Error(`CK_LOCK_NOT_FOUND: ${taskId}`);
+  }
+  return lock;
+}
+
+function insertEvent(
+  db: DatabaseSync,
+  input: {
+    taskId: string;
+    type: string;
+    actor: string;
+    fromStatus: TaskStatus | null;
+    toStatus: TaskStatus | null;
+    message?: string | null;
+    data?: Record<string, unknown>;
+  }
+): void {
+  db.prepare(
+    "INSERT INTO task_events (id, task_id, type, actor, from_status, to_status, message, data_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+  ).run(
+    `e_${randomId()}`,
+    input.taskId,
+    input.type,
+    input.actor,
+    input.fromStatus,
+    input.toStatus,
+    input.message ?? null,
+    input.data ? JSON.stringify(input.data) : null
+  );
 }
 
 export function canTransition(from: TaskStatus, to: TaskStatus): boolean {
@@ -304,4 +619,36 @@ function nullableStatus(value: unknown): TaskStatus | null {
   }
   assertStatus(String(value));
   return value as TaskStatus;
+}
+
+function rowToTaskRun(row: Record<string, unknown>): TaskRun {
+  return {
+    id: String(row.id),
+    task_id: String(row.task_id),
+    role: String(row.role),
+    status: String(row.status),
+    started_at: String(row.started_at),
+    heartbeat_at: nullableString(row.heartbeat_at),
+    finished_at: nullableString(row.finished_at),
+    metadata_json: nullableString(row.metadata_json)
+  };
+}
+
+function rowToTaskLock(row: Record<string, unknown>): TaskLock {
+  return {
+    task_id: String(row.task_id),
+    run_id: String(row.run_id),
+    owner: String(row.owner),
+    claimed_at: String(row.claimed_at),
+    expires_at: String(row.expires_at),
+    previous_status: nullableStatus(row.previous_status) ?? "todo"
+  };
+}
+
+function iso(date: Date): string {
+  return date.toISOString();
+}
+
+function randomId(): string {
+  return randomUUID().replaceAll("-", "").slice(0, 12);
 }

@@ -5,9 +5,12 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import {
   applyMigrations,
+  claimNextTask,
   createTask,
   describeCore,
+  finishRun,
   getTask,
+  listTaskRuns as listCoreTaskRuns,
   listTaskEvents,
   listTables,
   transitionTask,
@@ -19,6 +22,12 @@ type ParsedArgs = {
   command: string[];
   home: string | null;
   json: boolean;
+};
+type DispatchOutcome = {
+  finalStatus: "todo" | "done" | "review_needed" | "blocked";
+  runStatus: "succeeded" | "failed" | "timed_out" | "blocked";
+  metadata: Record<string, unknown>;
+  delayMs?: number;
 };
 
 const version = "0.1.0";
@@ -147,12 +156,47 @@ function runCommand(parsed: ParsedArgs): CommandResult {
 
   if (group === "task" && action === "runs") {
     const args = parseNamedArgs(rest);
-    const rows = listTaskRuns(db, requireValue(args.id, "--id"));
+    const rows = listCoreTaskRuns(db, requireValue(args.id, "--id"));
     if (parsed.json) {
       printJson(rows);
     } else {
       for (const row of rows) {
         console.log(`${row.id}\t${row.status}\t${row.role}`);
+      }
+    }
+    return { code: 0 };
+  }
+
+  if (group === "runs" && action === "tail") {
+    const rows = listAllRuns(db);
+    if (parsed.json) {
+      printJson(rows);
+    } else {
+      for (const row of rows) {
+        console.log(`${row.id}\t${row.task_id}\t${row.status}\t${row.role}`);
+      }
+    }
+    return { code: 0 };
+  }
+
+  if (group === "dispatch") {
+    const args = parseNamedArgs(rest);
+    if (!hasFlag(parsed.command, "--fake-codex")) {
+      throw new Error("CK_DISPATCH_REQUIRES_FAKE_CODEX: pass --fake-codex until live worker runtime is implemented");
+    }
+    if (!hasFlag(parsed.command, "--once")) {
+      throw new Error("CK_DISPATCH_REQUIRES_ONCE: pass --once to avoid daemon mode in MVP");
+    }
+    const processed = dispatchOnce(db, {
+      max: parsePositiveInt(args.max ?? "1", "--max"),
+      owner: "cli-dispatcher",
+      fixture: args.fixture ?? "success"
+    });
+    if (parsed.json) {
+      printJson({ processed });
+    } else {
+      for (const item of processed) {
+        console.log(`${item.taskId}\t${item.runId}\t${item.finalStatus}\t${item.runStatus}`);
       }
     }
     return { code: 0 };
@@ -210,10 +254,19 @@ function parseNamedArgs(args: string[]): Record<string, string | null> {
     if (!token.startsWith("--")) {
       continue;
     }
-    values[token.slice(2)] = args[index + 1] ?? null;
+    const next = args[index + 1];
+    if (!next || next.startsWith("--")) {
+      values[token.slice(2)] = null;
+      continue;
+    }
+    values[token.slice(2)] = next;
     index += 1;
   }
   return values;
+}
+
+function hasFlag(args: string[], flag: string): boolean {
+  return args.includes(flag);
 }
 
 function openBoardDb(home: string): DatabaseSync {
@@ -261,10 +314,10 @@ function addComment(db: DatabaseSync, taskId: string, author: string, body: stri
   }
 }
 
-function listTaskRuns(db: DatabaseSync, taskId: string) {
+function listAllRuns(db: DatabaseSync) {
   return db
-    .prepare("SELECT * FROM task_runs WHERE task_id = ? ORDER BY started_at ASC, id ASC")
-    .all(taskId)
+    .prepare("SELECT * FROM task_runs ORDER BY started_at ASC, id ASC")
+    .all()
     .map((row) => ({
       id: String((row as Record<string, unknown>).id),
       task_id: String((row as Record<string, unknown>).task_id),
@@ -275,6 +328,80 @@ function listTaskRuns(db: DatabaseSync, taskId: string) {
       finished_at: nullableString((row as Record<string, unknown>).finished_at),
       metadata_json: nullableString((row as Record<string, unknown>).metadata_json)
     }));
+}
+
+function dispatchOnce(db: DatabaseSync, input: { max: number; owner: string; fixture: string }) {
+  const processed = [];
+  const generationStartedAt = new Date();
+  for (let index = 0; index < input.max; index += 1) {
+    const claim = claimNextTask(db, {
+      owner: input.owner,
+      eligibleStatuses: ["triage", "todo"],
+      lockTtlMs: input.fixture === "timeout" ? 50 : 60_000,
+      notUpdatedAfter: generationStartedAt
+    });
+    if (!claim) {
+      break;
+    }
+
+    const outcome = fakeDispatchOutcome(claim.run.role, input.fixture);
+    if (outcome.delayMs) {
+      sleep(outcome.delayMs);
+    }
+    const finished = finishRun(db, {
+      runId: claim.run.id,
+      taskId: claim.task.id,
+      owner: input.owner,
+      finalStatus: outcome.finalStatus,
+      runStatus: outcome.runStatus,
+      metadata: outcome.metadata
+    });
+    processed.push({
+      taskId: claim.task.id,
+      runId: claim.run.id,
+      role: claim.run.role,
+      finalStatus: finished.task.status,
+      runStatus: finished.run.status
+    });
+  }
+  return processed;
+}
+
+function fakeDispatchOutcome(role: string, fixture: string): DispatchOutcome {
+  if (fixture === "timeout") {
+    return {
+      finalStatus: "review_needed" as const,
+      runStatus: "timed_out" as const,
+      metadata: { fixture, reason: "timeout", timeoutMs: 50 }
+    };
+  }
+  if (fixture === "blocked") {
+    return {
+      finalStatus: "blocked" as const,
+      runStatus: "blocked" as const,
+      metadata: { fixture, reason: "blocked" }
+    };
+  }
+  if (fixture === "slow-success") {
+    return {
+      finalStatus: role === "triage" ? "todo" : "done",
+      runStatus: "succeeded",
+      metadata: { fixture, reason: "fake worker slow success" },
+      delayMs: 300
+    };
+  }
+  if (fixture === "failure" || fixture === "review-needed") {
+    return {
+      finalStatus: "review_needed" as const,
+      runStatus: "failed" as const,
+      metadata: { fixture, reason: "fake worker requested review" }
+    };
+  }
+  return {
+    finalStatus: role === "triage" ? ("todo" as const) : ("done" as const),
+    runStatus: "succeeded" as const,
+    metadata: { fixture, reason: "fake worker success" }
+  };
 }
 
 function countRows(db: DatabaseSync, table: string): number {
@@ -294,6 +421,14 @@ function requireValue(value: string | null | undefined, flag: string): string {
     throw new Error(`CK_MISSING_VALUE: ${flag}`);
   }
   return value;
+}
+
+function parsePositiveInt(value: string | null | undefined, flag: string): number {
+  const parsed = Number.parseInt(requireValue(value, flag), 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    throw new Error(`CK_INVALID_NUMBER: ${flag}`);
+  }
+  return parsed;
 }
 
 function requireStatus(value: string): TaskStatus {
@@ -322,6 +457,10 @@ function nullableString(value: unknown): string | null {
 
 function cryptoRandomId(): string {
   return Array.from({ length: 12 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+}
+
+function sleep(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
 const isDirectRun = process.argv[1] ? pathToFileURL(process.argv[1]).href === import.meta.url : false;

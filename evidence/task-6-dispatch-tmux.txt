@@ -1,0 +1,27 @@
+ --silent ck task move --home $TMP --id $A --to triage --json; pnpm --silent ck
+dispatch --home $TMP --fake-codex --max 1 --once --json; pnpm --silent ck task r
+uns --home $TMP --id $A --json
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+bash-3.2$ TMP=/tmp/ck-dispatch-manual; rm -rf $TMP; pnpm --silent ck board init
+--home $TMP; A=$(pnpm --silent ck task create --home $TMP --title "Triage A" --b
+ody "A" --json | node -pe "JSON.parse(require(\"fs\").readFileSync(0,\"utf8\")).
+id"); pnpm --silent ck task move --home $TMP --id $A --to triage --json; pnpm --
+silent ck dispatch --home $TMP --fake-codex --max 1 --once --json; pnpm --silent
+ ck task runs --home $TMP --id $A --json
+initialized board at /tmp/ck-dispatch-manual/board.db
+{"id":"t_ff0af71fc9e2","title":"Triage A","body":"A","status":"triage","spec_jso
+n":null,"created_at":"2026-06-02T06:22:30.772Z","updated_at":"2026-06-02T06:22:3
+1.168Z"}
+{"processed":[{"taskId":"t_ff0af71fc9e2","runId":"r_ae5741a03733","role":"triage
+","finalStatus":"todo","runStatus":"succeeded"}]}
+[{"id":"r_ae5741a03733","task_id":"t_ff0af71fc9e2","role":"triage","status":"suc
+ceeded","started_at":"2026-06-02T06:22:31.571Z","heartbeat_at":"2026-06-02T06:22
+:31.571Z","finished_at":"2026-06-02T06:22:31.572Z","metadata_json":"{\"fixture\"
+:\"success\",\"reason\":\"fake worker success\"}"}]
+bash-3.2$
+
+PASS tmux manual channel captured succeeded run
+cleanup: killed ck-task6-manual and removed /tmp/ck-dispatch-manual

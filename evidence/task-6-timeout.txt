@@ -1,0 +1,9 @@
+Scenario: Timeout fixture routes to review_needed
+initialized board at /tmp/ck-dispatch-timeout-qa/board.db
+{"processed":[{"taskId":"t_6fb2a6c2afb2","runId":"r_8e5e98295692","role":"executor","finalStatus":"review_needed","runStatus":"timed_out"}]}
+[{"id":"r_8e5e98295692","task_id":"t_6fb2a6c2afb2","role":"executor","status":"timed_out","started_at":"2026-06-02T06:20:32.035Z","heartbeat_at":"2026-06-02T06:20:32.035Z","finished_at":"2026-06-02T06:20:32.036Z","metadata_json":"{\"fixture\":\"timeout\",\"reason\":\"timeout\",\"timeoutMs\":50}"}]
+task_status=review_needed
+run_status=timed_out
+metadata={"fixture":"timeout","reason":"timeout","timeoutMs":50}
+PASS timeout routed to review_needed with metadata
+cleanup: removed /tmp/ck-dispatch-timeout-qa
