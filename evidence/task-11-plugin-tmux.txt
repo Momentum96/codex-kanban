@@ -1,0 +1,24 @@
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+bash-3.2$ TMP=/tmp/ck-plugin-manual; rm -rf $TMP; CODEX_HOME=$TMP/codex-home pnp
+m --filter @codex-kanban/plugin test -- --run install-smoke; rm -rf $TMP; test !
+ -e $TMP && echo cleanup: removed $TMP
+
+> @codex-kanban/plugin@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/p
+lugin
+> vitest run -- --run install-smoke
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/plugin
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  16:11:42
+   Duration  153ms (transform 29ms, setup 0ms, import 41ms, tests 3ms, environme
+nt 0ms)
+
+cleanup: removed /tmp/ck-plugin-manual
+bash-3.2$

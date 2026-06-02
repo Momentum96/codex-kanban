@@ -1,0 +1,24 @@
+{
+  "name": "codex-kanban",
+  "version": "0.1.0",
+  "description": "Local-first Codex Kanban plugin package.",
+  "author": {
+    "name": "Local developer"
+  },
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Codex Kanban",
+    "shortDescription": "Use a local Kanban board as the Codex worker control plane.",
+    "longDescription": "Codex Kanban packages role-safe MCP tools, worker profile guidance, and local install snippets for a card/comment/run based Codex workflow.",
+    "developerName": "Local developer",
+    "category": "Developer Tools",
+    "capabilities": ["MCP Tools", "Workflow", "Local First"],
+    "defaultPrompt": [
+      "Use the Codex Kanban board to inspect the current task.",
+      "Leave progress as card comments and events.",
+      "Complete or block the current run through the Kanban MCP tools."
+    ],
+    "brandColor": "#2563EB",
+    "screenshots": []
+  }
+}

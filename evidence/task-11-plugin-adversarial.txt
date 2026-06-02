@@ -1,0 +1,11 @@
+temp CODEX_HOME only: PASS
+manifest references MCP: PASS
+malformed missing MCP path: PASS
+prompt-like docs inert: PASS
+cancel/resume: N/A smoke installer is short-lived and writes no daemon state
+stale state: PASS fresh temp CODEX_HOME and temp invalid plugin copy
+hung commands: PASS node adversarial smoke completed under exec timeout
+flaky tests: PASS deterministic JSON and config assertions
+misleading success output: PASS parsed manifest/config result objects instead of trusting stdout
+repeated interruptions: N/A no persistent installer process introduced
+cleanup temp root: PASS

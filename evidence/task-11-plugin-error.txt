@@ -1,0 +1,3 @@
+missing MCP path result: {"ok":false,"code":"CK_PLUGIN_MANIFEST_INVALID"}
+PASS missing MCP package is detected
+cleanup temp copy: PASS

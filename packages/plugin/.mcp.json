@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "codex-kanban": {
+      "command": "pnpm",
+      "args": ["--filter", "@codex-kanban/mcp", "exec", "@codex-kanban/mcp"]
+    }
+  }
+}

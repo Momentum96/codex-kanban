@@ -1,0 +1,13 @@
+
+> @codex-kanban/plugin@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/plugin
+> vitest run -- --run install-smoke
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/plugin
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  16:11:21
+   Duration  130ms (transform 28ms, setup 0ms, import 39ms, tests 3ms, environment 0ms)
+

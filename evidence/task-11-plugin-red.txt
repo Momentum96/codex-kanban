@@ -1,0 +1,21 @@
+
+> @codex-kanban/plugin@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/plugin
+> vitest run -- --run install-smoke
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/plugin
+
+ ❯ src/index.test.ts (4 tests | 4 failed) 3ms
+     × plugin-manifest references the local MCP package 2ms
+     × plugin-manifest detects a missing MCP package path 0ms
+     × install-smoke writes only a temp CODEX_HOME config that links the MCP package 0ms
+     × install-smoke docs explain inherit-config and isolated test modes 0ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  16:09:22
+   Duration  135ms (transform 25ms, setup 0ms, import 37ms, tests 3ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/packages/plugin:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/plugin@0.1.0 test: `vitest run -- --run install-smoke`
+Exit status 1
