@@ -1,0 +1,6 @@
+cleanup-check=F4 scope guardrails
+tmux ck-f4-scope=PASS absent
+temp ck-f4-scope-adversarial-*=PASS /tmp:0 user_tmp:0
+temp ck-scope-guardrails-*=PASS /tmp:0 user_tmp:0
+injection file=PASS absent
+port 5173 listeners=PASS 0

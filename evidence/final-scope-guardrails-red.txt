@@ -1,0 +1,2 @@
+bash: scripts/verify-scope-guardrails.sh: No such file or directory
+SCOPE_GUARDRAILS_RED_EXIT=127

@@ -1,0 +1,20 @@
+scope-guardrails=codex-kanban final verification
+repo=/Users/gwjeon/mac_work/codex-kanban
+package_manifests_inspected=apps/dashboard/package.json,package.json,packages/cli/package.json,packages/core/package.json,packages/mcp/package.json,packages/plugin/package.json,packages/worker/package.json
+denied_dependency_matches=0
+mcp_mutation_tools=kanban_block,kanban_comment,kanban_complete,kanban_heartbeat
+expected_mutation_tools=kanban_block,kanban_comment,kanban_complete,kanban_heartbeat
+extra_mutation_tools=
+missing_mutation_tools=
+PASS package manifests contain no Hermes or SaaS auth dependencies
+PASS no Hermes runtime imports or requires
+PASS no remote SaaS auth provider references
+PASS MCP mutation tool set is bounded
+PASS MCP mutation calls require current run context
+PASS live Codex execution is opt-in and not required by default verification
+PASS local-only dashboard/API and allowlisted workspace policy are documented and implemented
+PASS mcp context guard tests
+PASS worker live opt-in tests
+PASS dashboard safety settings tests
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-scope-guardrails-HvosuG by trap
+PASS final scope guardrails

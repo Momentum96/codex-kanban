@@ -1,0 +1,9 @@
+malformed-input=PASS missing verifier produced red exit 127, and injected @supabase/supabase-js dependency failed final guardrail with denied_dependency_matches=1
+prompt-injection=PASS adversarial run verified /tmp/ck-f4-injected remained absent; scope verifier treats source/package data as data and does not execute it
+cancel-resume=not-applicable F4 is a bounded read-only scope verification script and owns no worker cancellation path
+stale-state=PASS script rereads package manifests, tracked/source files, MCP manifest, docs, and tests on every run
+dirty-worktree=PASS F4 evidence captures current uncommitted verifier/evidence changes before commit and does not mutate production runtime state
+hung-long-commands=PASS direct and tmux guardrail runs completed within bounded tool timeouts
+flaky-tests=PASS guardrail command ran direct and through tmux, including focused MCP/worker/dashboard tests
+misleading-success=PASS adversarial temp copy with SaaS auth dependency failed, proving PASS is not just quiet grep output
+repeated-interruptions=PASS plan and ledger were reread before F4; durable evidence files record direct/tmux/adversarial outcomes

@@ -1,0 +1,21 @@
+adversarial=remote SaaS auth dependency is rejected
+scope-guardrails=codex-kanban final verification
+repo=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-f4-scope-adversarial-PQvQ3S
+package_manifests_inspected=apps/dashboard/package.json,package.json
+denied_dependency_matches=1
+violation=package.json dependencies.@supabase/supabase-js
+mcp_mutation_tools=kanban_block,kanban_comment,kanban_complete,kanban_heartbeat
+expected_mutation_tools=kanban_block,kanban_comment,kanban_complete,kanban_heartbeat
+extra_mutation_tools=
+missing_mutation_tools=
+FAIL package manifests contain denied dependency
+PASS no Hermes runtime imports or requires
+PASS no remote SaaS auth provider references
+PASS MCP mutation tool set is bounded
+PASS MCP mutation calls require current run context
+PASS live Codex execution is opt-in and not required by default verification
+PASS local-only dashboard/API and allowlisted workspace policy are documented and implemented
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-scope-guardrails-rW7I5v by trap
+ADVERSARIAL_EXIT=1
+prompt-injection-file=PASS absent
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-f4-scope-adversarial-PQvQ3S
