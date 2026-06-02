@@ -1,0 +1,28 @@
+Scenario: Valid transition writes event atomically
+Command: pnpm --filter @codex-kanban/core test -- --run state-machine-valid
+
+> @codex-kanban/core@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/core
+> vitest run -- --run state-machine-valid
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/core
+
+
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+   Start at  14:53:07
+   Duration  163ms (transform 49ms, setup 0ms, import 75ms, tests 8ms, environment 0ms)
+
+PASS: valid transition changed backlog to triage and wrote event atomically
+
+Targeted verification against misleading broad success:
+Command: pnpm --filter @codex-kanban/core exec vitest run -t state-machine-valid
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/core
+
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  1 passed | 2 skipped (3)
+   Start at  14:53:32
+   Duration  116ms (transform 25ms, setup 0ms, import 41ms, tests 3ms, environment 0ms)
+

@@ -1,0 +1,60 @@
+
+> @codex-kanban/core@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/core
+> vitest run -- --run state-machine
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/core
+
+ ❯ src/migrations.test.ts (1 test | 1 failed) 3ms
+     × migrations creates all required tables in a temp SQLite DB 2ms
+ ❯ src/state-machine.test.ts (2 tests | 2 failed) 3ms
+     × state-machine-valid changes backlog to triage and writes one event atomically 2ms
+     × state-machine-invalid rejects done to running without mutating status or writing events 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/migrations.test.ts > migrations > migrations creates all required tables in a temp SQLite DB
+TypeError: createInMemoryBoard is not a function
+ ❯ src/migrations.test.ts:6:19
+      4| describe("migrations", () => {
+      5|   it("migrations creates all required tables in a temp SQLite DB", () …
+      6|     const board = createInMemoryBoard();
+       |                   ^
+      7|     applyMigrations(board);
+      8|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/state-machine.test.ts > state-machine > state-machine-valid changes backlog to triage and writes one event atomically
+TypeError: createInMemoryBoard is not a function
+ ❯ src/state-machine.test.ts:13:19
+     11| describe("state-machine", () => {
+     12|   it("state-machine-valid changes backlog to triage and writes one eve…
+     13|     const board = createInMemoryBoard();
+       |                   ^
+     14|     applyMigrations(board);
+     15|     const task = createTask(board, {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/state-machine.test.ts > state-machine > state-machine-invalid rejects done to running without mutating status or writing events
+TypeError: createInMemoryBoard is not a function
+ ❯ src/state-machine.test.ts:39:19
+     37|
+     38|   it("state-machine-invalid rejects done to running without mutating s…
+     39|     const board = createInMemoryBoard();
+       |                   ^
+     40|     applyMigrations(board);
+     41|     const task = createTask(board, {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed (3)
+   Start at  14:51:44
+   Duration  114ms (transform 20ms, setup 0ms, import 33ms, tests 6ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/packages/core:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/core@0.1.0 test: `vitest run -- --run state-machine`
+Exit status 1
