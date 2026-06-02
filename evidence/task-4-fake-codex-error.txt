@@ -1,0 +1,12 @@
+Scenario: Live Codex disabled by default
+Command: unset CK_LIVE_CODEX; pnpm --filter @codex-kanban/worker exec vitest run -t live-codex-smoke
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/worker
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  14:56:55
+   Duration  143ms (transform 26ms, setup 0ms, import 38ms, tests 1ms, environment 0ms)
+
+PASS: live Codex smoke skipped unless CK_LIVE_CODEX=1

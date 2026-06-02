@@ -1,0 +1,72 @@
+
+> @codex-kanban/worker@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/worker
+> vitest run -- --run fake-codex
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/worker
+
+ ❯ src/fake-codex.test.ts (4 tests | 4 failed) 3ms
+     × fake-codex-success emits at least five parseable event frames 2ms
+     × creates isolated homes, db, workspace, and fake binary under the temp root 0ms
+     × provides deterministic review-needed, timeout, malformed-json, and non-zero fixtures 0ms
+     × live-codex-smoke is skipped unless CK_LIVE_CODEX=1 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/fake-codex.test.ts > fake-codex > fake-codex-success emits at least five parseable event frames
+TypeError: createIsolatedHarness is not a function
+ ❯ src/fake-codex.test.ts:13:21
+     11| describe("fake-codex", () => {
+     12|   it("fake-codex-success emits at least five parseable event frames", …
+     13|     const harness = createIsolatedHarness();
+       |                     ^
+     14|     const executable = createFakeCodexExecutable(harness, "success");
+     15|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/fake-codex.test.ts > fake-codex > creates isolated homes, db, workspace, and fake binary under the temp root
+TypeError: createIsolatedHarness is not a function
+ ❯ src/fake-codex.test.ts:35:21
+     33|
+     34|   it("creates isolated homes, db, workspace, and fake binary under the…
+     35|     const harness = createIsolatedHarness();
+       |                     ^
+     36|     const executable = createFakeCodexExecutable(harness, "review-need…
+     37|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/fake-codex.test.ts > fake-codex > provides deterministic review-needed, timeout, malformed-json, and non-zero fixtures
+TypeError: createIsolatedHarness is not a function
+ ❯ src/fake-codex.test.ts:50:21
+     48|
+     49|   it("provides deterministic review-needed, timeout, malformed-json, a…
+     50|     const harness = createIsolatedHarness();
+       |                     ^
+     51|
+     52|     const review = runFakeCodex(createFakeCodexExecutable(harness, "re…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/fake-codex.test.ts > fake-codex > live-codex-smoke is skipped unless CK_LIVE_CODEX=1
+TypeError: runLiveCodexSmoke is not a function
+ ❯ src/fake-codex.test.ts:69:20
+     67|
+     68|   it("live-codex-smoke is skipped unless CK_LIVE_CODEX=1", () => {
+     69|     const result = runLiveCodexSmoke({ CK_LIVE_CODEX: undefined });
+       |                    ^
+     70|
+     71|     expect(result.status).toBe("skipped");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  14:55:13
+   Duration  116ms (transform 14ms, setup 0ms, import 24ms, tests 3ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/packages/worker:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/worker@0.1.0 test: `vitest run -- --run fake-codex`
+Exit status 1

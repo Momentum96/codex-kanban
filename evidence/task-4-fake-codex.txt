@@ -1,0 +1,16 @@
+Scenario: Fake Codex success stream
+Command: pnpm --filter @codex-kanban/worker test -- --run fake-codex-success
+
+> @codex-kanban/worker@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/worker
+> vitest run -- --run fake-codex-success
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/worker
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  14:56:55
+   Duration  412ms (transform 30ms, setup 0ms, import 42ms, tests 268ms, environment 0ms)
+
+PASS: fake Codex emitted parseable success stream with at least five frames
