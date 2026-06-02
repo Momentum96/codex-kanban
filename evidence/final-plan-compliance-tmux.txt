@@ -1,0 +1,25 @@
+bash scripts/verify-plan-compliance.sh; printf "TMUX_F1_DONE=%s\n" "$?"
+> bash scripts/verify-plan-compliance.sh; printf "TMUX_F1_DONE=%s\n" "$?"
+plan compliance PASS /Users/gwjeon/mac_work/codex-kanban/evidence/final-plan-com
+pliance.txt
+TMUX_F1_DONE=0
+ ~/ma/codex-kanban  on main ?5                                 ok  at 18:05:27
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+cleanup=tmux ck-f1-plan-compliance removed

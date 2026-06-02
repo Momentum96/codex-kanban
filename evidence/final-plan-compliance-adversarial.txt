@@ -1,0 +1,3 @@
+task 18 evidence/file missing: evidence/task-18-integrated.txt (tracked but missing on disk)
+ADVERSARIAL_EXIT=1
+cleanup=removed /tmp/ck-f1-compliance.OdY9tf

@@ -1,0 +1,9 @@
+malformed-input=PASS temp copy with missing evidence/task-18-integrated.txt failed compliance audit with tracked-but-missing message
+prompt-injection=not-applicable: F1 reads static plan/git/file metadata and does not execute plan prose
+cancel-resume=not-applicable: compliance audit is a short read-only command
+stale-state=PASS script reads current plan path, git log, git ls-files, and on-disk evidence each run
+dirty-worktree=PASS script reports tracked files and final git status captured separately
+hung-long-commands=PASS bash and tmux compliance runs completed within bounded timeouts
+flaky-tests=PASS compliance ran directly and through tmux with identical PASS result
+misleading-success=PASS adversarial missing tracked evidence now fails; normal output includes mapped_files=tracked_files
+repeated-interruptions=PASS plan and ledger reread before F1; evidence is durable in final-plan-compliance.txt

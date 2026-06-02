@@ -1,0 +1,2 @@
+bash: scripts/verify-plan-compliance.sh: No such file or directory
+PLAN_COMPLIANCE_RED_EXIT=127

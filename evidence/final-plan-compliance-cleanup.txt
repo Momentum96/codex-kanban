@@ -1,0 +1,1 @@
+cleanup=PASS no F1 tmux sessions or temp copies remain
