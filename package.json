@@ -9,7 +9,7 @@
     "lint": "node scripts/lint.mjs",
     "typecheck": "node scripts/lint.mjs && tsc -b --pretty false",
     "test": "vitest run",
-    "test:e2e": "node scripts/e2e-placeholder.mjs",
+    "test:e2e": "node scripts/e2e-placeholder.mjs && node scripts/integrated-acceptance.mjs",
     "ck": "pnpm --filter @codex-kanban/cli ck --",
     "mcp:smoke": "node scripts/mcp-smoke.mjs",
     "dashboard:smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs",
@@ -30,6 +30,7 @@
   },
   "dependencies": {
     "@codex-kanban/core": "workspace:*",
-    "@codex-kanban/dashboard": "workspace:*"
+    "@codex-kanban/dashboard": "workspace:*",
+    "@codex-kanban/mcp": "workspace:*"
   }
 }

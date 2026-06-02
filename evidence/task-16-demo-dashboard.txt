@@ -4,10 +4,10 @@ page.fill('[name="title"]','Dashboard demo card') PASS
 page.click('[data-testid="move-triage"]') PASS
 page.click('text=Run dispatch') triage PASS
 page.click('text=Run dispatch') executor PASS
-home=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-demo-dashboard-Iv6uRi
-task_id=t_35c94f54e1ee
+home=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-demo-dashboard-HOaZwy
+task_id=t_69845ba53e51
 final_status=done
-screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/task-16-demo-dashboard.png bytes=264606
+screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/task-16-demo-dashboard.png bytes=264194
 stale_state=reload preserved triage output
 prompt_injection=inert
 mode=fake
@@ -15,5 +15,5 @@ live_mode=not-required
 cleanup=browser closed
 cleanup=vite closed
 cleanup=api closed
-cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-demo-dashboard-Iv6uRi
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-demo-dashboard-HOaZwy
 cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-task16-dashboard-injected if present

@@ -1,0 +1,11 @@
+BLOCKER live Codex smoke did not pass
+live_pass=false
+reason=codex version command failed
+command=/tmp/ck-missing-codex-binary --version
+exit_code=127
+mode=opt-in
+cleanup=no board mutation; isolated live smoke stopped before dispatch
+stdout_stderr<<EOF
+scripts/live-codex-smoke.sh: line 45: /tmp/ck-missing-codex-binary: No such file or directory
+EOF
+LIVE_BLOCKER_EXIT=0

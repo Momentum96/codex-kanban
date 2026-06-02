@@ -1,0 +1,2 @@
+bash: scripts/live-codex-smoke.sh: No such file or directory
+LIVE_RED_EXIT=127
