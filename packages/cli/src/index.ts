@@ -16,6 +16,7 @@ import {
   transitionTask,
   type TaskStatus
 } from "@codex-kanban/core";
+import { redactSecrets } from "@codex-kanban/core/security";
 
 type CommandResult = { code: number };
 type ParsedArgs = {
@@ -296,17 +297,18 @@ function requireTask(db: DatabaseSync, taskId: string) {
 function addComment(db: DatabaseSync, taskId: string, author: string, body: string): void {
   requireTask(db, taskId);
   const id = `c_${cryptoRandomId()}`;
+  const redactedBody = redactSecrets(body);
   db.exec("BEGIN IMMEDIATE");
   try {
     db.prepare("INSERT INTO task_comments (id, task_id, author, body) VALUES (?, ?, ?, ?)").run(
       id,
       taskId,
       author,
-      body
+      redactedBody
     );
     db.prepare(
       "INSERT INTO task_events (id, task_id, type, actor, from_status, to_status, message) VALUES (?, ?, ?, ?, ?, ?, ?)"
-    ).run(id.replace(/^c_/, "e_"), taskId, "comment_added", author, null, null, body);
+    ).run(id.replace(/^c_/, "e_"), taskId, "comment_added", author, null, null, redactedBody);
     db.exec("COMMIT");
   } catch (error) {
     db.exec("ROLLBACK");

@@ -1,0 +1,32 @@
+
+> @codex-kanban/core@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/core
+> vitest run -- --run security
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/core
+
+ ❯ src/security.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/security.test.ts [ src/security.test.ts ]
+Error: Cannot find module './security.js' imported from /Users/gwjeon/mac_work/codex-kanban/packages/core/src/security.test.ts
+ ❯ src/security.test.ts:16:1
+     14|   listTaskRuns
+     15| } from "./index.js";
+     16| import {
+       | ^
+     17|   addRedactedTaskComment,
+     18|   addWorkspaceAllowlist,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  8 passed (8)
+   Start at  15:45:55
+   Duration  146ms (transform 94ms, setup 0ms, import 106ms, tests 19ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/packages/core:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/core@0.1.0 test: `vitest run -- --run security`
+Exit status 1

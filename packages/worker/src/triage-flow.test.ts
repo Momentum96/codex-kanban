@@ -142,6 +142,40 @@ describe("triage-flow", () => {
       expect.objectContaining({ author: "codex-executor", body: expect.stringContaining("review") })
     ]);
   });
+
+  it("triage-flow redacts token-like values from comments events and run metadata", () => {
+    const board = createInMemoryBoard();
+    applyMigrations(board);
+    const task = createTask(board, {
+      title: "OPENAI_API_KEY=sk-secret1234567890",
+      body: "hide token before storage"
+    });
+    transitionTask(board, { taskId: task.id, to: "triage", actor: "human" });
+    const claim = claimNextTask(board, {
+      owner: "codex-triage",
+      eligibleStatuses: ["triage"],
+      lockTtlMs: 60_000
+    });
+    if (claim === null) {
+      throw new Error("expected triage task to be claimed");
+    }
+
+    runFakeRoleWorker(board, {
+      taskId: task.id,
+      runId: claim.run.id,
+      owner: "codex-triage",
+      role: "triage",
+      fixture: "triage-success"
+    });
+
+    const durableRows = JSON.stringify({
+      comments: readComments(board, task.id),
+      events: listTaskEvents(board, task.id),
+      runs: listTaskRuns(board, task.id)
+    });
+    expect(durableRows).toContain("[REDACTED]");
+    expect(durableRows).not.toContain("sk-secret1234567890");
+  });
 });
 
 function readComments(db: Parameters<typeof listTaskRuns>[0], taskId: string): StoredComment[] {

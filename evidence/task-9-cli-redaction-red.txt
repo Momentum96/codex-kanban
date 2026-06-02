@@ -1,0 +1,18 @@
+
+> @codex-kanban/cli@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/cli
+> vitest run -- --run redacts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/cli
+
+ ❯ src/index.test.ts (11 tests | 1 failed) 3468ms
+     × redacts token-like values from persisted task comments and comment events 212ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  15:51:39
+   Duration  3.60s (transform 15ms, setup 0ms, import 21ms, tests 3.47s, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/packages/cli:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/cli@0.1.0 test: `vitest run -- --run redacts`
+Exit status 1

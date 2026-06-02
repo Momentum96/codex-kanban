@@ -1,0 +1,14 @@
+
+> @codex-kanban/core@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/core
+> vitest run -- --run security
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/core
+
+
+ Test Files  4 passed (4)
+      Tests  13 passed (13)
+   Start at  15:52:22
+   Duration  166ms (transform 75ms, setup 0ms, import 137ms, tests 25ms, environment 0ms)
+
+PASS allowed workspace write

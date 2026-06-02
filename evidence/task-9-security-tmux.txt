@@ -1,0 +1,24 @@
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+bash-3.2$ TMP=/tmp/ck-security-manual; rm -rf $TMP; pnpm build; node packages/co
+re/dist/security-smoke.mjs "$TMP" allowed; node packages/core/dist/security-smok
+e.mjs "$TMP" symlink-env-denied; rm -rf $TMP; test ! -e $TMP && echo cleanup: re
+moved $TMP
+
+> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban
+> tsc -b
+
+PASS allowed workspace write
+PASS symlink .env denied
+cleanup: removed /tmp/ck-security-manual
+bash-3.2$
+
+
+
+
+
+
+
+

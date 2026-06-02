@@ -1,0 +1,18 @@
+
+> @codex-kanban/worker@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/worker
+> vitest run -- --run redacts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/worker
+
+ ❯ src/triage-flow.test.ts (4 tests | 1 failed) 11ms
+     × triage-flow redacts token-like values from comments events and run metadata 5ms
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 11 passed (12)
+   Start at  15:51:39
+   Duration  404ms (transform 94ms, setup 0ms, import 145ms, tests 417ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/packages/worker:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/worker@0.1.0 test: `vitest run -- --run redacts`
+Exit status 1

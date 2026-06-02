@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
+import { redactDeepValue, redactSecrets } from "./security.js";
 
 export const corePackageName = "@codex-kanban/core";
 
@@ -448,7 +449,7 @@ export function finishRun(db: DatabaseSync, input: FinishRunInput): FinishRunRes
   assertStatus(input.finalStatus);
 
   const now = iso(input.now ?? new Date());
-  const metadata = JSON.stringify(input.metadata ?? {});
+  const redactedMetadata = redactDeepValue(input.metadata ?? {});
   db.exec("BEGIN IMMEDIATE");
   try {
     db.prepare("UPDATE tasks SET status = ?, updated_at = ? WHERE id = ?").run(
@@ -459,7 +460,7 @@ export function finishRun(db: DatabaseSync, input: FinishRunInput): FinishRunRes
     db.prepare("UPDATE task_runs SET status = ?, finished_at = ?, metadata_json = ? WHERE id = ?").run(
       input.runStatus,
       now,
-      metadata,
+      JSON.stringify(redactedMetadata),
       input.runId
     );
     db.prepare("DELETE FROM task_locks WHERE task_id = ?").run(input.taskId);
@@ -469,8 +470,8 @@ export function finishRun(db: DatabaseSync, input: FinishRunInput): FinishRunRes
       actor: input.owner,
       fromStatus: "running",
       toStatus: input.finalStatus,
-      message: input.runStatus,
-      data: { runId: input.runId, runStatus: input.runStatus, metadata: input.metadata ?? {} }
+      message: redactSecrets(input.runStatus),
+      data: { runId: input.runId, runStatus: input.runStatus, metadata: redactedMetadata }
     });
     db.exec("COMMIT");
   } catch (error) {
@@ -573,8 +574,8 @@ function insertEvent(
     input.actor,
     input.fromStatus,
     input.toStatus,
-    input.message ?? null,
-    input.data ? JSON.stringify(input.data) : null
+    input.message ? redactSecrets(input.message) : null,
+    input.data ? JSON.stringify(redactDeepValue(input.data)) : null
   );
 }
 

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { finishRun } from "@codex-kanban/core";
+import { redactDeepValue, redactSecrets } from "@codex-kanban/core/security";
 
 type RoleName = "triage" | "executor";
 type RoleFixture = "triage-success" | "triage-blocked" | "executor-success" | "executor-verify-fail";
@@ -185,15 +186,16 @@ function finishRoleRun(
 
 function insertComment(db: DatabaseSync, taskId: string, author: string, body: string): void {
   const id = `c_${randomId()}`;
+  const redactedBody = redactSecrets(body);
   db.prepare("INSERT INTO task_comments (id, task_id, author, body) VALUES (?, ?, ?, ?)").run(
     id,
     taskId,
     author,
-    body
+    redactedBody
   );
   db.prepare(
     "INSERT INTO task_events (id, task_id, type, actor, from_status, to_status, message) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).run(id.replace(/^c_/, "e_"), taskId, "comment_added", author, null, null, body);
+  ).run(id.replace(/^c_/, "e_"), taskId, "comment_added", author, null, null, redactedBody);
 }
 
 function appendRoleEvent(
@@ -206,7 +208,7 @@ function appendRoleEvent(
 ): void {
   db.prepare(
     "INSERT INTO task_events (id, task_id, type, actor, from_status, to_status, message, data_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-  ).run(`e_${randomId()}`, taskId, type, actor, null, null, message, JSON.stringify(data));
+  ).run(`e_${randomId()}`, taskId, type, actor, null, null, redactSecrets(message), JSON.stringify(redactDeepValue(data)));
 }
 
 function readTask(db: DatabaseSync, taskId: string): { readonly title: string } {

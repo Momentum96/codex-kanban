@@ -147,6 +147,42 @@ describe("cli board operations", () => {
     rmSync(home, { recursive: true, force: true });
   });
 
+  it("redacts token-like values from persisted task comments and comment events", () => {
+    const home = createTempHome();
+    expect(runCli(["board", "init", "--home", home]).status).toBe(0);
+    const created = runCli([
+      "task",
+      "create",
+      "--home",
+      home,
+      "--title",
+      "Secret note",
+      "--body",
+      "Do not leak",
+      "--json"
+    ]);
+    const task = JSON.parse(created.stdout) as { id: string };
+
+    const commented = runCli([
+      "task",
+      "comment",
+      "--home",
+      home,
+      "--id",
+      task.id,
+      "--body",
+      "OPENAI_API_KEY=sk-secret1234567890"
+    ]);
+    expect(commented.status).toBe(0);
+
+    const events = runCli(["task", "events", "--home", home, "--id", task.id, "--json"]);
+    expect(events.status).toBe(0);
+    expect(events.stdout).toContain("[REDACTED]");
+    expect(events.stdout).not.toContain("sk-secret1234567890");
+
+    rmSync(home, { recursive: true, force: true });
+  });
+
   it("lists, shows, reports runs, and emits board diagnostics", () => {
     const home = createTempHome();
     expect(runCli(["board", "init", "--home", home]).status).toBe(0);

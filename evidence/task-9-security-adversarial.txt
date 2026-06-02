@@ -1,0 +1,33 @@
+malformed relative path: PASS CK_PATH_DENIED
+.env write: PASS CK_PATH_DENIED
+.git write: PASS CK_PATH_DENIED
+symlink escape: PASS CK_PATH_DENIED
+invalid token verify: PASS
+durable redaction: PASS
+prompt injection literal: PASS
+cleanup temp root: PASS
+cancel/resume: N/A short-lived validation helpers only
+stale state: PASS fresh temp root and in-memory board
+hung commands: PASS node smoke completed under exec timeout
+flaky tests: PASS deterministic paths and token behavior assertions
+misleading success output: PASS assertions checked booleans, durable rows, and file absence
+repeated interruptions: N/A no persistent process or resumable worker introduced
+
+dirty worktree snapshot:
+ M packages/cli/src/index.test.ts
+ M packages/cli/src/index.ts
+ M packages/core/package.json
+ M packages/core/src/index.ts
+ M packages/core/tsconfig.json
+ M packages/worker/src/roles.ts
+ M packages/worker/src/triage-flow.test.ts
+?? evidence/task-9-cli-redaction-red.txt
+?? evidence/task-9-security-adversarial.txt
+?? evidence/task-9-security-error.txt
+?? evidence/task-9-security-red.txt
+?? evidence/task-9-security-tmux.txt
+?? evidence/task-9-security.txt
+?? evidence/task-9-worker-redaction-red.txt
+?? packages/core/src/security-smoke.mts
+?? packages/core/src/security.test.ts
+?? packages/core/src/security.ts
