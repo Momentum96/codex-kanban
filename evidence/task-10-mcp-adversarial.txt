@@ -1,0 +1,13 @@
+malformed/no context complete: PASS
+manifest alignment: PASS
+docs alignment: PASS
+prompt injection literal: PASS
+event redaction: PASS
+heartbeat context: PASS
+cancel/resume: N/A synchronous MCP calls only; no daemon introduced
+stale state: PASS fresh in-memory board and temp root
+hung commands: PASS node adversarial smoke completed under exec timeout
+flaky tests: PASS deterministic DB and manifest/doc comparisons
+misleading success output: PASS checked returned codes, durable DB rows, docs and manifest names, and injected file absence
+repeated interruptions: N/A no persistent MCP process introduced
+cleanup temp root: PASS

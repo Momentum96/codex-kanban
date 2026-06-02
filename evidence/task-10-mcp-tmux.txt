@@ -1,0 +1,24 @@
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+bash-3.2$ TMP=/tmp/ck-mcp-manual; rm -rf $TMP; pnpm build; node packages/mcp/dis
+t/smoke.mjs "$TMP" comment; node packages/mcp/dist/smoke.mjs "$TMP" denied-compl
+ete; rm -rf $TMP; test ! -e $TMP && echo cleanup: removed $TMP
+
+> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban
+> tsc -b
+
+PASS kanban_comment appended comment/event
+PASS mutation denied without run context
+cleanup: removed /tmp/ck-mcp-manual
+bash-3.2$
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,49 @@
+{
+  "tools": [
+    {
+      "name": "kanban_show",
+      "description": "Show the current or requested Kanban task.",
+      "mutation": false
+    },
+    {
+      "name": "kanban_list_tasks",
+      "description": "List board tasks without mutating state.",
+      "mutation": false
+    },
+    {
+      "name": "kanban_list_runs",
+      "description": "List runs for a task.",
+      "mutation": false
+    },
+    {
+      "name": "kanban_comment",
+      "description": "Append a worker comment to the current task.",
+      "mutation": true
+    },
+    {
+      "name": "kanban_complete",
+      "description": "Finish the current run as done.",
+      "mutation": true
+    },
+    {
+      "name": "kanban_block",
+      "description": "Finish the current run as blocked.",
+      "mutation": true
+    },
+    {
+      "name": "kanban_heartbeat",
+      "description": "Refresh the current run lock heartbeat.",
+      "mutation": true
+    },
+    {
+      "name": "kanban_list_allowed",
+      "description": "List allowlisted workspaces.",
+      "mutation": false
+    },
+    {
+      "name": "kanban_read_event_log",
+      "description": "Read task event timeline.",
+      "mutation": false
+    }
+  ]
+}

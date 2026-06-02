@@ -1,0 +1,22 @@
+
+> @codex-kanban/mcp@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/mcp
+> vitest run
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/mcp
+
+ ❯ src/index.test.ts (5 tests | 5 failed) 7ms
+     × mcp tools registration stays aligned with the manifest 3ms
+     × mcp mutation without run context returns CK_MCP_CONTEXT_REQUIRED 1ms
+     × mcp kanban_comment with run env appends a redacted comment and event 1ms
+     × mcp kanban_complete and kanban_block require the current run context 1ms
+     × mcp read-only tools show tasks events runs and allowed workspaces without run context 1ms
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  15:57:24
+   Duration  124ms (transform 21ms, setup 0ms, import 30ms, tests 7ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/packages/mcp:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/mcp@0.1.0 test: `vitest run`
+Exit status 1
