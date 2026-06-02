@@ -97,10 +97,10 @@ export async function loadCardDetail(config: RuntimeConfig, taskId: string): Pro
   return { task, events: events.events, runs: runs.runs };
 }
 
-async function requestJson(
+export async function requestJson(
   config: RuntimeConfig,
   path: string,
-  input: { readonly method: "GET" | "POST"; readonly body?: Record<string, unknown> }
+  input: { readonly method: "DELETE" | "GET" | "POST"; readonly body?: Record<string, unknown> }
 ): Promise<unknown> {
   const response = await fetch(path, {
     method: input.method,

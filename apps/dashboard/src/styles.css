@@ -16,6 +16,7 @@ body {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
 }
@@ -34,6 +35,7 @@ button:hover {
 }
 
 input,
+select,
 textarea {
   width: 100%;
   border: 1px solid #b7bcb4;
@@ -79,7 +81,9 @@ textarea {
 
 .primary-button,
 .task-form button,
-.comment-form button {
+.comment-form button,
+.settings-form button,
+.workspace-form button {
   background: #263b2c;
   color: #ffffff;
   border-color: #263b2c;
@@ -99,7 +103,9 @@ textarea {
 }
 
 .task-form span,
-.comment-form span {
+.comment-form span,
+.settings-form span,
+.workspace-form span {
   display: block;
   margin-bottom: 4px;
   color: #4a514b;
@@ -238,7 +244,10 @@ textarea {
 
 .comment-form,
 .retry-form,
-.run-controls {
+.run-controls,
+.settings-form,
+.workspace-form,
+.workspace-list {
   display: grid;
   gap: 10px;
 }
@@ -264,6 +273,76 @@ textarea {
 
 .run-tail-card {
   background: #f8faf6;
+}
+
+.settings-panel {
+  display: grid;
+  gap: 12px;
+  border: 1px solid #d5d9d0;
+  border-radius: 8px;
+  background: #fbfbf8;
+  padding: 12px;
+}
+
+.settings-header,
+.workspace-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.settings-header span {
+  border-radius: 999px;
+  background: #e6ece4;
+  padding: 4px 8px;
+  color: #334438;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.settings-facts div {
+  min-width: 0;
+}
+
+.settings-facts dt {
+  color: #606962;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-facts dd,
+.workspace-row span {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox-row input {
+  width: auto;
+}
+
+.workspace-row {
+  border: 1px solid #d7dbd2;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 8px;
 }
 
 @media (min-width: 820px) {

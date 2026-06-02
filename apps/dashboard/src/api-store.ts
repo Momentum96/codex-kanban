@@ -12,7 +12,7 @@ import {
   type Task,
   type TaskRun
 } from "@codex-kanban/core";
-import { addWorkspaceAllowlist, redactSecrets } from "@codex-kanban/core/security";
+import { redactSecrets } from "@codex-kanban/core/security";
 import { runFakeRoleWorker } from "@codex-kanban/worker";
 import type { DashboardApi } from "./api.js";
 import { ApiError } from "./api-errors.js";
@@ -25,7 +25,7 @@ import {
   statusInput,
   stringInput
 } from "./api-inputs.js";
-import { readRunRow, readStringRecord, readTaskRow } from "./api-rows.js";
+import { readRunRow, readTaskRow } from "./api-rows.js";
 
 export function listTasks(db: DatabaseSync): readonly Task[] {
   return db.prepare("SELECT * FROM tasks ORDER BY created_at ASC, id ASC").all().map(readTaskRow);
@@ -171,17 +171,6 @@ export function retryApiTask(db: DatabaseSync, taskId: string, input: Record<str
     actor: "dashboard-api",
     message: "retry requested"
   });
-}
-
-export function addApiWorkspace(db: DatabaseSync, input: Record<string, unknown>): unknown {
-  return addWorkspaceAllowlist(db, stringInput(input, "path"));
-}
-
-export function listApiWorkspaces(db: DatabaseSync): readonly Record<string, string>[] {
-  return db
-    .prepare("SELECT id, path, created_at FROM workspace_allowlist ORDER BY created_at ASC, id ASC")
-    .all()
-    .map(readStringRecord);
 }
 
 export function getTaskOrThrow(db: DatabaseSync, taskId: string): Task {

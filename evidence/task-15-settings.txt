@@ -1,0 +1,24 @@
+PASS dashboard settings smoke url=http://127.0.0.1:5173/
+manual-channel=browser use with Chrome Playwright
+page.click('text=Save settings') without workspace PASS blocked
+page.fill('[name="workspacePath"]','/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-ui-workspace') PASS
+page.reload() PASS workspace persisted
+page.selectOption('[name="codexConfigMode"]','isolated') PASS
+page.selectOption('[name="liveExecutorWorkspaceId"]','awl_ef238e5544ee') PASS
+page.click('text=Save settings') PASS live settings saved
+settings=/Users/gwjeon/mac_work/codex-kanban/evidence/task-15-settings.png bytes=110430
+error=/Users/gwjeon/mac_work/codex-kanban/evidence/task-15-settings-error.png bytes=92334
+malformed-input=live executor save without workspace was blocked in UI
+malformed-input=empty workspace add was blocked in UI
+stale-state=allowlisted workspace remained visible after reload
+prompt-injection=codex executable shell text stayed inert and no injected file existed
+cancel-resume=not-applicable: settings save has no running worker lifecycle
+misleading-success=DOM text, selected workspace value, API-backed reload, and screenshot bytes were checked
+hung-long-commands=Playwright interactions used selector waits and all servers close in finally
+flaky-tests=workspace verification waits on DOM state after reload
+cleanup=browser closed
+cleanup=vite closed
+cleanup=api closed
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-settings-PlBZIr
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-ui-workspace
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-task15-injected if present

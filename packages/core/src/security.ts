@@ -50,6 +50,11 @@ export function addWorkspaceAllowlist(db: DatabaseSync, workspacePath: string): 
   return entry;
 }
 
+export function removeWorkspaceAllowlist(db: DatabaseSync, workspaceId: string): boolean {
+  const result = db.prepare("DELETE FROM workspace_allowlist WHERE id = ?").run(workspaceId);
+  return Number(result.changes) > 0;
+}
+
 export function validateWorkspaceWrite(db: DatabaseSync, targetPath: string): WorkspaceWriteResult {
   const resolvedPath = resolve(targetPath);
   if (!isAbsolute(resolvedPath)) {

@@ -13,6 +13,7 @@ import {
   startDashboardDispatch
 } from "./api-client.js";
 import { CardDetailPanel } from "./CardDetailPanel.js";
+import { SettingsPanel } from "./SettingsPanel.js";
 import type { CardDetail, RuntimeConfig } from "./client-types.js";
 import { DASHBOARD_COLUMNS } from "./ui-state.js";
 
@@ -156,6 +157,7 @@ export function App(): React.JSX.Element {
         <p className="notice" role="status">
           {notice}
         </p>
+        <SettingsPanel config={config} />
       </section>
 
       <section className="board-grid" aria-label="Kanban board">

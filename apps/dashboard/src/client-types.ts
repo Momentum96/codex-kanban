@@ -51,3 +51,37 @@ export interface CardDetail {
 export interface RuntimeConfig {
   readonly token: string;
 }
+
+export type CodexConfigMode = "inherit" | "isolated";
+
+export interface WorkspaceEntry {
+  readonly id: string;
+  readonly path: string;
+  readonly created_at: string;
+}
+
+export interface WorkspacesResponse {
+  readonly workspaces: readonly WorkspaceEntry[];
+}
+
+export interface DashboardSettings {
+  readonly home: string;
+  readonly host: "127.0.0.1";
+  readonly requireToken: boolean;
+  readonly tokenPresent: boolean;
+  readonly codexExecutablePath: string;
+  readonly codexConfigMode: CodexConfigMode;
+  readonly workerMode: "fake";
+  readonly liveModeEnabled: boolean;
+  readonly liveExecutorWorkspaceId: string;
+  readonly liveMutationAcknowledged: boolean;
+  readonly liveCodexSmoke: "opt-in";
+}
+
+export interface SaveDashboardSettingsInput {
+  readonly codexExecutablePath: string;
+  readonly codexConfigMode: CodexConfigMode;
+  readonly liveModeEnabled: boolean;
+  readonly liveExecutorWorkspaceId: string;
+  readonly liveMutationAcknowledged: boolean;
+}

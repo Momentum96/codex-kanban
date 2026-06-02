@@ -40,9 +40,61 @@ export interface DashboardSummary {
   };
 }
 
+export interface SettingsWorkspace {
+  readonly id: string;
+  readonly path: string;
+}
+
+export interface SettingsSafetyInput {
+  readonly liveModeEnabled: boolean;
+  readonly liveMutationAcknowledged: boolean;
+  readonly liveExecutorWorkspaceId: string;
+  readonly workspaces: readonly SettingsWorkspace[];
+}
+
+export interface SettingsSafetySummary {
+  readonly canSave: boolean;
+  readonly error: string | null;
+  readonly modeLabel: string;
+  readonly executorWorkspaceOptions: readonly string[];
+}
+
 export interface SelectedTaskSummary extends DashboardTask {
   readonly timeline: readonly DashboardEvent[];
   readonly runs: readonly DashboardRun[];
+}
+
+export function settingsSafetySummary(input: SettingsSafetyInput): SettingsSafetySummary {
+  const selectedWorkspace = input.workspaces.find((workspace) => workspace.id === input.liveExecutorWorkspaceId) ?? null;
+  if (!input.liveModeEnabled) {
+    return {
+      canSave: true,
+      error: null,
+      modeLabel: "Fake worker mode",
+      executorWorkspaceOptions: input.workspaces.map((workspace) => workspace.path)
+    };
+  }
+  if (!selectedWorkspace) {
+    return blockedSettingsSummary(input, "Add an allowlisted workspace before enabling live executor.");
+  }
+  if (!input.liveMutationAcknowledged) {
+    return blockedSettingsSummary(input, "Confirm live executor mutation risk before saving.");
+  }
+  return {
+    canSave: true,
+    error: null,
+    modeLabel: "Live executor enabled",
+    executorWorkspaceOptions: input.workspaces.map((workspace) => workspace.path)
+  };
+}
+
+function blockedSettingsSummary(input: SettingsSafetyInput, error: string): SettingsSafetySummary {
+  return {
+    canSave: false,
+    error,
+    modeLabel: "Live executor blocked",
+    executorWorkspaceOptions: input.workspaces.map((workspace) => workspace.path)
+  };
 }
 
 type DashboardAction =

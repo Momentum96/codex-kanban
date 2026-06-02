@@ -4,7 +4,8 @@ import {
   createEmptyDashboardState,
   createTaskDraft,
   dashboardSummary,
-  reduceDashboardState
+  reduceDashboardState,
+  settingsSafetySummary
 } from "./ui-state.js";
 
 describe("dashboard-ui workflow model", () => {
@@ -58,5 +59,25 @@ describe("dashboard-ui workflow model", () => {
 
     expect(summary.mobile.cards[0]?.title).toBe(title);
     expect(summary.mobile.primaryActions).toEqual(["Create", "Move", "Run dispatch", "Comment"]);
+  });
+
+  it("summarizes live executor settings safety state", () => {
+    const blocked = settingsSafetySummary({
+      liveModeEnabled: true,
+      liveMutationAcknowledged: false,
+      liveExecutorWorkspaceId: "",
+      workspaces: []
+    });
+    const ready = settingsSafetySummary({
+      liveModeEnabled: true,
+      liveMutationAcknowledged: true,
+      liveExecutorWorkspaceId: "awl_1",
+      workspaces: [{ id: "awl_1", path: "/tmp/ck-ui-workspace" }]
+    });
+
+    expect(blocked.canSave).toBe(false);
+    expect(blocked.error).toBe("Add an allowlisted workspace before enabling live executor.");
+    expect(ready.canSave).toBe(true);
+    expect(ready.executorWorkspaceOptions).toEqual(["/tmp/ck-ui-workspace"]);
   });
 });

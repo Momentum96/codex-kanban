@@ -1,0 +1,20 @@
+
+> @codex-kanban/dashboard@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> vitest run -- --run settings
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+
+ ❯ src/settings.test.ts (4 tests | 3 failed) 48ms
+     × persists and removes allowlisted workspaces 13ms
+     × blocks live executor mode without an allowlisted workspace 8ms
+     × saves isolated live settings only with explicit acknowledgement and workspace 7ms
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  3 failed | 15 passed (18)
+   Start at  17:27:24
+   Duration  401ms (transform 136ms, setup 0ms, import 238ms, tests 350ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/apps/dashboard:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/dashboard@0.1.0 test: `vitest run -- --run settings`
+Exit status 1

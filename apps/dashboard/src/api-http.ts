@@ -3,14 +3,19 @@ import { verifyLocalToken } from "@codex-kanban/core/security";
 import type { DashboardApi } from "./api.js";
 import { ApiError, errorFromUnknown } from "./api-errors.js";
 import {
-  addApiComment,
   addApiWorkspace,
+  getApiSettings,
+  listApiWorkspaces,
+  removeApiWorkspace,
+  saveApiSettings
+} from "./api-settings.js";
+import {
+  addApiComment,
   cancelApiRun,
   createApiTask,
   dispatchApiOnce,
   eventsForTask,
   getTaskOrThrow,
-  listApiWorkspaces,
   listTasks,
   moveApiTask,
   retryApiTask,
@@ -40,7 +45,11 @@ async function route(api: DashboardApi, request: IncomingMessage, response: Serv
     throw new ApiError(404, "CK_API_NOT_FOUND");
   }
   if (request.method === "GET" && parts[1] === "settings") {
-    writeJson(response, 200, { host: api.host, requireToken: true, home: api.home });
+    writeJson(response, 200, getApiSettings(api));
+    return;
+  }
+  if (request.method === "POST" && parts[1] === "settings") {
+    writeJson(response, 200, saveApiSettings(api, await readObjectBody(request)));
     return;
   }
   if (request.method === "GET" && parts[1] === "tasks" && parts.length === 2) {
@@ -69,6 +78,10 @@ async function route(api: DashboardApi, request: IncomingMessage, response: Serv
   }
   if (request.method === "POST" && parts[1] === "workspaces") {
     writeJson(response, 201, addApiWorkspace(api.db, await readObjectBody(request)));
+    return;
+  }
+  if (request.method === "DELETE" && parts[1] === "workspaces" && typeof parts[2] === "string") {
+    writeJson(response, 200, removeApiWorkspace(api, parts[2]));
     return;
   }
   throw new ApiError(404, "CK_API_NOT_FOUND");

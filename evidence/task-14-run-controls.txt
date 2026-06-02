@@ -1,4 +1,4 @@
-PASS dashboard run-controls smoke url=http://127.0.0.1:5173/
+PASS dashboard run-controls smoke url=http://127.0.0.1:5174/
 manual-channel=browser use with Chrome Playwright
 page.click('text=Run dispatch') PASS running event visible
 page.click('.warning-button') PASS review_needed
@@ -6,8 +6,8 @@ page.click('.retry-form button') PASS empty retry validation
 page.fill('[name="retryComment"]','try smaller scope $(touch /tmp/ck-task14-injected)') PASS
 page.click('.retry-form button') PASS todo retry
 page.click('text=Run dispatch') PASS executor succeeded
-timeline=/Users/gwjeon/mac_work/codex-kanban/evidence/task-14-timeline.webm bytes=634708
-retry=/Users/gwjeon/mac_work/codex-kanban/evidence/task-14-retry.png bytes=154738
+timeline=/Users/gwjeon/mac_work/codex-kanban/evidence/task-14-timeline.webm bytes=887273
+retry=/Users/gwjeon/mac_work/codex-kanban/evidence/task-14-retry.png bytes=213729
 live-timeline=task_claimed and Cancel run were visible before final status
 cancel-resume=cancel moved running task to review_needed and stopped the scheduled run
 retry=empty retry was rejected; retry with instruction moved card to todo and preserved failed run
@@ -20,5 +20,5 @@ flaky-tests=script waits on API states instead of fixed sleeps
 cleanup=browser closed
 cleanup=vite closed
 cleanup=api closed
-cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-run-controls-vQBp0A
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-run-controls-Ed2JwH
 cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-task14-injected if present
