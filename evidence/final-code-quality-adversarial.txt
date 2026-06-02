@@ -1,0 +1,188 @@
+==> lint: pnpm lint
+
+> codex-kanban@0.1.0 lint /private/tmp/ck-f2-quality.TcMYhN
+> node scripts/lint.mjs
+
+lint scaffold checks passed
+
+==> typecheck: pnpm typecheck
+
+> codex-kanban@0.1.0 typecheck /private/tmp/ck-f2-quality.TcMYhN
+> node scripts/lint.mjs && tsc -b --pretty false
+
+lint scaffold checks passed
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+ ELIFECYCLE  Command failed with exit code 1.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+
+==> test: pnpm test
+
+> codex-kanban@0.1.0 test /private/tmp/ck-f2-quality.TcMYhN
+> vitest run
+
+sh: vitest: command not found
+ ELIFECYCLE  Test failed. See above for more details.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+
+==> test:e2e: pnpm test:e2e
+
+> codex-kanban@0.1.0 test:e2e /private/tmp/ck-f2-quality.TcMYhN
+> node scripts/e2e-placeholder.mjs && node scripts/integrated-acceptance.mjs
+
+node:internal/errors:998
+  const err = new Error(message);
+              ^
+
+Error: Command failed: bash scripts/demo-cli-flow.sh
+    at genericNodeError (node:internal/errors:998:15)
+    at wrappedFn (node:internal/errors:543:14)
+    at checkExecSyncError (node:child_process:925:11)
+    at execFileSync (node:child_process:961:15)
+    at file:///private/tmp/ck-f2-quality.TcMYhN/scripts/e2e-placeholder.mjs:8:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:642:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 75813,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v26.0.0
+ ELIFECYCLE  Command failed with exit code 1.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+
+==> build: pnpm build
+
+> codex-kanban@0.1.0 build /private/tmp/ck-f2-quality.TcMYhN
+> tsc -b
+
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+ ELIFECYCLE  Command failed with exit code 1.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+
+==> package:check: pnpm package:check
+undefined
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command "package:check" not found
+
+Did you mean "pnpm typecheck"?
+
+==> mcp:smoke: pnpm mcp:smoke
+
+> codex-kanban@0.1.0 mcp:smoke /private/tmp/ck-f2-quality.TcMYhN
+> node scripts/mcp-smoke.mjs
+
+
+> @codex-kanban/mcp@0.1.0 build /private/tmp/ck-f2-quality.TcMYhN/packages/mcp
+> tsc -b
+
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+/private/tmp/ck-f2-quality.TcMYhN/packages/mcp:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/mcp@0.1.0 build: `tsc -b`
+Exit status 1
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+node:internal/errors:998
+  const err = new Error(message);
+              ^
+
+Error: Command failed: pnpm --filter @codex-kanban/mcp build
+    at genericNodeError (node:internal/errors:998:15)
+    at wrappedFn (node:internal/errors:543:14)
+    at checkExecSyncError (node:child_process:925:11)
+    at execFileSync (node:child_process:961:15)
+    at file:///private/tmp/ck-f2-quality.TcMYhN/scripts/mcp-smoke.mjs:21:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:642:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 76135,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v26.0.0
+ ELIFECYCLE  Command failed with exit code 1.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+
+==> dashboard:smoke: pnpm dashboard:smoke
+
+> codex-kanban@0.1.0 dashboard:smoke /private/tmp/ck-f2-quality.TcMYhN
+> pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs
+
+
+> @codex-kanban/dashboard@0.1.0 build /private/tmp/ck-f2-quality.TcMYhN/apps/dashboard
+> tsc -b
+
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+/private/tmp/ck-f2-quality.TcMYhN/apps/dashboard:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/dashboard@0.1.0 build: `tsc -b`
+Exit status 1
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+ ELIFECYCLE  Command failed with exit code 1.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+
+summary=/tmp/ck-f2-quality.TcMYhN/evidence/task-17-verify-all.json
+finalSummary=/tmp/ck-f2-quality.TcMYhN/evidence/final-code-quality.json
+verify-all failed checks: typecheck, test, test:e2e, build, package:check, mcp:smoke, dashboard:smoke
+ADVERSARIAL_EXIT=1
+cleanup=removed /tmp/ck-f2-quality.TcMYhN

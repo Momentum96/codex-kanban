@@ -1,0 +1,198 @@
+bash scripts/verify-all.sh; printf "TMUX_F2_DONE=%s\n" "$?"
+> bash scripts/verify-all.sh; printf "TMUX_F2_DONE=%s\n" "$?"
+==> lint: pnpm lint
+
+> codex-kanban@0.1.0 lint /Users/gwjeon/mac_work/codex-kanban
+> node scripts/lint.mjs
+
+lint scaffold checks passed
+
+==> typecheck: pnpm typecheck
+
+> codex-kanban@0.1.0 typecheck /Users/gwjeon/mac_work/codex-kanban
+> node scripts/lint.mjs && tsc -b --pretty false
+
+lint scaffold checks passed
+
+==> test: pnpm test
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+(node:75717) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75716) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75713) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75712) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75711) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75715) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75710) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75714) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75751) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75766) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75756) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75776) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  16 passed (16)
+      Tests  70 passed (70)
+   Start at  18:09:15
+   Duration  2.62s (transform 805ms, setup 0ms, import 1.20s, tests 3.35s, envir
+onment 2ms)
+
+
+==> test:e2e: pnpm test:e2e
+
+> codex-kanban@0.1.0 test:e2e /Users/gwjeon/mac_work/codex-kanban
+> node scripts/e2e-placeholder.mjs && node scripts/integrated-acceptance.mjs
+
+(node:76254) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76255) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76270) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76272) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76277) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76289) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76312) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76324) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76325) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76336) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS CLI fake-worker demo
+manual-channel=tmux send-keys equivalent CLI command sequence executed by bash
+home=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-demo-cli-iKsVZ7
+task_id=t_ee3e6dc1faf9
+final_status=done
+runs_count=2
+events_count=6
+mode=fake
+live_mode=not-required
+prompt_injection=inert
+test:e2e PASS CLI fake-worker board flow
+(node:76367) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban
+> tsc -b
+
+(node:76471) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76648) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76654) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76660) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76666) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+integrated acceptance PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-18-
+integrated.txt
+
+==> build: pnpm build
+
+> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban
+> tsc -b
+
+
+==> package:check: pnpm package:check
+
+> codex-kanban@0.1.0 package:check /Users/gwjeon/mac_work/codex-kanban
+> node scripts/package-check.mjs
+
+package:check PASS 6 package manifests and build outputs verified
+
+==> mcp:smoke: pnpm mcp:smoke
+
+> codex-kanban@0.1.0 mcp:smoke /Users/gwjeon/mac_work/codex-kanban
+> node scripts/mcp-smoke.mjs
+
+
+> @codex-kanban/mcp@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/packages/mcp
+> tsc -b
+
+(node:76761) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+mcp:smoke listed 9 tools
+kanban_block
+kanban_comment
+kanban_complete
+kanban_heartbeat
+kanban_list_allowed
+kanban_list_runs
+kanban_list_tasks
+kanban_read_event_log
+kanban_show
+
+==> dashboard:smoke: pnpm dashboard:smoke
+
+> codex-kanban@0.1.0 dashboard:smoke /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mj
+s
+
+
+> @codex-kanban/dashboard@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/apps/d
+ashboard
+> tsc -b
+
+(node:76804) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+dashboard:smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashbo
+ard-smoke.txt
+
+summary=/Users/gwjeon/mac_work/codex-kanban/evidence/task-17-verify-all.json
+finalSummary=/Users/gwjeon/mac_work/codex-kanban/evidence/final-code-quality.jso
+n
+TMUX_F2_DONE=0
+ ~/ma/codex-kanban  on main !9 ?4                    ok  took 16s  at 18:09:30
+cleanup=tmux ck-f2-code-quality removed

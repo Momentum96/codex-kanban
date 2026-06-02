@@ -1,0 +1,9 @@
+malformed-input=PASS temp copy without package:check script made verify-all fail nonzero and final summary listed failed checks
+prompt-injection=not-applicable: F2 runs fixed local commands and does not execute user prompt text
+cancel-resume=not-applicable: verify-all is a bounded verification runner; smoke scripts own service cleanup
+stale-state=PASS final-code-quality.json is regenerated from current command outputs and includes generatedAt
+dirty-worktree=PASS final git status captured before commit; changed files are verification/evidence only
+hung-long-commands=PASS direct and tmux verify-all completed within bounded timeouts
+flaky-tests=PASS verify-all ran full test and e2e twice, direct and tmux
+misleading-success=PASS node parsed final-code-quality.json and required all check exitCode=0
+repeated-interruptions=PASS plan and ledger reread before F2; verify-all writes durable JSON evidence
