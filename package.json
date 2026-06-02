@@ -13,6 +13,7 @@
     "ck": "pnpm --filter @codex-kanban/cli ck --",
     "mcp:smoke": "node scripts/mcp-smoke.mjs",
     "dashboard:smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs",
+    "dashboard:run-controls-smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-run-controls-smoke.mjs",
     "package:check": "node scripts/package-check.mjs"
   },
   "devDependencies": {

@@ -7,6 +7,7 @@ import type {
   DispatchResponse,
   EventsResponse,
   MoveTaskInput,
+  RetryTaskInput,
   RunsResponse,
   RuntimeConfig,
   TasksResponse
@@ -62,6 +63,31 @@ export async function runDashboardDispatch(config: RuntimeConfig): Promise<Dispa
       body: { fakeCodex: true, max: 1 }
     })
   );
+}
+
+export async function startDashboardDispatch(config: RuntimeConfig): Promise<DispatchResponse> {
+  return readDispatchResponse(
+    await requestJson(config, "/api/dispatch/start", {
+      method: "POST",
+      body: { fakeCodex: true, max: 1, delayMs: 1600 }
+    })
+  );
+}
+
+export async function cancelDashboardRun(config: RuntimeConfig, taskId: string): Promise<CardDetail> {
+  await requestJson(config, `/api/tasks/${taskId}/cancel`, { method: "POST" });
+  return loadCardDetail(config, taskId);
+}
+
+export async function retryDashboardTask(
+  config: RuntimeConfig,
+  taskId: string,
+  input: RetryTaskInput
+): Promise<CardDetail> {
+  const task = readTask(
+    await requestJson(config, `/api/tasks/${taskId}/retry`, { method: "POST", body: { comment: input.comment } })
+  );
+  return loadCardDetail(config, task.id);
 }
 
 export async function loadCardDetail(config: RuntimeConfig, taskId: string): Promise<CardDetail> {

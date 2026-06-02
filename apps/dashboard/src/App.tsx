@@ -1,14 +1,16 @@
 import type { FormEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Task, TaskStatus } from "@codex-kanban/core";
 import {
   addDashboardComment,
+  cancelDashboardRun,
   createDashboardTask,
   listDashboardTasks,
   loadCardDetail,
   moveDashboardTask,
-  runDashboardDispatch,
-  runtimeConfig
+  retryDashboardTask,
+  runtimeConfig,
+  startDashboardDispatch
 } from "./api-client.js";
 import { CardDetailPanel } from "./CardDetailPanel.js";
 import type { CardDetail, RuntimeConfig } from "./client-types.js";
@@ -22,10 +24,24 @@ export function App(): React.JSX.Element {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [comment, setComment] = useState("");
+  const [retryComment, setRetryComment] = useState("");
+  const [retryError, setRetryError] = useState("");
   const [notice, setNotice] = useState("Loading board");
+  const selectedTaskIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     void refreshBoard(null);
+  }, []);
+
+  useEffect(() => {
+    selectedTaskIdRef.current = selected?.task.id ?? null;
+  }, [selected?.task.id]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      void refreshBoard(selectedTaskIdRef.current);
+    }, 1000);
+    return () => clearInterval(interval);
   }, []);
 
   const grouped = useMemo(
@@ -40,7 +56,7 @@ export function App(): React.JSX.Element {
   async function refreshBoard(selectTaskId: string | null): Promise<void> {
     const response = await listDashboardTasks(config);
     setTasks(response.tasks);
-    const nextId = selectTaskId ?? selected?.task.id ?? response.tasks[0]?.id ?? null;
+    const nextId = selectTaskId ?? selectedTaskIdRef.current ?? response.tasks[0]?.id ?? null;
     if (nextId) {
       setSelected(await loadCardDetail(config, nextId));
     } else {
@@ -76,10 +92,41 @@ export function App(): React.JSX.Element {
   }
 
   async function handleDispatch(): Promise<void> {
-    const response = await runDashboardDispatch(config);
+    const response = await startDashboardDispatch(config);
     const processed = response.processed[0];
-    await refreshBoard(processed?.taskId ?? selected?.task.id ?? null);
-    setNotice(processed ? `${processed.role} dispatch finished: ${processed.finalStatus}` : "No eligible cards");
+    await refreshBoard(processed?.taskId ?? selectedTaskIdRef.current);
+    setNotice(processed ? `${processed.role} dispatch started: ${processed.finalStatus}` : "No eligible cards");
+  }
+
+  async function handleCancelRun(): Promise<void> {
+    if (!selected || selected.task.status !== "running") {
+      return;
+    }
+    if (!window.confirm("Cancel this running task and mark it for review?")) {
+      return;
+    }
+    const detail = await cancelDashboardRun(config, selected.task.id);
+    await refreshBoard(detail.task.id);
+    setNotice("Run cancelled");
+  }
+
+  async function handleRetryRun(): Promise<void> {
+    if (!selected || !retryableStatuses.has(selected.task.status)) {
+      return;
+    }
+    const trimmed = retryComment.trim();
+    if (trimmed.length === 0) {
+      setRetryError("Retry requires a new instruction comment.");
+      return;
+    }
+    if (!window.confirm("Retry this card with the new review comment?")) {
+      return;
+    }
+    const detail = await retryDashboardTask(config, selected.task.id, { comment: trimmed });
+    setRetryComment("");
+    setRetryError("");
+    await refreshBoard(detail.task.id);
+    setNotice("Retry sent to Todo");
   }
 
   return (
@@ -128,7 +175,19 @@ export function App(): React.JSX.Element {
       </section>
 
       <aside className="detail-panel" aria-label="Card detail">
-        {selected ? <CardDetailPanel detail={selected} onComment={handleComment} onCommentText={setComment} value={comment} /> : null}
+        {selected ? (
+          <CardDetailPanel
+            detail={selected}
+            onCancelRun={handleCancelRun}
+            onComment={handleComment}
+            onCommentText={setComment}
+            onRetry={handleRetryRun}
+            onRetryCommentText={setRetryComment}
+            retryError={retryError}
+            retryComment={retryComment}
+            value={comment}
+          />
+        ) : null}
       </aside>
     </main>
   );
@@ -177,3 +236,5 @@ function moveTargets(status: TaskStatus): readonly TaskStatus[] {
 function statusLabel(status: TaskStatus): string {
   return status === "review_needed" ? "Review" : status.charAt(0).toUpperCase() + status.slice(1).replaceAll("_", " ");
 }
+
+const retryableStatuses = new Set<TaskStatus>(["done", "review_needed", "blocked"]);

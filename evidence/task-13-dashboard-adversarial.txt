@@ -1,11 +1,11 @@
 stale-state=reload preserved triage spec and timeline
 malformed-input=empty create blocked by browser required validation
 prompt-injection=prompt-like title/body stayed inert and /tmp/ck-dashboard-injected was absent
-misleading-success=screenshot bytes desktop=110536 mobile=55075
-cancel-resume=not-applicable: Task 13 has no cancel/retry controls; Task 14 owns that UI
+misleading-success=screenshot bytes desktop=140371 mobile=64012
+cancel-resume=not-applicable: dashboard base smoke does not exercise Task 14 controls
 hung-long-commands=playwright actions used explicit waits and completed before script timeout
 cleanup=browser closed
 cleanup=vite closed
 cleanup=api closed
-cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-smoke-GThTEm
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-smoke-nQJPe5
 cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-injected if present

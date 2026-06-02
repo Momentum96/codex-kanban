@@ -11,6 +11,7 @@ export interface DashboardApi {
   readonly db: DatabaseSync;
   readonly home: string;
   readonly host: "127.0.0.1";
+  readonly scheduledRuns: Map<string, ReturnType<typeof setTimeout>>;
   readonly tokenHash: string;
 }
 
@@ -45,6 +46,7 @@ export function createDashboardApi(input: CreateDashboardApiInput): DashboardApi
     db,
     home: input.home,
     host: dashboardApiDefaults().host,
+    scheduledRuns: new Map(),
     tokenHash: input.tokenHash
   };
 }
@@ -53,14 +55,15 @@ export function listenDashboardApi(api: DashboardApi, input: ListenDashboardApiI
   const server = createServer((request, response) => {
     void handleDashboardApiRequest(api, request, response);
   });
-  return listen(server, api.host, input.port, api.db);
+  return listen(server, api.host, input.port, api.db, api.scheduledRuns);
 }
 
 function listen(
   server: Server,
   host: "127.0.0.1",
   port: number,
-  db: DatabaseSync
+  db: DatabaseSync,
+  scheduledRuns: Map<string, ReturnType<typeof setTimeout>>
 ): Promise<RunningDashboardApi> {
   return new Promise((resolve, reject) => {
     const onError = (error: Error): void => {
@@ -79,19 +82,27 @@ function listen(
         host,
         port: actualPort,
         url: `http://${host}:${String(actualPort)}`,
-        close: () => closeServer(server, db)
+        close: () => closeServer(server, db, scheduledRuns)
       });
     });
   });
 }
 
-function closeServer(server: Server, db: DatabaseSync): Promise<void> {
+function closeServer(
+  server: Server,
+  db: DatabaseSync,
+  scheduledRuns: Map<string, ReturnType<typeof setTimeout>>
+): Promise<void> {
   return new Promise((resolve, reject) => {
     server.close((error) => {
       if (error) {
         reject(error);
         return;
       }
+      for (const timeout of scheduledRuns.values()) {
+        clearTimeout(timeout);
+      }
+      scheduledRuns.clear();
       db.close();
       resolve();
     });

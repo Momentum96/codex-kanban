@@ -38,6 +38,10 @@ export interface CommentInput {
   readonly body: string;
 }
 
+export interface RetryTaskInput {
+  readonly comment: string;
+}
+
 export interface CardDetail {
   readonly task: Task;
   readonly events: readonly TaskEvent[];

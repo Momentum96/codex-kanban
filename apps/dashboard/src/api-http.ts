@@ -14,7 +14,8 @@ import {
   listTasks,
   moveApiTask,
   retryApiTask,
-  runsForTask
+  runsForTask,
+  startApiDispatch
 } from "./api-store.js";
 
 export async function handleDashboardApiRequest(
@@ -58,6 +59,10 @@ async function route(api: DashboardApi, request: IncomingMessage, response: Serv
     writeJson(response, 200, { processed: dispatchApiOnce(api.db, await readObjectBody(request)) });
     return;
   }
+  if (request.method === "POST" && parts[1] === "dispatch" && parts[2] === "start") {
+    writeJson(response, 202, { processed: startApiDispatch(api, await readObjectBody(request)) });
+    return;
+  }
   if (request.method === "GET" && parts[1] === "workspaces") {
     writeJson(response, 200, { workspaces: listApiWorkspaces(api.db) });
     return;
@@ -98,7 +103,7 @@ async function routeTask(
     return;
   }
   if (request.method === "POST" && action === "cancel") {
-    writeJson(response, 200, cancelApiRun(api.db, taskId));
+    writeJson(response, 200, cancelApiRun(api, taskId));
     return;
   }
   if (request.method === "POST" && action === "retry") {

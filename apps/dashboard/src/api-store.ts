@@ -14,8 +14,17 @@ import {
 } from "@codex-kanban/core";
 import { addWorkspaceAllowlist, redactSecrets } from "@codex-kanban/core/security";
 import { runFakeRoleWorker } from "@codex-kanban/worker";
+import type { DashboardApi } from "./api.js";
 import { ApiError } from "./api-errors.js";
-import { optionalString, positiveIntegerInput, roleFixture, roleFromRun, statusInput, stringInput } from "./api-inputs.js";
+import {
+  type ApiRoleFixture,
+  optionalString,
+  positiveIntegerInput,
+  roleFixture,
+  roleFromRun,
+  statusInput,
+  stringInput
+} from "./api-inputs.js";
 import { readRunRow, readStringRecord, readTaskRow } from "./api-rows.js";
 
 export function listTasks(db: DatabaseSync): readonly Task[] {
@@ -101,10 +110,48 @@ export function dispatchApiOnce(db: DatabaseSync, input: Record<string, unknown>
   return processed;
 }
 
-export function cancelApiRun(db: DatabaseSync, taskId: string): TaskRun {
-  const run = latestRunningRun(db, taskId);
-  const owner = lockOwner(db, taskId);
-  const result = finishRun(db, {
+export function startApiDispatch(api: DashboardApi, input: Record<string, unknown>): readonly Record<string, string>[] {
+  if (input["fakeCodex"] !== true) {
+    throw new ApiError(400, "CK_API_REQUIRES_FAKE_CODEX");
+  }
+  const max = positiveIntegerInput(input, "max", 1);
+  const delayMs = positiveIntegerInput(input, "delayMs", 800);
+  const processed: Record<string, string>[] = [];
+  const startedAt = new Date();
+  for (let index = 0; index < max; index += 1) {
+    const claim = claimNextTask(api.db, {
+      owner: "dashboard-api",
+      eligibleStatuses: ["triage", "todo"],
+      lockTtlMs: 60_000,
+      notUpdatedAfter: startedAt
+    });
+    if (!claim) {
+      break;
+    }
+    const role = roleFromRun(claim.run.role);
+    scheduleFakeRun(api, {
+      taskId: claim.task.id,
+      runId: claim.run.id,
+      role,
+      fixture: roleFixture(input["fixture"], role),
+      delayMs
+    });
+    processed.push({
+      taskId: claim.task.id,
+      runId: claim.run.id,
+      role,
+      finalStatus: "running",
+      runStatus: "running"
+    });
+  }
+  return processed;
+}
+
+export function cancelApiRun(api: DashboardApi, taskId: string): TaskRun {
+  const run = latestRunningRun(api.db, taskId);
+  cancelScheduledRun(api, run.id);
+  const owner = lockOwner(api.db, taskId);
+  const result = finishRun(api.db, {
     runId: run.id,
     taskId,
     owner,
@@ -116,7 +163,8 @@ export function cancelApiRun(db: DatabaseSync, taskId: string): TaskRun {
 }
 
 export function retryApiTask(db: DatabaseSync, taskId: string, input: Record<string, unknown>): Task {
-  addApiComment(db, taskId, { body: stringInput(input, "comment") });
+  const comment = stringInput(input, "comment");
+  addApiComment(db, taskId, { body: comment });
   return transitionTask(db, {
     taskId,
     to: "todo",
@@ -158,6 +206,37 @@ function latestRunningRun(db: DatabaseSync, taskId: string): TaskRun {
     throw new ApiError(409, "CK_API_RUN_NOT_RUNNING");
   }
   return readRunRow(row);
+}
+
+function scheduleFakeRun(
+  api: DashboardApi,
+  input: {
+    readonly taskId: string;
+    readonly runId: string;
+    readonly role: string;
+    readonly fixture: ApiRoleFixture;
+    readonly delayMs: number;
+  }
+): void {
+  const timer = setTimeout(() => {
+    api.scheduledRuns.delete(input.runId);
+    runFakeRoleWorker(api.db, {
+      taskId: input.taskId,
+      runId: input.runId,
+      owner: "dashboard-api",
+      role: input.role === "triage" ? "triage" : "executor",
+      fixture: input.fixture
+    });
+  }, input.delayMs);
+  api.scheduledRuns.set(input.runId, timer);
+}
+
+function cancelScheduledRun(api: DashboardApi, runId: string): void {
+  const timer = api.scheduledRuns.get(runId);
+  if (timer) {
+    clearTimeout(timer);
+    api.scheduledRuns.delete(runId);
+  }
 }
 
 function lockOwner(db: DatabaseSync, taskId: string): string {

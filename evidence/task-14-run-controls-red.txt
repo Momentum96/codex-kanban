@@ -1,0 +1,48 @@
+
+> @codex-kanban/dashboard@0.1.0 test /private/tmp/ck-task14-red-worktree/apps/dashboard
+> vitest run -- --run run-controls
+
+
+ RUN  v4.1.8 /private/tmp/ck-task14-red-worktree/apps/dashboard
+
+ ❯ src/run-controls.test.ts (3 tests | 2 failed) 44ms
+     × starts a live fake run that exposes running events before final status 10ms
+     × requires retry instructions and preserves old runs before the new run starts 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/run-controls.test.ts > run-controls > starts a live fake run that exposes running events before final status
+Error: unexpected 404: {"error":"CK_API_NOT_FOUND"}
+ ❯ apiJson src/run-controls.test.ts:148:11
+    146|   });
+    147|   if (response.status >= 400) {
+    148|     throw new Error(`unexpected ${response.status}: ${await response.t…
+       |           ^
+    149|   }
+    150|   return readObject(await response.json());
+ ❯ src/run-controls.test.ts:63:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/run-controls.test.ts > run-controls > requires retry instructions and preserves old runs before the new run starts
+Error: unexpected 404: {"error":"CK_API_NOT_FOUND"}
+ ❯ apiJson src/run-controls.test.ts:148:11
+    146|   });
+    147|   if (response.status >= 400) {
+    148|     throw new Error(`unexpected ${response.status}: ${await response.t…
+       |           ^
+    149|   }
+    150|   return readObject(await response.json());
+ ❯ src/run-controls.test.ts:103:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 12 passed (14)
+   Start at  17:23:54
+   Duration  235ms (transform 99ms, setup 0ms, import 171ms, tests 110ms, environment 0ms)
+
+/private/tmp/ck-task14-red-worktree/apps/dashboard:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/dashboard@0.1.0 test: `vitest run -- --run run-controls`
+Exit status 1
