@@ -1,0 +1,4 @@
+Scenario: Executor verification failure needs review
+PASS executor verification failure needs review comments=1
+PASS executor verify-fail routed to review_needed with tests_run failure evidence
+cleanup: removed /tmp/ck-roles-error

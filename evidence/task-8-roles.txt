@@ -1,0 +1,13 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run -- --run triage-flow
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+
+ Test Files  9 passed (9)
+      Tests  35 passed (35)
+   Start at  15:40:39
+   Duration  3.74s (transform 215ms, setup 0ms, import 404ms, tests 3.99s, environment 1ms)
+

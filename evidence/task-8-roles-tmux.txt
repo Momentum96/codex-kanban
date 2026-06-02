@@ -1,0 +1,27 @@
+TMP=/tmp/ck-roles-manual; rm -rf $TMP; pnpm build; node packages/worker/dist/rol
+es-smoke.mjs $TMP triage-success; node packages/worker/dist/roles-smoke.mjs $TMP
+ executor-verify-fail; rm -rf $TMP; test ! -e $TMP && echo cleanup: removed $TMP
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+bash-3.2$ TMP=/tmp/ck-roles-manual; rm -rf $TMP; pnpm build; node packages/worke
+r/dist/roles-smoke.mjs $TMP triage-success; node packages/worker/dist/roles-smok
+e.mjs $TMP executor-verify-fail; rm -rf $TMP; test ! -e $TMP && echo cleanup: re
+moved $TMP
+
+> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban
+> tsc -b
+
+PASS triage concretized card comments=1
+PASS executor verification failure needs review comments=1
+cleanup: removed /tmp/ck-roles-manual
+bash-3.2$
+
+
+
+
+
+
+PASS tmux manual channel captured triage and executor role flows
+cleanup: killed ck-task8-manual and removed /tmp/ck-roles-manual

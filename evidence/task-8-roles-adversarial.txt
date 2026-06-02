@@ -1,0 +1,35 @@
+Task 8 adversarial QA
+malformed input: invalid roles smoke scenario
+file:///Users/gwjeon/mac_work/codex-kanban/packages/worker/dist/roles-smoke.mjs:105
+    throw new Error(`CK_ROLES_SMOKE_INVALID_SCENARIO: ${value ?? ""}`);
+          ^
+
+Error: CK_ROLES_SMOKE_INVALID_SCENARIO: bad-scenario
+    at parseScenario (file:///Users/gwjeon/mac_work/codex-kanban/packages/worker/dist/roles-smoke.mjs:105:11)
+    at main (file:///Users/gwjeon/mac_work/codex-kanban/packages/worker/dist/roles-smoke.mjs:8:22)
+    at file:///Users/gwjeon/mac_work/codex-kanban/packages/worker/dist/roles-smoke.mjs:122:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:642:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v26.0.0
+PASS malformed scenario rejected
+PASS prompt-like triage input stayed data only and workspace remained untouched
+PASS executor verify-fail preserved tests_run failure evidence
+cancel/resume: not applicable to Task 8 fake roles; no long-running worker process is spawned
+stale state: scenarios used fresh SQLite homes under /tmp/ck-roles-adversarial
+dirty worktree: current git status follows
+ M packages/worker/src/index.ts
+?? evidence/task-8-roles-adversarial.txt
+?? evidence/task-8-roles-error.txt
+?? evidence/task-8-roles-red.txt
+?? evidence/task-8-roles-tmux.txt
+?? evidence/task-8-roles.txt
+?? packages/worker/src/roles-smoke.mts
+?? packages/worker/src/roles.ts
+?? packages/worker/src/triage-flow.test.ts
+hung or long commands: node smoke and vitest commands completed within bounded exec timeouts
+flaky tests: deterministic fake role fixtures triage-success, executor-success, executor-verify-fail
+misleading success output: QA parsed task status, run metadata, comments, and workspace file listing
+repeated interruptions: role effects are durable task spec/comment/run rows and no background role process remains
+cleanup: removed /tmp/ck-roles-adversarial /tmp/ck-roles-injected /tmp/ck-roles-workspace

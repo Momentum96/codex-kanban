@@ -1,0 +1,73 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run -- --run triage-flow
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+ ❯ packages/worker/src/triage-flow.test.ts (3 tests | 3 failed) 7ms
+     × triage-flow concretizes a rough card into spec fields and a codex-triage comment 5ms
+     × triage-flow executor success writes completion metadata and finishes done 1ms
+     × triage-flow executor verification failure routes to review_needed with tests_run evidence 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/worker/src/triage-flow.test.ts > triage-flow > triage-flow concretizes a rough card into spec fields and a codex-triage comment
+TypeError: runFakeRoleWorker is not a function
+ ❯ packages/worker/src/triage-flow.test.ts:54:20
+     52|     }
+     53|
+     54|     const result = runFakeRoleWorker(board, {
+       |                    ^
+     55|       taskId: task.id,
+     56|       runId: claim.run.id,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  packages/worker/src/triage-flow.test.ts > triage-flow > triage-flow executor success writes completion metadata and finishes done
+TypeError: runFakeRoleWorker is not a function
+ ❯ packages/worker/src/triage-flow.test.ts:94:20
+     92|     }
+     93|
+     94|     const result = runFakeRoleWorker(board, {
+       |                    ^
+     95|       taskId: task.id,
+     96|       runId: claim.run.id,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  packages/worker/src/triage-flow.test.ts > triage-flow > triage-flow executor verification failure routes to review_needed with tests_run evidence
+TypeError: runFakeRoleWorker is not a function
+ ❯ packages/worker/src/triage-flow.test.ts:127:20
+    125|     }
+    126|
+    127|     const result = runFakeRoleWorker(board, {
+       |                    ^
+    128|       taskId: task.id,
+    129|       runId: claim.run.id,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  3 failed | 32 passed (35)
+   Start at  15:38:30
+   Duration  3.40s (transform 167ms, setup 0ms, import 346ms, tests 3.65s, environment 1ms)
+
+ ELIFECYCLE  Test failed. See above for more details.
+
+
+=== fresh verification 2026-06-02T06:39:49Z ===
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run -- --run triage-flow
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+
+ Test Files  9 passed (9)
+      Tests  35 passed (35)
+   Start at  15:39:50
+   Duration  3.66s (transform 246ms, setup 0ms, import 456ms, tests 3.90s, environment 1ms)
+

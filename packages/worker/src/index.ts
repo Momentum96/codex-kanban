@@ -7,12 +7,14 @@ import { corePackageName } from "@codex-kanban/core";
 export const workerPackageName = "@codex-kanban/worker";
 
 export { buildCodexExecInvocation, runCodexWorker } from "./runtime.js";
+export { runFakeRoleWorker } from "./roles.js";
 export type {
   CodexExecInvocation,
   CodexExecInvocationInput,
   RunCodexWorkerInput,
   RunCodexWorkerResult
 } from "./runtime.js";
+export type { RunFakeRoleWorkerInput, RunFakeRoleWorkerResult } from "./roles.js";
 
 export function describeWorker(): string {
   return `${workerPackageName} scaffold linked to ${corePackageName}`;
