@@ -1,0 +1,12 @@
+malformed-input=PASS temp copy without packages/cli bin.ck failed package-check with missing ck binary
+prompt-injection=not-applicable: Task17 scripts do not execute user prompt text or natural-language release checklist content
+cancel-resume=not-applicable: verify-all is a short local verification runner; spawned dashboard smoke resources close in their own finally block
+stale-state=PASS package-check requires current build outputs and verify-all writes timestamped summary JSON
+dirty-worktree=PASS Task17 changes are limited to scripts/package.json/docs/.github/evidence; final git status captured separately
+hung-long-commands=PASS tmux verify-all channel reached TMUX_TASK17_DONE=0 and session was removed
+flaky-tests=PASS verify-all ran pnpm test plus test:e2e and manual tmux verify-all repeated the gate
+misleading-success=PASS parsed task-17-verify-all.json for all exitCode=0 and package-error nonzero
+repeated-interruptions=PASS plan and ledger were reread before Task17 and scripts are idempotent over evidence JSON
+artifact=evidence/task-17-verify-all.json
+artifact=evidence/task-17-package-error.txt
+artifact=evidence/task-17-verify-all-tmux.txt

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-06-02T08:54:27.111Z",
+  "repoRoot": "/Users/gwjeon/mac_work/codex-kanban",
+  "mode": "local-fake-required",
+  "liveCodex": "not-requested",
+  "checks": [
+    {
+      "name": "lint",
+      "command": "pnpm lint",
+      "exitCode": 0,
+      "outputTail": "\n> codex-kanban@0.1.0 lint /Users/gwjeon/mac_work/codex-kanban\n> node scripts/lint.mjs\n\nlint scaffold checks passed\n"
+    },
+    {
+      "name": "typecheck",
+      "command": "pnpm typecheck",
+      "exitCode": 0,
+      "outputTail": "\n> codex-kanban@0.1.0 typecheck /Users/gwjeon/mac_work/codex-kanban\n> node scripts/lint.mjs && tsc -b --pretty false\n\nlint scaffold checks passed\n"
+    },
+    {
+      "name": "test",
+      "command": "pnpm test",
+      "exitCode": 0,
+      "outputTail": "\n> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban\n> vitest run\n\n\n RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban\n\n(node:50452) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50448) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50447) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50451) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50449) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50453) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50446) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50450) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50467) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50466) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50476) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50478) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n\n Test Files  16 passed (16)\n      Tests  70 passed (70)\n   Start at  17:54:17\n   Duration  2.42s (transform 612ms, setup 0ms, import 978ms, tests 3.12s, environment 1ms)\n\n"
+    },
+    {
+      "name": "test:e2e",
+      "command": "pnpm test:e2e",
+      "exitCode": 0,
+      "outputTail": "\n> codex-kanban@0.1.0 test:e2e /Users/gwjeon/mac_work/codex-kanban\n> node scripts/e2e-placeholder.mjs\n\n(node:50792) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50793) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50818) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50841) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50842) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50843) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50844) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50856) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50868) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:50869) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nPASS CLI fake-worker demo\nmanual-channel=tmux send-keys equivalent CLI command sequence executed by bash\nhome=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-demo-cli-wg1P5L\ntask_id=t_056b538c240e\nfinal_status=done\nruns_count=2\nevents_count=6\nmode=fake\nlive_mode=not-required\nprompt_injection=inert\ntest:e2e PASS CLI fake-worker board flow\n"
+    },
+    {
+      "name": "build",
+      "command": "pnpm build",
+      "exitCode": 0,
+      "outputTail": "\n> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban\n> tsc -b\n\n"
+    },
+    {
+      "name": "package:check",
+      "command": "pnpm package:check",
+      "exitCode": 0,
+      "outputTail": "\n> codex-kanban@0.1.0 package:check /Users/gwjeon/mac_work/codex-kanban\n> node scripts/package-check.mjs\n\npackage:check PASS 6 package manifests and build outputs verified\n"
+    },
+    {
+      "name": "mcp:smoke",
+      "command": "pnpm mcp:smoke",
+      "exitCode": 0,
+      "outputTail": "\n> codex-kanban@0.1.0 mcp:smoke /Users/gwjeon/mac_work/codex-kanban\n> node scripts/mcp-smoke.mjs\n\n\n> @codex-kanban/mcp@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/packages/mcp\n> tsc -b\n\n(node:50993) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\nmcp:smoke listed 9 tools\nkanban_block\nkanban_comment\nkanban_complete\nkanban_heartbeat\nkanban_list_allowed\nkanban_list_runs\nkanban_list_tasks\nkanban_read_event_log\nkanban_show\n"
+    },
+    {
+      "name": "dashboard:smoke",
+      "command": "pnpm dashboard:smoke",
+      "exitCode": 0,
+      "outputTail": "\n> codex-kanban@0.1.0 dashboard:smoke /Users/gwjeon/mac_work/codex-kanban\n> pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs\n\n\n> @codex-kanban/dashboard@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/apps/dashboard\n> tsc -b\n\n(node:51113) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\ndashboard:smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashboard-smoke.txt\n"
+    }
+  ],
+  "overallExitCode": 0,
+  "cleanup": [
+    "removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-verify-all-kNVELy"
+  ]
+}

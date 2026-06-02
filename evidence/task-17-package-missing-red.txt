@@ -1,0 +1,3 @@
+package:check placeholder passed for scaffold task
+MISSING_BIN_PLACEHOLDER_EXIT=0
+cleanup: removed /tmp/ck-task17-package-placeholder.V0pKkW

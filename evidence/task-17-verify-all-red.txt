@@ -1,0 +1,2 @@
+bash: scripts/verify-all.sh: No such file or directory
+VERIFY_ALL_RED_EXIT=127

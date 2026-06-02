@@ -1,0 +1,6 @@
+
+> codex-kanban@0.1.0 package:check /Users/gwjeon/mac_work/codex-kanban
+> node scripts/package-check.mjs
+
+package:check placeholder passed for scaffold task
+BASELINE_EXIT=0

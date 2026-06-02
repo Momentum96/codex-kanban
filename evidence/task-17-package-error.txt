@@ -1,0 +1,3 @@
+packages/cli/package.json: missing ck binary (expected bin.ck -> ./dist/index.js)
+PACKAGE_ERROR_EXIT=1
+cleanup=removed /tmp/ck-task17-package-error.Zxsg1E

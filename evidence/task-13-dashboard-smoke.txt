@@ -11,5 +11,5 @@ mobile=/Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashboard-mobile.png
 cleanup=browser closed
 cleanup=vite closed
 cleanup=api closed
-cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-smoke-T0DTQX
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-smoke-RtySLi
 cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-injected if present
