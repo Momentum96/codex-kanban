@@ -1,0 +1,27 @@
+TMP=/tmp/ck-worker-manual; rm -rf $TMP; pnpm build; node packages/worker/dist/ma
+nual-smoke.mjs $TMP success; node packages/worker/dist/manual-smoke.mjs $TMP mal
+formed-json; rm -rf $TMP; test ! -e $TMP && echo cleanup: removed $TMP
+
+The default interactive shell is now zsh.
+To update your account to use zsh, please run `chsh -s /bin/zsh`.
+For more details, please visit https://support.apple.com/kb/HT208050.
+bash-3.2$ TMP=/tmp/ck-worker-manual; rm -rf $TMP; pnpm build; node packages/work
+er/dist/manual-smoke.mjs $TMP success; node packages/worker/dist/manual-smoke.mj
+s $TMP malformed-json; rm -rf $TMP; test ! -e $TMP && echo cleanup: removed $TMP
+
+> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban
+> tsc -b
+
+PASS success timeline runs=1 events=7
+PASS malformed durable error runs=1 events=4
+cleanup: removed /tmp/ck-worker-manual
+bash-3.2$
+
+
+
+
+
+
+
+PASS tmux manual channel captured success and malformed worker runs
+cleanup: killed ck-task7-manual and removed /tmp/ck-worker-manual

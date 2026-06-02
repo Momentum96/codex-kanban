@@ -1,10 +1,18 @@
-import { corePackageName } from "@codex-kanban/core";
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { corePackageName } from "@codex-kanban/core";
 
 export const workerPackageName = "@codex-kanban/worker";
+
+export { buildCodexExecInvocation, runCodexWorker } from "./runtime.js";
+export type {
+  CodexExecInvocation,
+  CodexExecInvocationInput,
+  RunCodexWorkerInput,
+  RunCodexWorkerResult
+} from "./runtime.js";
 
 export function describeWorker(): string {
   return `${workerPackageName} scaffold linked to ${corePackageName}`;
@@ -89,7 +97,11 @@ export function parseCodexJsonLines(stdout: string): CodexFrame[] {
 
   for (const [index, line] of lines.entries()) {
     try {
-      frames.push(JSON.parse(line) as CodexFrame);
+      const value: unknown = JSON.parse(line);
+      if (!isCodexFrame(value)) {
+        throw new Error("frame is not an object with a string type");
+      }
+      frames.push(value);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       throw new Error(`CK_CODEX_JSON_PARSE_ERROR: line ${index + 1}: ${message}`);
@@ -111,6 +123,14 @@ export function runLiveCodexSmoke(env: Pick<NodeJS.ProcessEnv, "CK_LIVE_CODEX">)
     status: "would-run",
     reason: "live Codex smoke is enabled; caller must run real codex command explicitly"
   };
+}
+
+function isCodexFrame(value: unknown): value is CodexFrame {
+  return isRecord(value) && typeof value["type"] === "string";
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function mkdtempCompat(prefix: string): string {

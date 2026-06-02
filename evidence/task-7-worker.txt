@@ -1,0 +1,56 @@
+Command: pnpm --filter @codex-kanban/worker test
+
+> @codex-kanban/worker@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/worker
+> vitest run
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/worker
+
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  15:32:39
+   Duration  402ms (transform 49ms, setup 0ms, import 77ms, tests 431ms, environment 0ms)
+
+
+Command: pnpm --filter @codex-kanban/worker typecheck
+
+> @codex-kanban/worker@0.1.0 typecheck /Users/gwjeon/mac_work/codex-kanban/packages/worker
+> tsc -b --pretty false
+
+
+Command: pnpm --filter @codex-kanban/core test
+
+> @codex-kanban/core@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/core
+> vitest run
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/core
+
+
+ Test Files  3 passed (3)
+      Tests  8 passed (8)
+   Start at  15:32:40
+   Duration  140ms (transform 43ms, setup 0ms, import 82ms, tests 14ms, environment 0ms)
+
+
+Command: pnpm build
+
+> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban
+> tsc -b
+
+
+Command: pnpm test
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+
+ Test Files  8 passed (8)
+      Tests  32 passed (32)
+   Start at  15:32:41
+   Duration  3.86s (transform 246ms, setup 0ms, import 405ms, tests 4.11s, environment 1ms)
+

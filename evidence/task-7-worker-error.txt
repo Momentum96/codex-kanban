@@ -1,0 +1,4 @@
+Scenario: Malformed JSON frame is durable
+PASS malformed durable error runs=1 events=4
+PASS malformed-json manual smoke wrote durable parse error and routed review_needed
+cleanup: removed /tmp/ck-worker-error

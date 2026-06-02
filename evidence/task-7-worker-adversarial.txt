@@ -1,0 +1,24 @@
+Task 7 adversarial QA
+PASS malformed input durable parse error
+PASS non-zero exit captured stderr evidence
+PASS timeout fixture routed to review_needed
+PASS prompt-like content stayed argv data only
+PASS isolated invocation has --ignore-user-config and CODEX_HOME
+stale state: scenarios used fresh DB homes under /tmp/ck-worker-adversarial
+dirty worktree: current git status follows
+ M packages/core/src/index.ts
+ M packages/worker/src/index.ts
+ M packages/worker/tsconfig.json
+?? evidence/task-7-worker-adversarial.txt
+?? evidence/task-7-worker-error.txt
+?? evidence/task-7-worker-red.txt
+?? evidence/task-7-worker-tmux.txt
+?? evidence/task-7-worker.txt
+?? packages/worker/src/codex-json-parser.test.ts
+?? packages/worker/src/manual-smoke.mts
+?? packages/worker/src/runtime.ts
+hung or long commands: timeout fixture bounded at 50ms; fake fixtures are deterministic subprocesses
+flaky tests: deterministic fake executable covers success/malformed/non-zero/timeout
+misleading success output: script asserted parsed DB task status, run metadata, and events
+repeated interruptions: no persistent worker process is required; runs are durable DB rows
+cleanup: removed /tmp/ck-worker-adversarial and /tmp/ck-worker-injected

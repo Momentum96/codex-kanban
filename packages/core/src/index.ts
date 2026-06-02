@@ -116,6 +116,16 @@ export interface FinishRunResult {
   run: TaskRun;
 }
 
+export interface AppendTaskEventInput {
+  taskId: string;
+  type: string;
+  actor: string;
+  fromStatus: TaskStatus | null;
+  toStatus: TaskStatus | null;
+  message?: string | null;
+  data?: Record<string, unknown>;
+}
+
 const REQUIRED_TABLES = [
   "schema_migrations",
   "boards",
@@ -453,7 +463,7 @@ export function finishRun(db: DatabaseSync, input: FinishRunInput): FinishRunRes
       input.runId
     );
     db.prepare("DELETE FROM task_locks WHERE task_id = ?").run(input.taskId);
-    insertEvent(db, {
+    appendTaskEvent(db, {
       taskId: input.taskId,
       type: "run_finished",
       actor: input.owner,
@@ -488,7 +498,7 @@ export function transitionTask(db: DatabaseSync, input: TransitionTaskInput): Ta
     db.prepare(
       "UPDATE tasks SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?"
     ).run(input.to, input.taskId);
-    insertEvent(db, {
+    appendTaskEvent(db, {
       taskId: input.taskId,
       type: "status_changed",
       actor: input.actor,
@@ -543,17 +553,16 @@ function requireLock(db: DatabaseSync, taskId: string): TaskLock {
   return lock;
 }
 
+export function appendTaskEvent(
+  db: DatabaseSync,
+  input: AppendTaskEventInput
+): void {
+  insertEvent(db, input);
+}
+
 function insertEvent(
   db: DatabaseSync,
-  input: {
-    taskId: string;
-    type: string;
-    actor: string;
-    fromStatus: TaskStatus | null;
-    toStatus: TaskStatus | null;
-    message?: string | null;
-    data?: Record<string, unknown>;
-  }
+  input: AppendTaskEventInput
 ): void {
   db.prepare(
     "INSERT INTO task_events (id, task_id, type, actor, from_status, to_status, message, data_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"

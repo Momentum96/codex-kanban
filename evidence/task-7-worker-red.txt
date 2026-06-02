@@ -1,0 +1,72 @@
+
+> @codex-kanban/worker@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/packages/worker
+> vitest run -- --run codex-json-parser
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/packages/worker
+
+ ❯ src/codex-json-parser.test.ts (4 tests | 4 failed) 10ms
+     × records valid action progress and final frames as durable task events 7ms
+     × stores malformed JSON as a parse error event and routes to review_needed 2ms
+     × routes non-zero process exit to review_needed with stderr evidence 1ms
+     × builds isolated codex exec invocations with ignored user config 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/codex-json-parser.test.ts > codex-json-parser > records valid action progress and final frames as durable task events
+TypeError: runCodexWorker is not a function
+ ❯ src/codex-json-parser.test.ts:33:22
+     31|     try {
+     32|       expect(claim).not.toBeNull();
+     33|       const result = runCodexWorker(board, {
+       |                      ^
+     34|         executable: createFakeCodexExecutable(harness, "success"),
+     35|         prompt: "complete the card",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/codex-json-parser.test.ts > codex-json-parser > stores malformed JSON as a parse error event and routes to review_needed
+TypeError: runCodexWorker is not a function
+ ❯ src/codex-json-parser.test.ts:74:22
+     72|     try {
+     73|       expect(claim).not.toBeNull();
+     74|       const result = runCodexWorker(board, {
+       |                      ^
+     75|         executable: createFakeCodexExecutable(harness, "malformed-json…
+     76|         prompt: "complete the card",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/codex-json-parser.test.ts > codex-json-parser > routes non-zero process exit to review_needed with stderr evidence
+TypeError: runCodexWorker is not a function
+ ❯ src/codex-json-parser.test.ts:114:22
+    112|     try {
+    113|       expect(claim).not.toBeNull();
+    114|       const result = runCodexWorker(board, {
+       |                      ^
+    115|         executable: createFakeCodexExecutable(harness, "non-zero"),
+    116|         prompt: "complete the card",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/codex-json-parser.test.ts > codex-json-parser > builds isolated codex exec invocations with ignored user config
+TypeError: buildCodexExecInvocation is not a function
+ ❯ src/codex-json-parser.test.ts:141:24
+    139|
+    140|   it("builds isolated codex exec invocations with ignored user config"…
+    141|     const invocation = buildCodexExecInvocation({
+       |                        ^
+    142|       executable: "codex",
+    143|       prompt: "inspect task",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 4 passed (8)
+   Start at  15:27:34
+   Duration  373ms (transform 48ms, setup 0ms, import 73ms, tests 249ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/packages/worker:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/worker@0.1.0 test: `vitest run -- --run codex-json-parser`
+Exit status 1
