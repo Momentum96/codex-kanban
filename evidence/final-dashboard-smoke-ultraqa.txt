@@ -1,0 +1,9 @@
+malformed-input=PASS final summary failed in temp copy when retry coverage marker was removed
+prompt-injection=PASS dashboard smoke and run-controls smoke include shell-like task/retry text and verify injected files remain absent
+cancel-resume=PASS run-controls smoke cancels a running task to review_needed, rejects empty retry, retries to todo, then dispatches to done
+stale-state=PASS base smoke reloads after triage, run-controls smoke reloads before retry executor, final summary validates both evidence files
+dirty-worktree=PASS changed files are dashboard smoke script/package/evidence only; final status captured before commit
+hung-long-commands=PASS removed Playwright recordVideo/ffmpeg dependency after hang evidence; direct and tmux dashboard:smoke both completed
+flaky-tests=PASS dashboard:smoke ran direct, tmux, and through verify-all after the fix
+misleading-success=PASS final summary asserts create/triage/todo/done/review_needed/retry markers and non-empty PNG
+repeated-interruptions=PASS plan/ledger reread before F3; hung tmux was killed and rerun from clean session

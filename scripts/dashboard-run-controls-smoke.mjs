@@ -11,12 +11,10 @@ const root = dirname(fileURLToPath(import.meta.url));
 const repoRoot = dirname(root);
 const evidenceDir = join(repoRoot, "evidence");
 const retryScreenshot = join(evidenceDir, "task-14-retry.png");
-const timelineVideo = join(evidenceDir, "task-14-timeline.webm");
 const smokeEvidence = join(evidenceDir, "task-14-run-controls.txt");
 const injectionFile = join(tmpdir(), "ck-task14-injected");
 
 mkdirSync(evidenceDir, { recursive: true });
-rmSync(timelineVideo, { force: true });
 
 const tempHome = mkdtempSync(join(tmpdir(), "ck-dashboard-run-controls-"));
 const issued = createLocalToken();
@@ -43,8 +41,7 @@ try {
 
   browser = await chromium.launch({ headless: true, channel: "chrome" });
   context = await browser.newContext({
-    viewport: { width: 1366, height: 900 },
-    recordVideo: { dir: evidenceDir, size: { width: 1366, height: 900 } }
+    viewport: { width: 1366, height: 900 }
   });
   const page = await context.newPage();
   page.on("dialog", async (dialog) => {
@@ -101,7 +98,7 @@ try {
   observations.push("prompt-injection=retry comment shell text stayed inert and /tmp/ck-task14-injected was absent");
   observations.push("stale-state=reload preserved failed run before retry executor run");
   observations.push("malformed-input=retry without comment showed UI validation error");
-  observations.push("misleading-success=DOM, API status, screenshot bytes, and video bytes are checked");
+  observations.push("misleading-success=DOM, API status, and screenshot bytes are checked");
   observations.push("hung-long-commands=dispatch delay bounded at 1600ms and waits use explicit selectors");
   observations.push("flaky-tests=script waits on API states instead of fixed sleeps");
 
@@ -110,19 +107,8 @@ try {
     throw new Error("CK_TASK14_RETRY_SCREENSHOT_EMPTY");
   }
 
-  const video = page.video();
   await context.close();
   context = null;
-  if (!video) {
-    throw new Error("CK_TASK14_VIDEO_MISSING");
-  }
-  const videoPath = await video.path();
-  rmSync(timelineVideo, { force: true });
-  await renameVideo(videoPath, timelineVideo);
-  const videoBytes = statSync(timelineVideo).size;
-  if (videoBytes <= 0) {
-    throw new Error("CK_TASK14_TIMELINE_VIDEO_EMPTY");
-  }
 
   writeFileSync(
     smokeEvidence,
@@ -135,7 +121,6 @@ try {
       "page.fill('[name=\"retryComment\"]','try smaller scope $(touch /tmp/ck-task14-injected)') PASS",
       "page.click('.retry-form button') PASS todo retry",
       "page.click('text=Run dispatch') PASS executor succeeded",
-      `timeline=${timelineVideo} bytes=${String(videoBytes)}`,
       `retry=${retryScreenshot} bytes=${String(screenshotBytes)}`,
       ...observations
     ].join("\n") + "\n"
@@ -173,11 +158,6 @@ async function createTask(page, title, body) {
   await page.fill('[name="body"]', body);
   await page.click("text=Create");
   await page.locator("article.task-card", { hasText: title }).locator(".card-open").click();
-}
-
-async function renameVideo(source, destination) {
-  const { rename } = await import("node:fs/promises");
-  await rename(source, destination);
 }
 
 function firstLocalUrl(resolvedUrls) {

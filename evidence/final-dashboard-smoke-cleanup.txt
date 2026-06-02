@@ -1,0 +1,12 @@
+cleanup-check=F3 dashboard manual QA
+tmux ck-f3-dashboard-final=PASS absent
+tmux ck-f3-dashboard=PASS absent
+temp ck-f3-dashboard.*=PASS /tmp:0 user_tmp:0
+temp ck-dashboard-smoke-*=PASS /tmp:0 user_tmp:0
+temp ck-dashboard-run-controls-*=PASS /tmp:0 user_tmp:0
+temp ck-demo-cli-*=PASS /tmp:0 user_tmp:0
+temp ck-integrated-*=PASS /tmp:0 user_tmp:0
+port 5173 listeners=PASS 0
+debug-journal=PASS absent
+debug page webm=PASS 0
+task-14 timeline evidence=PASS present

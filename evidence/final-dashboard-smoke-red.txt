@@ -1,0 +1,12 @@
+
+> codex-kanban@0.1.0 dashboard:smoke /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs
+
+
+> @codex-kanban/dashboard@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> tsc -b
+
+dashboard:smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashboard-smoke.txt
+DASHBOARD_SMOKE_EXIT=0
+FINAL_DASHBOARD_PNG_EXISTS_EXIT=1
+BASE_SMOKE_RETRY_COVERAGE_MISSING=1

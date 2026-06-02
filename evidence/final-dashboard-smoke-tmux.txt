@@ -1,0 +1,30 @@
+ ~/ma/codex-kanban                                             ok  at 18:16:59
+ ~/ma/codex-kanban  on main !9 ?8  pnpm dashboard:smoke; printf "TMUX_F3_DONE=%s
+\n" "$?"
+> pnpm dashboard:smoke; printf "TMUX_F3_DONE=%s\n" "$?"
+
+> codex-kanban@0.1.0 dashboard:smoke /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mj
+s && node scripts/dashboard-run-controls-smoke.mjs && node scripts/final-dashboa
+rd-smoke-summary.mjs
+
+
+> @codex-kanban/dashboard@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/apps/d
+ashboard
+> tsc -b
+
+(node:91775) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+dashboard:smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashbo
+ard-smoke.txt
+(node:91853) ExperimentalWarning: SQLite is an experimental feature and might ch
+ange at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+dashboard:run-controls-smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/t
+ask-14-run-controls.txt
+final dashboard smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/final-da
+shboard-smoke.txt
+TMUX_F3_DONE=0
+ ~/ma/codex-kanban  on main !9 ?8                    ok  took 13s  at 18:17:12
+cleanup=tmux ck-f3-dashboard-final removed

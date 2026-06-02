@@ -1,0 +1,14 @@
+file:///private/tmp/ck-f3-dashboard.Z0z25M/scripts/final-dashboard-smoke-summary.mjs:69
+    throw new Error(`CK_FINAL_DASHBOARD_EVIDENCE_MISSING: ${label}`);
+          ^
+
+Error: CK_FINAL_DASHBOARD_EVIDENCE_MISSING: retry to todo
+    at requireIncludes (file:///private/tmp/ck-f3-dashboard.Z0z25M/scripts/final-dashboard-smoke-summary.mjs:69:11)
+    at file:///private/tmp/ck-f3-dashboard.Z0z25M/scripts/final-dashboard-smoke-summary.mjs:28:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:642:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v26.0.0
+ADVERSARIAL_EXIT=1
+cleanup=removed /tmp/ck-f3-dashboard.Z0z25M

@@ -1,0 +1,13 @@
+PASS final dashboard manual QA
+manual-channel=browser use with Chrome Playwright through pnpm dashboard:smoke
+coverage=create,triage,todo,done,review_needed,retry
+source=task-13-dashboard-smoke.txt
+source=task-14-run-controls.txt
+screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/final-dashboard-smoke.png bytes=214880
+create=PASS
+triage=PASS
+todo=PASS
+done=PASS
+review_needed=PASS
+retry=PASS
+cleanup=delegated to dashboard-smoke and dashboard-run-controls-smoke finally blocks
