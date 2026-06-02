@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-06-02T09:18:02.979Z",
+  "generatedAt": "2026-06-02T09:29:28.905Z",
   "repoRoot": "/Users/gwjeon/mac_work/codex-kanban",
   "mode": "local-fake-required",
   "liveCodex": "not-requested",
@@ -21,13 +21,13 @@
       "name": "test",
       "command": "pnpm test",
       "exitCode": 0,
-      "outputTail": "\n> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban\n> vitest run\n\n\n RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban\n\n\n Test Files  16 passed (16)\n      Tests  70 passed (70)\n   Start at  18:17:38\n   Duration  3.82s (transform 541ms, setup 0ms, import 986ms, tests 4.80s, environment 1ms)\n\n"
+      "outputTail": "\n> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban\n> vitest run\n\n\n RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban\n\n\n Test Files  16 passed (16)\n      Tests  70 passed (70)\n   Start at  18:29:04\n   Duration  3.67s (transform 521ms, setup 0ms, import 891ms, tests 4.62s, environment 1ms)\n\n"
     },
     {
       "name": "test:e2e",
       "command": "pnpm test:e2e",
       "exitCode": 0,
-      "outputTail": "\n> codex-kanban@0.1.0 test:e2e /Users/gwjeon/mac_work/codex-kanban\n> node scripts/e2e-placeholder.mjs && node scripts/integrated-acceptance.mjs\n\nPASS CLI fake-worker demo\nmanual-channel=tmux send-keys equivalent CLI command sequence executed by bash\nhome=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-demo-cli-BFK0Mi\ntask_id=t_b0b083c7d0c5\nfinal_status=done\nruns_count=2\nevents_count=6\nmode=fake\nlive_mode=not-required\nprompt_injection=inert\ntest:e2e PASS CLI fake-worker board flow\n\n> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban\n> tsc -b\n\nintegrated acceptance PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-18-integrated.txt\n"
+      "outputTail": "\n> codex-kanban@0.1.0 test:e2e /Users/gwjeon/mac_work/codex-kanban\n> node scripts/e2e-placeholder.mjs && node scripts/integrated-acceptance.mjs\n\nPASS CLI fake-worker demo\nmanual-channel=tmux send-keys equivalent CLI command sequence executed by bash\nhome=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-demo-cli-4ATu7n\ntask_id=t_ed3d3b7bc9b9\nfinal_status=done\nruns_count=2\nevents_count=6\nmode=fake\nlive_mode=not-required\nprompt_injection=inert\ntest:e2e PASS CLI fake-worker board flow\n\n> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban\n> tsc -b\n\nintegrated acceptance PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-18-integrated.txt\n"
     },
     {
       "name": "build",
@@ -56,7 +56,7 @@
   ],
   "overallExitCode": 0,
   "cleanup": [
-    "removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-verify-all-ZElapT"
+    "removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-verify-all-48iP02"
   ],
   "evidence": "final-code-quality"
 }

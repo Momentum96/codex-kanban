@@ -16,5 +16,5 @@ PASS local-only dashboard/API and allowlisted workspace policy are documented an
 PASS mcp context guard tests
 PASS worker live opt-in tests
 PASS dashboard safety settings tests
-cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-scope-guardrails-HvosuG by trap
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-scope-guardrails-PpJ5Zm by trap
 PASS final scope guardrails

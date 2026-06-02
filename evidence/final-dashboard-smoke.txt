@@ -3,7 +3,7 @@ manual-channel=browser use with Chrome Playwright through pnpm dashboard:smoke
 coverage=create,triage,todo,done,review_needed,retry
 source=task-13-dashboard-smoke.txt
 source=task-14-run-controls.txt
-screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/final-dashboard-smoke.png bytes=214880
+screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/final-dashboard-smoke.png bytes=214348
 create=PASS
 triage=PASS
 todo=PASS

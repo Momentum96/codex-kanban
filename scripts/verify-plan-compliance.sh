@@ -138,21 +138,46 @@ const tasks = [
   {
     id: "F1",
     title: "Plan Compliance Audit",
-    commit: null,
+    commit: "test(final): add plan compliance audit",
     evidence: ["scripts/verify-plan-compliance.sh", "evidence/final-plan-compliance.txt"],
     patterns: [/^scripts\/verify-plan-compliance\.sh$/, /^evidence\/final-plan-compliance/]
+  },
+  {
+    id: "F2",
+    title: "Code Quality Review",
+    commit: "test(final): record code quality gate",
+    evidence: ["evidence/final-code-quality.json"],
+    patterns: [/^evidence\/final-code-quality/]
+  },
+  {
+    id: "F3",
+    title: "Real Manual QA",
+    commit: "test(final): record dashboard manual qa",
+    evidence: [
+      "scripts/final-dashboard-smoke-summary.mjs",
+      "evidence/final-dashboard-smoke.txt",
+      "evidence/final-dashboard-smoke.png"
+    ],
+    patterns: [/^scripts\/final-dashboard-smoke-summary\.mjs$/, /^evidence\/final-dashboard-smoke/]
+  },
+  {
+    id: "F4",
+    title: "Scope Fidelity Check",
+    commit: "test(final): add scope fidelity guardrails",
+    evidence: ["scripts/verify-scope-guardrails.sh", "evidence/final-scope-guardrails.txt"],
+    patterns: [/^scripts\/verify-scope-guardrails\.sh$/, /^evidence\/final-scope-guardrails/]
   }
 ];
 
 const failures = [];
 const lines = [];
 
-for (const item of tasks.filter((entry) => Number.isInteger(entry.id))) {
+for (const item of tasks) {
   const checkbox = new RegExp(`^- \\[x\\] ${item.id}\\. ${escapeRegex(item.title)}$`, "m");
   if (!checkbox.test(plan)) {
     failures.push(`plan checkbox missing or unchecked: ${item.id}. ${item.title}`);
   }
-  if (!commits.includes(item.commit)) {
+  if (item.commit !== null && !commits.includes(item.commit)) {
     failures.push(`commit missing for task ${item.id}: ${item.commit}`);
   }
   for (const evidence of item.evidence) {
