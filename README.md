@@ -14,3 +14,7 @@ This repository is intentionally standalone. Hermes and the existing Hermes Kanb
 ## Local-First Warning
 
 The MVP is designed for local development. Dashboard/API services must bind to localhost by default, use a generated local token, and require explicit opt-in before live Codex execution mutates an allowlisted workspace.
+
+## Usage
+
+See `docs/usage.md` for CLI, MCP/plugin, dashboard, fake-worker, and live Codex demo flows.

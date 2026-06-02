@@ -1,0 +1,2 @@
+RED docs/usage.md missing before Task16 implementation
+command=test -f docs/usage.md

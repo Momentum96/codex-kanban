@@ -1,0 +1,20 @@
+5:## CLI
+7:Use the CLI for deterministic setup, smoke tests, and scripted board operations.
+25:## MCP/plugin
+27:The MCP server exposes role-safe Kanban tools for workers. The Codex plugin package provides local metadata and profiles for using those tools from Codex. The MCP/plugin mode does not replace the board database; it gives agents a controlled communication surface over the same cards, comments, events, and runs.
+36:## Dashboard
+38:The dashboard is the primary UX for creating cards, moving them to Triage or Todo, watching run timelines, adding comments, retrying review-needed work, and changing local settings.
+41:bash scripts/demo-dashboard-flow.sh --headless
+42:pnpm dashboard:smoke
+43:pnpm dashboard:run-controls-smoke
+44:pnpm dashboard:settings-smoke
+47:The dashboard binds to `127.0.0.1` by default and requires a generated local token. Settings display the board home, local token state, fake/live mode, Codex executable path, inherit versus isolated Codex config, and allowed workspaces.
+49:## Fake vs live Codex
+59:Without `CK_LIVE_CODEX=1`, live demos write `evidence/task-16-demo-error.txt` and exit with a blocker message. A skipped live smoke is not a live success. Live executor mutation also requires an explicit acknowledgement and an allowlisted workspace in dashboard settings.
+63:### Codex not found
+65:Use fake mode for default demos. For live mode, confirm `codex --version` works in the same shell and that the dashboard Codex executable setting points to the intended binary.
+67:### Malformed JSON
+71:### Invalid transition
+75:### Lock timeout
+79:### Auth failure
+81:`CK_AUTH_REQUIRED` means the local dashboard API token is missing or wrong. Smoke scripts generate a fresh token automatically. Manual API calls must send `Authorization: Bearer <token>`.

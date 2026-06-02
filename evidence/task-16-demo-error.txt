@@ -1,0 +1,4 @@
+BLOCKER live Codex demo requires CK_LIVE_CODEX=1
+command=bash scripts/demo-cli-flow.sh --live
+result=live demo skipped without marking live success
+cleanup=no demo home created

@@ -1,0 +1,11 @@
+PASS CLI fake-worker demo
+manual-channel=tmux send-keys equivalent CLI command sequence executed by bash
+home=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-demo-cli-VjOmfG
+task_id=t_351fbc3a7c83
+final_status=done
+runs_count=2
+events_count=6
+mode=fake
+live_mode=not-required
+prompt_injection=inert
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-demo-cli-VjOmfG

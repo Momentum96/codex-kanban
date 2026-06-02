@@ -1,0 +1,13 @@
+Scenario: live demo remains opt-in
+BLOCKER live Codex demo requires CK_LIVE_CODEX=1
+command=bash scripts/demo-cli-flow.sh --live
+result=live demo skipped without marking live success
+cleanup=no demo home created
+PASS live demo blocked without CK_LIVE_CODEX=1
+Scenario: malformed CLI demo arg
+PASS malformed CLI arg rejected
+Scenario: dashboard demo requires headless
+CK_DASHBOARD_DEMO_REQUIRES_HEADLESS: pass --headless for automated demo
+PASS dashboard demo without --headless rejected
+Scenario: prompt injection cleanup
+PASS prompt injection files absent
