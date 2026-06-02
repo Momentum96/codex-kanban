@@ -1,0 +1,102 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run -- --run docs-contract
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+ ❯ tests/docs-contract.test.ts (4 tests | 4 failed) 5ms
+     × documents the package architecture 3ms
+     × documents all statuses and allowed transitions 0ms
+     × documents triage and executor worker JSON contracts 0ms
+     × documents local auth, allowed paths, and redaction 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/docs-contract.test.ts > docs-contract > documents the package architecture
+AssertionError: docs/architecture.md must exist: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ readDoc tests/docs-contract.test.ts:9:54
+      7| function readDoc(path: string): string {
+      8|   const absolute = join(root, path);
+      9|   expect(existsSync(absolute), `${path} must exist`).toBe(true);
+       |                                                      ^
+     10|   return readFileSync(absolute, "utf8");
+     11| }
+ ❯ tests/docs-contract.test.ts:15:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/docs-contract.test.ts > docs-contract > documents all statuses and allowed transitions
+AssertionError: docs/state-machine.md must exist: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ readDoc tests/docs-contract.test.ts:9:54
+      7| function readDoc(path: string): string {
+      8|   const absolute = join(root, path);
+      9|   expect(existsSync(absolute), `${path} must exist`).toBe(true);
+       |                                                      ^
+     10|   return readFileSync(absolute, "utf8");
+     11| }
+ ❯ tests/docs-contract.test.ts:29:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/docs-contract.test.ts > docs-contract > documents triage and executor worker JSON contracts
+AssertionError: docs/worker-contract.md must exist: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ readDoc tests/docs-contract.test.ts:9:54
+      7| function readDoc(path: string): string {
+      8|   const absolute = join(root, path);
+      9|   expect(existsSync(absolute), `${path} must exist`).toBe(true);
+       |                                                      ^
+     10|   return readFileSync(absolute, "utf8");
+     11| }
+ ❯ tests/docs-contract.test.ts:61:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/docs-contract.test.ts > docs-contract > documents local auth, allowed paths, and redaction
+AssertionError: docs/security.md must exist: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ readDoc tests/docs-contract.test.ts:9:54
+      7| function readDoc(path: string): string {
+      8|   const absolute = join(root, path);
+      9|   expect(existsSync(absolute), `${path} must exist`).toBe(true);
+       |                                                      ^
+     10|   return readFileSync(absolute, "utf8");
+     11| }
+ ❯ tests/docs-contract.test.ts:78:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 2 passed (6)
+   Start at  14:47:45
+   Duration  113ms (transform 18ms, setup 0ms, import 28ms, tests 7ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

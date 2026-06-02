@@ -1,0 +1,100 @@
+Scenario: Missing status is detected
+Temp root: /tmp/ck-task2-docs-failure.xB2SEF
+Scope: all 7 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +48
+++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 48, reused 48, downloaded 0, added 48, done
+
+devDependencies:
++ @types/node 24.12.4
++ typescript 5.9.3
++ vitest 4.1.8
+
+Done in 260ms using pnpm v10.32.1
+Command: pnpm test -- --run docs-contract
+
+> codex-kanban@0.1.0 test /private/tmp/ck-task2-docs-failure.xB2SEF/codex-kanban
+> vitest run -- --run docs-contract
+
+
+ RUN  v4.1.8 /private/tmp/ck-task2-docs-failure.xB2SEF/codex-kanban
+
+ ❯ tests/docs-contract.test.ts (4 tests | 1 failed) 6ms
+     × documents all statuses and allowed transitions 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/docs-contract.test.ts > docs-contract > documents all statuses and allowed transitions
+AssertionError: missing status review_needed: expected '# State Machine\n\nThe board state ma…' to contain 'review_needed'
+
+- Expected
++ Received
+
+- review_needed
++ # State Machine
++
++ The board state machine is explicit. Every status change must pass through `@codex-kanban/core`, append a `task_events` row, and preserve old comments and run history.
++
++ ## Statuses
++
++ - `backlog`: human-created rough card, not yet analyzed.
++ - `triage`: card is ready for Codex triage.
++ - `todo`: card has enough detail for execution.
++ - `running`: a dispatcher has claimed the card and created a run.
++ - `done`: executor completed the task and verification passed.
++ - `review-removed`: executor finished or failed in a way that requires human review or more instructions.
++ - `blocked`: executor cannot make progress without an external change.
++ - `archived`: card is hidden from active work but remains durable.
++
++ ## Allowed Transitions
++
++ - `backlog -> triage`: human asks Codex to analyze a rough card.
++ - `triage -> running`: dispatcher claims a triage card for the triage worker.
++ - `running -> todo`: triage worker writes a concrete spec and hands off to execution.
++ - `running -> review-removed`: triage or executor finds ambiguity, failure, or verification evidence that needs a human.
++ - `running -> blocked`: worker cannot proceed because a hard blocker exists.
++ - `todo -> running`: dispatcher claims a concrete task for executor work.
++ - `running -> done`: executor completed the task and verification passed.
++ - `done -> todo`: human adds follow-up instructions to already completed work.
++ - `review-removed -> todo`: human adds review instructions and asks the executor to retry.
++ - `blocked -> todo`: human removes the blocker and asks the executor to retry.
++ - `non-running -> archived`: human archives any card that is not currently claimed.
++
++ ## Forbidden Transitions
++
++ - Direct `backlog -> todo` is forbidden because triage must create a concrete spec first.
++ - Direct `todo -> done` is forbidden because executor verification must run in a run.
++ - Direct `running -> archived` is forbidden because active runs must finish, cancel, block, or need review first.
++ - Direct `done -> running` is forbidden; the human must move `done -> todo` with a new comment so the retry has instructions.
++
++ ## Dispatch Semantics
++
++ Moving a card does not synchronously execute Codex. A status move records intent, and a dispatcher claims eligible `triage` or `todo` cards asynchronously. CLI one-shot dispatch is allowed for deterministic QA.
++
++ ## Done, Review Needed, And Blocked Criteria
++
++ `done` requires successful worker completion metadata and passing verification evidence. `review-removed` is used when work produced output but verification failed, ambiguity remains, a non-zero Codex exit occurred, malformed JSON was captured, or the user needs to inspect risk. `blocked` is used when the worker identifies an external dependency that retrying cannot fix without human or environment change.
++
+
+ ❯ tests/docs-contract.test.ts:40:56
+     38|       "archived"
+     39|     ]) {
+     40|       expect(stateMachine, `missing status ${status}`).toContain(statu…
+       |                                                        ^
+     41|     }
+     42|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed (6)
+   Start at  14:49:17
+   Duration  134ms (transform 22ms, setup 0ms, import 35ms, tests 8ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.
+PASS: docs-contract failed as expected after removing review_needed
+Cleanup: removed /tmp/ck-task2-docs-failure.xB2SEF
+Cleanup receipt: temp copy absent
