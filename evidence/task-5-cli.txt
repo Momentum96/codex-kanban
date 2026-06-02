@@ -1,0 +1,32 @@
+Scenario: CLI card lifecycle
+Temp home: /tmp/ck-cli-qa
+Command: pnpm ck board init --home /tmp/ck-cli-qa
+
+> codex-kanban@0.1.0 ck /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/cli ck board init --home /tmp/ck-cli-qa
+
+
+> @codex-kanban/cli@0.1.0 ck /Users/gwjeon/mac_work/codex-kanban/packages/cli
+> node dist/index.js board init --home /tmp/ck-cli-qa
+
+initialized board at /tmp/ck-cli-qa/board.db
+Command: pnpm ck task create --home /tmp/ck-cli-qa --title "Fix typo" --body "Fix typo in README" --json
+{"id":"t_5f9296defe22","title":"Fix typo","body":"Fix typo in README","status":"backlog","spec_json":null,"created_at":"2026-06-02T06:05:57.932Z","updated_at":"2026-06-02T06:05:57.932Z"}
+Task id: t_5f9296defe22
+Command: pnpm ck task move --home /tmp/ck-cli-qa --id <id> --to triage --json
+{"id":"t_5f9296defe22","title":"Fix typo","body":"Fix typo in README","status":"triage","spec_json":null,"created_at":"2026-06-02T06:05:57.932Z","updated_at":"2026-06-02T06:05:58.379Z"}
+Command: pnpm ck task comment --home /tmp/ck-cli-qa --id <id> --body "Please keep this small"
+
+> codex-kanban@0.1.0 ck /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/cli ck task comment --home /tmp/ck-cli-qa --id t_5f9296defe22 --body 'Please keep this small'
+
+
+> @codex-kanban/cli@0.1.0 ck /Users/gwjeon/mac_work/codex-kanban/packages/cli
+> node dist/index.js task comment --home /tmp/ck-cli-qa --id t_5f9296defe22 --body 'Please keep this small'
+
+commented t_5f9296defe22
+Command: pnpm ck task events --home /tmp/ck-cli-qa --id <id> --json
+[{"id":"e_ca4b1bd9020f","task_id":"t_5f9296defe22","type":"status_changed","actor":"cli","from_status":"backlog","to_status":"triage","message":null,"data_json":null,"created_at":"2026-06-02T06:05:58.380Z"},{"id":"e_39060d214b64","task_id":"t_5f9296defe22","type":"comment_added","actor":"cli","from_status":null,"to_status":null,"message":"Please keep this small","data_json":null,"created_at":"2026-06-02T06:05:58.826Z"}]
+PASS: CLI lifecycle produced task id, triage status event, and comment event
+Cleanup: removed /tmp/ck-cli-qa
+Cleanup receipt: temp home absent

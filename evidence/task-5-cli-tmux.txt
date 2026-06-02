@@ -1,0 +1,28 @@
+ME" --json
+
+> codex-kanban@0.1.0 ck /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/cli ck -- board init --home /tmp/ck-cli-manual
+
+
+> @codex-kanban/cli@0.1.0 ck /Users/gwjeon/mac_work/codex-kanban/packages/cli
+> node dist/index.js -- board init --home /tmp/ck-cli-manual
+
+initialized board at /tmp/ck-cli-manual/board.db
+
+> codex-kanban@0.1.0 ck /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/cli ck -- task create --home /tmp/ck-cli-manual --
+title 'Fix typo' --body 'Fix typo in README' --json
+
+
+> @codex-kanban/cli@0.1.0 ck /Users/gwjeon/mac_work/codex-kanban/packages/cli
+> node dist/index.js -- task create --home /tmp/ck-cli-manual --title 'Fix typo'
+ --body 'Fix typo in README' --json
+
+{"id":"t_b2fd976c4a14","title":"Fix typo","body":"Fix typo in README","status":"
+backlog","spec_json":null,"created_at":"2026-06-02T06:06:30.722Z","updated_at":"
+2026-06-02T06:06:30.722Z"}
+bash-3.2$
+Cleanup: killed tmux session ck-task5-manual
+Cleanup receipt: tmux session absent
+Cleanup: removed /tmp/ck-cli-manual
+Cleanup receipt: temp home absent

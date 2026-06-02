@@ -1,0 +1,32 @@
+Scenario: CLI rejects invalid transition
+Temp home: /tmp/ck-cli-invalid-qa
+
+> codex-kanban@0.1.0 ck /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/cli ck board init --home /tmp/ck-cli-invalid-qa
+
+
+> @codex-kanban/cli@0.1.0 ck /Users/gwjeon/mac_work/codex-kanban/packages/cli
+> node dist/index.js board init --home /tmp/ck-cli-invalid-qa
+
+initialized board at /tmp/ck-cli-invalid-qa/board.db
+{"id":"t_9ad98fe1af50","title":"Already concrete","body":"Try to skip execution","status":"backlog","spec_json":null,"created_at":"2026-06-02T06:06:13.056Z","updated_at":"2026-06-02T06:06:13.056Z"}
+Forced test fixture status to todo for t_9ad98fe1af50
+
+> codex-kanban@0.1.0 ck /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/cli ck task move --home /tmp/ck-cli-invalid-qa --id t_9ad98fe1af50 --to done --json
+
+
+> @codex-kanban/cli@0.1.0 ck /Users/gwjeon/mac_work/codex-kanban/packages/cli
+> node dist/index.js task move --home /tmp/ck-cli-invalid-qa --id t_9ad98fe1af50 --to done --json
+
+CK_INVALID_TRANSITION: todo -> done
+/Users/gwjeon/mac_work/codex-kanban/packages/cli:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/cli@0.1.0 ck: `node dist/index.js task move --home /tmp/ck-cli-invalid-qa --id t_9ad98fe1af50 --to done --json`
+Exit status 1
+ ELIFECYCLE  Command failed with exit code 1.
+Exit status: 1
+CK_INVALID_TRANSITION: todo -> done
+{"id":"t_9ad98fe1af50","title":"Already concrete","body":"Try to skip execution","status":"todo","spec_json":null,"created_at":"2026-06-02T06:06:13.056Z","updated_at":"2026-06-02T06:06:13.056Z"}
+PASS: invalid transition returned non-zero with CK_INVALID_TRANSITION and preserved todo status
+Cleanup: removed /tmp/ck-cli-invalid-qa
+Cleanup receipt: temp home absent
