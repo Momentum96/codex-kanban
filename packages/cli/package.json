@@ -1,0 +1,21 @@
+{
+  "name": "@codex-kanban/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "ck": "./dist/index.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b --pretty false",
+    "test": "vitest run",
+    "ck": "node dist/index.js"
+  },
+  "dependencies": {
+    "@codex-kanban/core": "workspace:*"
+  }
+}

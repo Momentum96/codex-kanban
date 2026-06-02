@@ -1,0 +1,13 @@
+Scenario: Workspace package import failure
+Temp root: /tmp/ck-task1-workspace-failure.NuWhtS
+Command: pnpm typecheck
+
+> codex-kanban@0.1.0 typecheck /private/tmp/ck-task1-workspace-failure.NuWhtS/codex-kanban
+> node scripts/lint.mjs && tsc -b --pretty false
+
+pnpm-workspace.yaml must include "packages/*"
+ ELIFECYCLE  Command failed with exit code 1.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+PASS: typecheck failed as expected after removing packages/* from workspace manifest
+Cleanup: removed /tmp/ck-task1-workspace-failure.NuWhtS
+Cleanup receipt: temp copy absent

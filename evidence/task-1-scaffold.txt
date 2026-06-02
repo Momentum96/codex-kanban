@@ -1,0 +1,39 @@
+Scenario: Fresh checkout bootstrap
+Command: rm -rf node_modules; pnpm install; pnpm lint; pnpm typecheck; pnpm test
+Scope: all 7 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +48
+++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 48, reused 48, downloaded 0, added 48, done
+
+devDependencies:
++ @types/node 24.12.4
++ typescript 5.9.3
++ vitest 4.1.8
+
+Done in 252ms using pnpm v10.32.1
+
+> codex-kanban@0.1.0 lint /Users/gwjeon/mac_work/codex-kanban
+> node scripts/lint.mjs
+
+lint scaffold checks passed
+
+> codex-kanban@0.1.0 typecheck /Users/gwjeon/mac_work/codex-kanban
+> node scripts/lint.mjs && tsc -b --pretty false
+
+lint scaffold checks passed
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  14:45:41
+   Duration  113ms (transform 8ms, setup 0ms, import 13ms, tests 2ms, environment 0ms)
+
+PASS: fresh checkout bootstrap completed
