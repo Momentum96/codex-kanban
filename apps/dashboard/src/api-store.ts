@@ -1,0 +1,185 @@
+import { randomUUID } from "node:crypto";
+import type { DatabaseSync } from "node:sqlite";
+import {
+  appendTaskEvent,
+  claimNextTask,
+  createTask,
+  finishRun,
+  getTask,
+  listTaskEvents,
+  listTaskRuns,
+  transitionTask,
+  type Task,
+  type TaskRun
+} from "@codex-kanban/core";
+import { addWorkspaceAllowlist, redactSecrets } from "@codex-kanban/core/security";
+import { runFakeRoleWorker } from "@codex-kanban/worker";
+import { ApiError } from "./api-errors.js";
+import { optionalString, positiveIntegerInput, roleFixture, roleFromRun, statusInput, stringInput } from "./api-inputs.js";
+import { readRunRow, readStringRecord, readTaskRow } from "./api-rows.js";
+
+export function listTasks(db: DatabaseSync): readonly Task[] {
+  return db.prepare("SELECT * FROM tasks ORDER BY created_at ASC, id ASC").all().map(readTaskRow);
+}
+
+export function createApiTask(db: DatabaseSync, input: Record<string, unknown>): Task {
+  return createTask(db, {
+    title: stringInput(input, "title"),
+    body: stringInput(input, "body")
+  });
+}
+
+export function moveApiTask(db: DatabaseSync, taskId: string, input: Record<string, unknown>): Task {
+  return transitionTask(db, {
+    taskId,
+    to: statusInput(input, "to"),
+    actor: "dashboard-api",
+    message: optionalString(input, "message")
+  });
+}
+
+export function addApiComment(db: DatabaseSync, taskId: string, input: Record<string, unknown>): void {
+  requireTask(db, taskId);
+  const body = redactSecrets(stringInput(input, "body"));
+  const id = `c_${randomId()}`;
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.prepare("INSERT INTO task_comments (id, task_id, author, body) VALUES (?, ?, ?, ?)").run(
+      id,
+      taskId,
+      "dashboard-api",
+      body
+    );
+    appendTaskEvent(db, {
+      taskId,
+      type: "comment_added",
+      actor: "dashboard-api",
+      fromStatus: null,
+      toStatus: null,
+      message: body
+    });
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+export function dispatchApiOnce(db: DatabaseSync, input: Record<string, unknown>): readonly Record<string, string>[] {
+  if (input["fakeCodex"] !== true) {
+    throw new ApiError(400, "CK_API_REQUIRES_FAKE_CODEX");
+  }
+  const max = positiveIntegerInput(input, "max", 1);
+  const processed: Record<string, string>[] = [];
+  const startedAt = new Date();
+  for (let index = 0; index < max; index += 1) {
+    const claim = claimNextTask(db, {
+      owner: "dashboard-api",
+      eligibleStatuses: ["triage", "todo"],
+      lockTtlMs: 60_000,
+      notUpdatedAfter: startedAt
+    });
+    if (!claim) {
+      break;
+    }
+    const role = roleFromRun(claim.run.role);
+    const result = runFakeRoleWorker(db, {
+      taskId: claim.task.id,
+      runId: claim.run.id,
+      owner: "dashboard-api",
+      role,
+      fixture: roleFixture(input["fixture"], role)
+    });
+    processed.push({
+      taskId: claim.task.id,
+      runId: claim.run.id,
+      role,
+      finalStatus: result.finalStatus,
+      runStatus: result.runStatus
+    });
+  }
+  return processed;
+}
+
+export function cancelApiRun(db: DatabaseSync, taskId: string): TaskRun {
+  const run = latestRunningRun(db, taskId);
+  const owner = lockOwner(db, taskId);
+  const result = finishRun(db, {
+    runId: run.id,
+    taskId,
+    owner,
+    finalStatus: "review_needed",
+    runStatus: "failed",
+    metadata: { reason: "cancelled_by_dashboard_api" }
+  });
+  return result.run;
+}
+
+export function retryApiTask(db: DatabaseSync, taskId: string, input: Record<string, unknown>): Task {
+  addApiComment(db, taskId, { body: stringInput(input, "comment") });
+  return transitionTask(db, {
+    taskId,
+    to: "todo",
+    actor: "dashboard-api",
+    message: "retry requested"
+  });
+}
+
+export function addApiWorkspace(db: DatabaseSync, input: Record<string, unknown>): unknown {
+  return addWorkspaceAllowlist(db, stringInput(input, "path"));
+}
+
+export function listApiWorkspaces(db: DatabaseSync): readonly Record<string, string>[] {
+  return db
+    .prepare("SELECT id, path, created_at FROM workspace_allowlist ORDER BY created_at ASC, id ASC")
+    .all()
+    .map(readStringRecord);
+}
+
+export function getTaskOrThrow(db: DatabaseSync, taskId: string): Task {
+  return requireTask(db, taskId);
+}
+
+export function eventsForTask(db: DatabaseSync, taskId: string): readonly unknown[] {
+  requireTask(db, taskId);
+  return listTaskEvents(db, taskId);
+}
+
+export function runsForTask(db: DatabaseSync, taskId: string): readonly unknown[] {
+  requireTask(db, taskId);
+  return listTaskRuns(db, taskId);
+}
+
+function latestRunningRun(db: DatabaseSync, taskId: string): TaskRun {
+  const row = db
+    .prepare("SELECT * FROM task_runs WHERE task_id = ? AND status = ? ORDER BY started_at DESC, id DESC LIMIT 1")
+    .get(taskId, "running");
+  if (!row) {
+    throw new ApiError(409, "CK_API_RUN_NOT_RUNNING");
+  }
+  return readRunRow(row);
+}
+
+function lockOwner(db: DatabaseSync, taskId: string): string {
+  const row = db.prepare("SELECT owner FROM task_locks WHERE task_id = ?").get(taskId);
+  if (!isRecord(row) || typeof row["owner"] !== "string") {
+    throw new ApiError(409, "CK_API_LOCK_NOT_FOUND");
+  }
+  return row["owner"];
+}
+
+function requireTask(db: DatabaseSync, taskId: string): Task {
+  const task = getTask(db, taskId);
+  if (!task) {
+    throw new ApiError(404, "CK_TASK_NOT_FOUND");
+  }
+  return task;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function randomId(): string {
+  return randomUUID().replaceAll("-", "").slice(0, 12);
+}

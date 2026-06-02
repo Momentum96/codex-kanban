@@ -23,6 +23,9 @@ importers:
       '@codex-kanban/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@codex-kanban/worker':
+        specifier: workspace:*
+        version: link:../../packages/worker
 
   packages/cli:
     dependencies:

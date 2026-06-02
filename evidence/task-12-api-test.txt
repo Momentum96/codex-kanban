@@ -1,0 +1,13 @@
+
+> @codex-kanban/dashboard@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> vitest run -- --run api
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  16:33:09
+   Duration  205ms (transform 36ms, setup 0ms, import 64ms, tests 59ms, environment 0ms)
+

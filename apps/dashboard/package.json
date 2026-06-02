@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@codex-kanban/core": "workspace:*"
+    "@codex-kanban/core": "workspace:*",
+    "@codex-kanban/worker": "workspace:*"
   }
 }

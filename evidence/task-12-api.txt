@@ -1,0 +1,29 @@
+CREATE:
+HTTP/1.1 201 Created
+Content-Type: application/json
+Date: Tue, 02 Jun 2026 07:33:53 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"id":"t_a553a769d5a5","title":"API card","body":"Move through API","status":"backlog","spec_json":null,"created_at":"2026-06-02T07:33:53.186Z","updated_at":"2026-06-02T07:33:53.186Z"}
+MOVE:
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Tue, 02 Jun 2026 07:33:53 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"id":"t_a553a769d5a5","title":"API card","body":"Move through API","status":"triage","spec_json":null,"created_at":"2026-06-02T07:33:53.186Z","updated_at":"2026-06-02T07:33:53.239Z"}
+EVENTS:
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Tue, 02 Jun 2026 07:33:53 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"events":[{"id":"e_a5e8f3ce1bda","task_id":"t_a553a769d5a5","type":"status_changed","actor":"dashboard-api","from_status":"backlog","to_status":"triage","message":"ready for triage","data_json":null,"created_at":"2026-06-02T07:33:53.240Z"}]}
+PASS authenticated create/move/events via curl -i task=t_a553a769d5a5
+cleanup: removed /tmp/ck-api-qa-GW6AlX

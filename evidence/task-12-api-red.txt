@@ -1,0 +1,32 @@
+
+> @codex-kanban/dashboard@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> vitest run -- --run api
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+
+ ❯ src/api.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api.test.ts [ src/api.test.ts ]
+Error: Cannot find module './api.js' imported from /Users/gwjeon/mac_work/codex-kanban/apps/dashboard/src/api.test.ts
+ ❯ src/api.test.ts:6:1
+      4| import { afterEach, describe, expect, it } from "vitest";
+      5| import { createLocalToken } from "@codex-kanban/core/security";
+      6| import { createDashboardApi, dashboardApiDefaults, listenDashboardApi …
+       | ^
+      7|
+      8| interface RunningApiFixture {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  16:19:49
+   Duration  109ms (transform 14ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/apps/dashboard:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/dashboard@0.1.0 test: `vitest run -- --run api`
+Exit status 1

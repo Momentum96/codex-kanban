@@ -1,0 +1,10 @@
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+Date: Tue, 02 Jun 2026 07:33:53 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"CK_AUTH_REQUIRED"}
+PASS unauthenticated request returned CK_AUTH_REQUIRED
+cleanup: removed /tmp/ck-api-qa-GW6AlX
