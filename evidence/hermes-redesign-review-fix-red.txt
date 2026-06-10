@@ -1,0 +1,34 @@
+
+> @codex-kanban/dashboard@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> vitest run -- apps/dashboard/src/ui.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+
+ ❯ src/ui.test.ts (6 tests | 1 failed) 4ms
+     × keeps create affordances and move labels honest to the visible lanes 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/ui.test.ts > dashboard-ui workflow model > keeps create affordances and move labels honest to the visible lanes
+TypeError: canCreateInColumn is not a function
+ ❯ src/ui.test.ts:115:49
+    113|
+    114|   it("keeps create affordances and move labels honest to the visible l…
+    115|     expect(DASHBOARD_COLUMNS.filter((column) => canCreateInColumn(colu…
+       |                                                 ^
+    116|       "Triage",
+    117|       "Ready"
+ ❯ src/ui.test.ts:115:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 20 passed (21)
+   Start at  16:42:29
+   Duration  458ms (transform 167ms, setup 0ms, import 292ms, tests 382ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/apps/dashboard:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/dashboard@0.1.0 test: `vitest run -- apps/dashboard/src/ui.test.ts`
+Exit status 1

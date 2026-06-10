@@ -1,0 +1,13 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run apps/dashboard/src/ui.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  13:53:51
+   Duration  143ms (transform 20ms, setup 0ms, import 27ms, tests 3ms, environment 0ms)
+

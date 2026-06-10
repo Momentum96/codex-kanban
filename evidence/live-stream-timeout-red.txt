@@ -1,0 +1,25 @@
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+x
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/dashboard/src/api-worker.test.ts > api-worker timing > uses role-specific worker timeouts and lock TTLs
+TypeError: workerTimeoutMsForRole is not a function
+ ❯ apps/dashboard/src/api-worker.test.ts:6:12
+      4| describe("api-worker timing", () => {
+      5|   it("uses role-specific worker timeouts and lock TTLs", () => {
+      6|     expect(workerTimeoutMsForRole("triage")).toBe(120_000);
+       |            ^
+      7|     expect(workerTimeoutMsForRole("executor")).toBe(300_000);
+      8|     expect(workerLockTtlMsForStatus("triage")).toBeGreaterThan(workerT…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  09:39:05
+   Duration  169ms (transform 55ms, setup 0ms, import 75ms, tests 3ms, environment 0ms)
+

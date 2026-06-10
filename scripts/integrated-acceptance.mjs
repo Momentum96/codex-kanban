@@ -5,10 +5,10 @@ import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { createServer as createViteServer } from "vite";
 import { createLocalToken } from "@codex-kanban/core/security";
 import { createKanbanMcpServer } from "@codex-kanban/mcp";
-import { createDashboardApi, listenDashboardApi } from "@codex-kanban/dashboard";
+import { createDashboardApi, listenDashboardApp } from "@codex-kanban/dashboard";
+import { cleanupHarness, createFakeCodexExecutable, createIsolatedHarness } from "../packages/worker/dist/index.js";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const repoRoot = dirname(root);
@@ -24,38 +24,30 @@ rmSync(injectionFile, { force: true });
 const home = mkdtempSync(join(tmpdir(), "ck-integrated-"));
 const receipts = [];
 let runningApi = null;
-let vite = null;
 let browser = null;
+const harness = createIsolatedHarness();
 
 try {
   execFileSync("pnpm", ["build"], { cwd: repoRoot, stdio: "inherit" });
+  execFileSync("pnpm", ["--filter", "@codex-kanban/dashboard", "build"], { cwd: repoRoot, stdio: "inherit" });
 
   const cliTask = createTaskViaCli(home);
   commentViaMcp(home, cliTask.id);
 
   const issued = createLocalToken();
-  const api = createDashboardApi({ home, tokenHash: issued.tokenHash });
-  runningApi = await listenDashboardApi(api, { port: 0 });
-  process.env.CK_DASHBOARD_API_TARGET = runningApi.url;
-  process.env.VITE_CK_API_TOKEN = issued.token;
+  const api = createDashboardApi({ home, token: issued.token, tokenHash: issued.tokenHash });
+  runningApi = await listenDashboardApp(api, { port: 0, publicDir: join(repoRoot, "apps/dashboard/dist/client") });
+  await saveLiveSettings(runningApi.url, issued.token, harness, "success");
 
-  vite = await createViteServer({
-    root: join(repoRoot, "apps/dashboard"),
-    configFile: join(repoRoot, "apps/dashboard/vite.config.ts"),
-    server: { host: "127.0.0.1", port: 0 }
-  });
-  await vite.listen();
-
-  const dashboardUrl = firstLocalUrl(vite.resolvedUrls);
+  const dashboardUrl = runningApi.url;
   browser = await chromium.launch({ headless: true, channel: "chrome" });
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   await page.goto(dashboardUrl);
   await page.waitForSelector("text=Integrated shared board");
-  await page.locator("article.task-card", { hasText: "Integrated shared board" }).locator('[data-testid="move-triage"]').click();
-  await page.click("text=Run dispatch");
-  await waitForTaskStatus(runningApi.url, issued.token, cliTask.id, "todo");
-  await page.waitForSelector("text=triage prepared a concrete plan");
-  await page.click("text=Run dispatch");
+  await dragCardToColumn(page, "Integrated shared board", "Triage");
+  await waitForTaskStatus(runningApi.url, issued.token, cliTask.id, "running");
+  await page.click("text=Integrated shared board");
+  await page.waitForSelector("text=codex_final");
   await waitForTaskStatus(runningApi.url, issued.token, cliTask.id, "done");
   await page.waitForSelector("text=DONE");
   await page.locator("article.task-card", { hasText: "Integrated shared board" }).locator(".card-open").click();
@@ -85,9 +77,9 @@ try {
       "PASS integrated CLI/MCP/dashboard acceptance",
       "manual-channel=browser use with Chrome Playwright",
       "page.goto(dashboardUrl) PASS",
-      "page.click('[data-testid=\"move-triage\"]') PASS",
-      "page.click('text=Run dispatch') triage PASS",
-      "page.click('text=Run dispatch') executor PASS",
+      "drag-card-to-column('Integrated shared board','Triage') PASS",
+      "auto-triage=move to triage PASS",
+      "auto-executor=triage completion PASS",
       `home=${home}`,
       `task_id=${cliTask.id}`,
       `final_status=${String(finalTask.status)}`,
@@ -106,10 +98,6 @@ try {
     await browser.close();
     receipts.push("browser closed");
   }
-  if (vite) {
-    await vite.close();
-    receipts.push("vite closed");
-  }
   if (runningApi) {
     await runningApi.close();
     receipts.push("api closed");
@@ -122,7 +110,26 @@ try {
   }
   rmSync(injectionFile, { force: true });
   receipts.push(`removed ${injectionFile} if present`);
+  cleanupHarness(harness);
+  receipts.push(`removed ${harness.root}`);
   writeFileSync(evidencePath, receipts.map((receipt) => `cleanup=${receipt}`).join("\n") + "\n", { flag: "a" });
+}
+
+async function saveLiveSettings(baseUrl, token, harness, fixture) {
+  const response = await fetch(`${baseUrl}/api/settings`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      codexExecutablePath: createFakeCodexExecutable(harness, fixture),
+      workspacePath: harness.workspace
+    })
+  });
+  if (response.status >= 400) {
+    throw new Error(`CK_INTEGRATED_SAVE_SETTINGS_FAILED: ${await response.text()}`);
+  }
 }
 
 function createTaskViaCli(home) {
@@ -167,12 +174,10 @@ function readCliJson(args) {
   return JSON.parse(output);
 }
 
-function firstLocalUrl(resolvedUrls) {
-  const local = resolvedUrls?.local?.[0];
-  if (!local) {
-    throw new Error("CK_INTEGRATED_VITE_URL_MISSING");
-  }
-  return local;
+async function dragCardToColumn(page, title, columnLabel) {
+  await page
+    .locator("article.task-card", { hasText: title })
+    .dragTo(page.getByRole("region", { name: `${columnLabel} cards` }));
 }
 
 async function waitForTaskStatus(baseUrl, token, taskId, status) {

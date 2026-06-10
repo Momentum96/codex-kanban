@@ -46,48 +46,41 @@ try {
   browser = await chromium.launch({ headless: true, channel: "chrome" });
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   await page.goto(dashboardUrl);
+  const hiddenSettingsCount = await page.locator("section.settings-panel").count();
+  if (hiddenSettingsCount !== 0) {
+    throw new Error("CK_SETTINGS_VISIBLE_BY_DEFAULT");
+  }
+  observations.push("settings-hidden=settings panel was absent before clicking Settings");
+  await page.click("text=Settings");
   await page.waitForSelector("text=Local settings");
+  observations.push("settings-open=settings panel was visible after clicking Settings");
 
-  await page.locator('[name="liveModeEnabled"]').check();
-  await page.locator('[name="liveMutationAcknowledged"]').check();
-  await page.click("text=Save settings");
-  await page.waitForSelector("text=Add an allowlisted workspace before enabling live executor.");
-  await page.screenshot({ path: settingsErrorScreenshot, fullPage: true });
-  observations.push("malformed-input=live executor save without workspace was blocked in UI");
-
-  await page.locator('[name="liveModeEnabled"]').uncheck();
   await page.fill('[name="workspacePath"]', "");
-  await page.click("text=Add workspace");
+  await page.click("text=Save workspace");
   await page.waitForSelector("text=Workspace path is required.");
-  observations.push("malformed-input=empty workspace add was blocked in UI");
+  await page.screenshot({ path: settingsErrorScreenshot, fullPage: true });
+  observations.push("malformed-input=workspace save without path was blocked in UI");
 
   await page.fill('[name="workspacePath"]', uiWorkspace);
-  await page.click("text=Add workspace");
-  await page.locator(".workspace-row", { hasText: "ck-ui-workspace" }).waitFor();
-  await page.reload();
-  await page.locator(".workspace-row", { hasText: "ck-ui-workspace" }).waitFor();
-  observations.push("stale-state=allowlisted workspace remained visible after reload");
-
-  await page.selectOption('[name="codexConfigMode"]', "isolated");
-  const workspaceOption = await page.locator('[name="liveExecutorWorkspaceId"] option').nth(1).getAttribute("value");
-  if (!workspaceOption) {
-    throw new Error("CK_SETTINGS_WORKSPACE_OPTION_MISSING");
-  }
-  await page.selectOption('[name="liveExecutorWorkspaceId"]', workspaceOption);
-  await page.locator('[name="liveModeEnabled"]').check();
-  await page.locator('[name="liveMutationAcknowledged"]').check();
   await page.fill('[name="codexExecutablePath"]', "codex $(touch /tmp/ck-task15-injected)");
-  await page.click("text=Save settings");
-  await page.waitForSelector("text=Settings saved");
-  const selectedWorkspace = await page.locator('[name="liveExecutorWorkspaceId"]').inputValue();
-  if (selectedWorkspace.length === 0) {
-    throw new Error("CK_SETTINGS_WORKSPACE_NOT_SELECTED");
+  await page.click("text=Save workspace");
+  await page.waitForSelector("text=Workspace saved");
+  const savedWorkspace = await page.locator('[name="workspacePath"]').inputValue();
+  if (!savedWorkspace.includes("ck-ui-workspace")) {
+    throw new Error("CK_SETTINGS_WORKSPACE_NOT_SAVED");
   }
   if (existsSync(injectedFile)) {
     throw new Error("CK_SETTINGS_PROMPT_INJECTION_EXECUTED");
   }
+  await page.reload();
+  await page.click("text=Settings");
+  const reloadedWorkspace = await page.locator('[name="workspacePath"]').inputValue();
+  if (!reloadedWorkspace.includes("ck-ui-workspace")) {
+    throw new Error("CK_SETTINGS_WORKSPACE_NOT_PERSISTED");
+  }
   await page.screenshot({ path: settingsScreenshot, fullPage: true });
-  observations.push("prompt-injection=codex executable shell text stayed inert and no injected file existed");
+  observations.push("stale-state=workspace path remained visible after reload");
+  observations.push("prompt-injection=codex command shell text stayed inert and no injected file existed");
   observations.push("cancel-resume=not-applicable: settings save has no running worker lifecycle");
   observations.push("misleading-success=DOM text, selected workspace value, API-backed reload, and screenshot bytes were checked");
   observations.push("hung-long-commands=Playwright interactions used selector waits and all servers close in finally");
@@ -104,12 +97,12 @@ try {
     [
       `PASS dashboard settings smoke url=${dashboardUrl}`,
       "manual-channel=browser use with Chrome Playwright",
-      "page.click('text=Save settings') without workspace PASS blocked",
+      "PASS settings-hidden",
+      "page.click('text=Settings') PASS settings drawer opened",
+      "page.click('text=Save workspace') without workspace PASS blocked",
       `page.fill('[name=\"workspacePath\"]','${uiWorkspace}') PASS`,
-      "page.reload() PASS workspace persisted",
-      "page.selectOption('[name=\"codexConfigMode\"]','isolated') PASS",
-      `page.selectOption('[name="liveExecutorWorkspaceId"]','${workspaceOption}') PASS`,
-      "page.click('text=Save settings') PASS live settings saved",
+      "page.click('text=Save workspace') PASS workspace settings saved",
+      "page.reload() PASS workspace path persisted",
       `settings=${settingsScreenshot} bytes=${String(settingsBytes)}`,
       `error=${settingsErrorScreenshot} bytes=${String(errorBytes)}`,
       ...observations

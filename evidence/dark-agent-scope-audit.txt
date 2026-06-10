@@ -1,0 +1,149 @@
+PASS scope audit=true
+repo=/Users/gwjeon/mac_work/codex-kanban
+note=The repository was already dirty before this Option A pass. The first in-turn git status output showed prior modified behavior files and existing untracked visual files. Because the formal baseline file was written late, this audit separates this pass by file intent and current evidence rather than pretending a clean pre-edit snapshot exists.
+this_pass_primary_files=apps/dashboard/src/visual-design.ts, apps/dashboard/src/visual-design.test.ts, apps/dashboard/src/visual-polish.css, apps/dashboard/src/visual-materiality.css, scripts/dashboard-materiality-smoke.mjs
+this_pass_planning_files=.ulw/dark-agent-control-room-notepad.md, plans/dark-agent-control-room.md
+this_pass_evidence_prefix=evidence/dark-agent-*, evidence/task-3-materiality-smoke.txt, evidence/task-3-materiality-*.png
+behavior_files_not_intentionally_changed_by_this_pass=apps/dashboard/src/App.tsx, apps/dashboard/src/BoardControls.tsx, apps/dashboard/src/TaskCard.tsx, apps/dashboard/src/ui-state.ts
+scope_guard=visual contract tests, token grep, radius guard, Chrome materiality smoke, dashboard smoke, settings smoke, verify-all
+limitation=Exact pre-edit file timestamps are not reconstructed; current audit is conservative and reviewer-visible.
+--- current status ---
+ M apps/dashboard/src/App.tsx
+ M apps/dashboard/src/main.tsx
+ M apps/dashboard/src/styles.css
+ M apps/dashboard/src/ui-state.ts
+ M apps/dashboard/src/ui.test.ts
+ M evidence/final-code-quality.json
+ M evidence/final-dashboard-smoke.png
+ M evidence/final-dashboard-smoke.txt
+ M evidence/task-13-dashboard-adversarial.txt
+ M evidence/task-13-dashboard-mobile.png
+ M evidence/task-13-dashboard-smoke.txt
+ M evidence/task-13-dashboard.png
+ M evidence/task-14-retry.png
+ M evidence/task-14-run-controls.txt
+ M evidence/task-15-settings-error.png
+ M evidence/task-15-settings.png
+ M evidence/task-15-settings.txt
+ M evidence/task-16-demo-cli.txt
+ M evidence/task-16-demo-dashboard.png
+ M evidence/task-16-demo-dashboard.txt
+ M evidence/task-17-verify-all.json
+ M evidence/task-18-integrated.png
+ M evidence/task-18-integrated.txt
+ M package.json
+ M scripts/dashboard-run-controls-smoke.mjs
+ M scripts/dashboard-settings-smoke.mjs
+ M scripts/dashboard-smoke.mjs
+ M scripts/demo-dashboard-flow.mjs
+ M scripts/final-dashboard-smoke-summary.mjs
+ M scripts/integrated-acceptance.mjs
+?? .ulw/
+?? apps/dashboard/src/BoardControls.tsx
+?? apps/dashboard/src/TaskCard.tsx
+?? apps/dashboard/src/visual-design.test.ts
+?? apps/dashboard/src/visual-design.ts
+?? apps/dashboard/src/visual-materiality.css
+?? apps/dashboard/src/visual-polish.css
+?? evidence/dark-agent-baseline-status.txt
+?? evidence/dark-agent-browser-post-polish.png
+?? evidence/dark-agent-browser-post-polish.txt
+?? evidence/dark-agent-browser.png
+?? evidence/dark-agent-browser.txt
+?? evidence/dark-agent-contract-green.txt
+?? evidence/dark-agent-contract-red.txt
+?? evidence/dark-agent-dashboard-smoke.txt
+?? evidence/dark-agent-diff-check.txt
+?? evidence/dark-agent-final-status.txt
+?? evidence/dark-agent-full-test.txt
+?? evidence/dark-agent-materiality-smoke-console.txt
+?? evidence/dark-agent-post-polish-typecheck.txt
+?? evidence/dark-agent-post-polish-visual-test.txt
+?? evidence/dark-agent-scoped-diff.patch
+?? evidence/dark-agent-settings-smoke.txt
+?? evidence/dark-agent-token-guard.txt
+?? evidence/dark-agent-typecheck.txt
+?? evidence/dark-agent-verify-all.txt
+?? evidence/dark-agent-visual-guard-green.txt
+?? evidence/hermes-redesign-dashboard-smoke.txt
+?? evidence/hermes-redesign-demo-dashboard.txt
+?? evidence/hermes-redesign-diff-check.txt
+?? evidence/hermes-redesign-e2e-fix-ui.txt
+?? evidence/hermes-redesign-full-test.txt
+?? evidence/hermes-redesign-full-typecheck.txt
+?? evidence/hermes-redesign-green-ui.txt
+?? evidence/hermes-redesign-guard-rg.txt
+?? evidence/hermes-redesign-manual-browser.png
+?? evidence/hermes-redesign-manual-browser.txt
+?? evidence/hermes-redesign-red.txt
+?? evidence/hermes-redesign-review-fix-green.txt
+?? evidence/hermes-redesign-review-fix-red.txt
+?? evidence/hermes-redesign-settings-smoke.txt
+?? evidence/hermes-redesign-test-e2e.txt
+?? evidence/hermes-redesign-typecheck.txt
+?? evidence/hermes-redesign-verify-all.txt
+?? evidence/high-end-dashboard-smoke.txt
+?? evidence/high-end-full-test.txt
+?? evidence/high-end-materiality-browser.png
+?? evidence/high-end-materiality-browser.txt
+?? evidence/high-end-materiality-contract-green.txt
+?? evidence/high-end-materiality-guard-rg.txt
+?? evidence/high-end-materiality-split-green.txt
+?? evidence/high-end-materiality-split-red.txt
+?? evidence/high-end-review-fix-green.txt
+?? evidence/high-end-review-fix-red.txt
+?? evidence/high-end-typecheck.txt
+?? evidence/high-end-verify-all.txt
+?? evidence/premium-polish-browser.png
+?? evidence/premium-polish-browser.txt
+?? evidence/premium-polish-css-guard-green.txt
+?? evidence/premium-polish-css-guard-red.txt
+?? evidence/premium-polish-css-guard-rg.txt
+?? evidence/premium-polish-dashboard-smoke.txt
+?? evidence/premium-polish-design-constraints-green.txt
+?? evidence/premium-polish-design-constraints-red.txt
+?? evidence/premium-polish-design-guard-rg.txt
+?? evidence/premium-polish-final-visual-test.txt
+?? evidence/premium-polish-full-test.txt
+?? evidence/premium-polish-green.txt
+?? evidence/premium-polish-import-green.txt
+?? evidence/premium-polish-import-red.txt
+?? evidence/premium-polish-lint-fail.txt
+?? evidence/premium-polish-path-green.txt
+?? evidence/premium-polish-red.txt
+?? evidence/premium-polish-typecheck.txt
+?? evidence/premium-polish-verify-all.txt
+?? evidence/task-1-materiality-contract-red.txt
+?? evidence/task-1-materiality-contract.txt
+?? evidence/task-13-dashboard-viewport.png
+?? evidence/task-2-css-blur-forbidden.txt
+?? evidence/task-2-css-deps-forbidden.txt
+?? evidence/task-2-css-guard-green.txt
+?? evidence/task-2-css-guard-red.txt
+?? evidence/task-3-materiality-create.png
+?? evidence/task-3-materiality-desktop.png
+?? evidence/task-3-materiality-mobile.png
+?? evidence/task-3-materiality-port-contract.txt
+?? evidence/task-3-materiality-smoke-console.txt
+?? evidence/task-3-materiality-smoke-red.txt
+?? evidence/task-3-materiality-smoke.txt
+?? evidence/task-4-banned-fonts.txt
+?? evidence/task-4-styles-line-count.txt
+?? plans/
+?? scripts/dashboard-materiality-smoke.mjs
+--- scoped diff summary ---
+scoped_diff_lines=1268
+scoped_diff_bytes=63762
+--- evidence mapping ---
+RED contract=evidence/dark-agent-contract-red.txt
+GREEN contract=evidence/dark-agent-contract-green.txt
+radius RED=evidence/dark-agent-radius-guard-red.txt
+radius GREEN=evidence/dark-agent-radius-guard-green.txt
+dynamic smoke RED=evidence/dark-agent-dynamic-materiality-smoke.txt
+dynamic smoke GREEN=evidence/dark-agent-dynamic-materiality-smoke-green.txt
+final tests=evidence/dark-agent-final-full-test.txt
+final typecheck=evidence/dark-agent-final-typecheck.txt
+final dashboard smoke=evidence/dark-agent-final-dashboard-smoke.txt
+final verify all=evidence/dark-agent-final-verify-all.txt
+browser capture=evidence/dark-agent-browser-post-polish.txt
+scoped diff=evidence/dark-agent-scoped-diff.patch

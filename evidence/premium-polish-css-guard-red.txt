@@ -1,0 +1,340 @@
+
+> @codex-kanban/dashboard@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> vitest run -- apps/dashboard/src/visual-design.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+
+ ❯ src/visual-design.test.ts (3 tests | 1 failed) 4ms
+     × keeps visual polish within lint-safe CSS primitives 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/visual-design.test.ts > dashboard visual design contract > keeps visual polish within lint-safe CSS primitives
+AssertionError: expected ':root {\n  --ck-ink: #171614;\n  --ck…' not to match /linear-gradient|radial-gradient|repea…/
+
+- Expected:
+/linear-gradient|radial-gradient|repeating-linear-gradient|box-shadow/
+
++ Received:
+":root {
+  --ck-ink: #171614;
+  --ck-ink-soft: #2d2a24;
+  --ck-paper: #f3efe5;
+  --ck-porcelain: #fffdf7;
+  --ck-mist: #d9d1c0;
+  --ck-line: rgba(56, 48, 36, 0.18);
+  --ck-copper: #b8653b;
+  --ck-moss: #526b4f;
+  --ck-signal: #d9a441;
+  --ck-shadow: 0 20px 70px rgba(23, 22, 20, 0.16);
+  --ck-tight-shadow: 0 12px 36px rgba(23, 22, 20, 0.12);
+
+  color: var(--ck-ink);
+  background:
+    radial-gradient(circle at 18% 0%, rgba(217, 164, 65, 0.2), transparent 34rem),
+    radial-gradient(circle at 94% 12%, rgba(82, 107, 79, 0.18), transparent 30rem),
+    linear-gradient(135deg, #f7f2e8 0%, #e8dfcf 46%, #f3efe5 100%);
+  font-family:
+    Geist, \"Cabinet Grotesk\", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(23, 22, 20, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 22, 20, 0.025) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: \"\";
+  background:
+    radial-gradient(circle at 50% 20%, transparent 0, rgba(23, 22, 20, 0.06) 72%),
+    repeating-linear-gradient(115deg, rgba(23, 22, 20, 0.025) 0 1px, transparent 1px 8px);
+  mix-blend-mode: multiply;
+}
+
+button,
+input,
+select,
+textarea {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background 180ms ease;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(217, 164, 65, 0.72);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(217, 164, 65, 0.12);
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--ck-tight-shadow);
+}
+
+input,
+select,
+textarea {
+  border-color: rgba(56, 48, 36, 0.2);
+  background: rgba(255, 253, 247, 0.84);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: rgba(184, 101, 59, 0.68);
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  color: var(--ck-ink);
+}
+
+.topbar {
+  position: relative;
+  align-items: end;
+  min-height: 74px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(56, 48, 36, 0.14);
+}
+
+.topbar::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  width: min(42vw, 420px);
+  height: 1px;
+  content: \"\";
+  background: linear-gradient(90deg, transparent, var(--ck-copper), var(--ck-signal));
+}
+
+.topbar h1 {
+  font-size: clamp(32px, 4vw, 58px);
+  font-weight: 760;
+  letter-spacing: -0.035em;
+}
+
+.eyebrow {
+  color: rgba(45, 42, 36, 0.68);
+  font-size: 11px;
+  font-weight: 760;
+}
+
+.board-toolbar,
+.quick-create,
+.settings-panel {
+  border: 1px solid rgba(255, 253, 247, 0.62);
+  background:
+    linear-gradient(145deg, rgba(255, 253, 247, 0.86), rgba(239, 232, 217, 0.72)),
+    linear-gradient(90deg, rgba(217, 164, 65, 0.12), transparent);
+  box-shadow: var(--ck-tight-shadow);
+  backdrop-filter: blur(18px);
+}
+
+.board-toolbar {
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.primary-button,
+.quick-create button,
+.comment-form button,
+.settings-form button,
+.workspace-form button {
+  border-color: rgba(23, 22, 20, 0.92);
+  background:
+    linear-gradient(135deg, #171614, #2d2a24 62%, #526b4f),
+    var(--ck-ink);
+  color: #fffdf7;
+  font-weight: 740;
+}
+
+.toolbar-button {
+  border-color: rgba(56, 48, 36, 0.2);
+  background: rgba(255, 253, 247, 0.72);
+  color: var(--ck-ink-soft);
+  font-weight: 680;
+}
+
+.notice {
+  color: rgba(45, 42, 36, 0.68);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.board-grid {
+  gap: 12px;
+  padding: 4px 2px 18px;
+}
+
+.board-column {
+  position: relative;
+  min-height: 286px;
+  border: 1px solid rgba(255, 253, 247, 0.68);
+  background:
+    linear-gradient(180deg, rgba(255, 253, 247, 0.86), rgba(239, 232, 217, 0.78)),
+    radial-gradient(circle at 20% 0%, rgba(217, 164, 65, 0.16), transparent 15rem);
+  box-shadow: var(--ck-tight-shadow);
+}
+
+.board-column::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: \"\";
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), transparent 42%);
+}
+
+.board-column header {
+  position: relative;
+}
+
+.board-column h2 {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.column-tools span {
+  background: rgba(23, 22, 20, 0.08);
+  color: rgba(23, 22, 20, 0.72);
+  font-size: 12px;
+  font-weight: 760;
+}
+
+.column-tools button {
+  border-color: rgba(184, 101, 59, 0.28);
+  background: rgba(255, 253, 247, 0.74);
+  color: var(--ck-copper);
+}
+
+.task-card,
+.run-card,
+.spec-box,
+.workspace-row {
+  border-color: rgba(56, 48, 36, 0.14);
+  background:
+    linear-gradient(145deg, rgba(255, 253, 247, 0.95), rgba(250, 246, 237, 0.9)),
+    var(--ck-porcelain);
+  box-shadow: 0 10px 26px rgba(23, 22, 20, 0.08);
+}
+
+.task-card {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.task-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(184, 101, 59, 0.42);
+  box-shadow: var(--ck-shadow);
+}
+
+.task-card.selected {
+  border-color: rgba(184, 101, 59, 0.76);
+  box-shadow:
+    0 0 0 1px rgba(184, 101, 59, 0.18),
+    var(--ck-shadow);
+}
+
+.card-open strong {
+  color: var(--ck-ink);
+  font-weight: 780;
+  letter-spacing: -0.01em;
+}
+
+.card-actions button {
+  border-color: rgba(82, 107, 79, 0.24);
+  background: rgba(82, 107, 79, 0.1);
+  color: #2c4c32;
+  font-weight: 720;
+}
+
+.detail-panel {
+  border-color: rgba(56, 48, 36, 0.18);
+}
+
+.detail-stack h2 {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 780;
+  letter-spacing: -0.025em;
+}
+
+.run-tail-card {
+  background:
+    linear-gradient(145deg, rgba(23, 22, 20, 0.92), rgba(45, 42, 36, 0.94)),
+    var(--ck-ink);
+  color: #fffdf7;
+}
+
+.run-tail-card .muted,
+.run-tail-card span,
+.run-tail-card p {
+  color: rgba(255, 253, 247, 0.72);
+}
+
+.warning-button {
+  border-color: rgba(127, 53, 40, 0.82);
+  background: linear-gradient(135deg, #7f3528, #b8653b);
+  color: #fffdf7;
+}
+
+.empty-column {
+  border: 1px dashed rgba(56, 48, 36, 0.2);
+  border-radius: 8px;
+  padding: 18px 10px;
+  background: rgba(255, 253, 247, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  input,
+  select,
+  textarea,
+  .task-card {
+    transition: none;
+  }
+
+  button:hover,
+  .task-card:hover {
+    transform: none;
+  }
+}
+"
+
+ ❯ src/visual-design.test.ts:33:27
+     31|     const cssSource = readFileSync(join(testDir, "visual-polish.css"),…
+     32|
+     33|     expect(cssSource).not.toMatch(/linear-gradient|radial-gradient|rep…
+       |                           ^
+     34|   });
+     35| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 23 passed (24)
+   Start at  17:08:56
+   Duration  464ms (transform 210ms, setup 0ms, import 349ms, tests 387ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/apps/dashboard:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/dashboard@0.1.0 test: `vitest run -- apps/dashboard/src/visual-design.test.ts`
+Exit status 1

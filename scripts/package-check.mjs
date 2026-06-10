@@ -25,10 +25,10 @@ const requiredPackages = [
   },
   {
     manifest: "packages/cli/package.json",
-    name: "@codex-kanban/cli",
+    name: "codex-kanban",
     version: "0.1.0",
-    bin: { name: "ck", path: "./dist/index.js" },
-    outputs: ["packages/cli/dist/index.js"]
+    bin: { name: "codex-kanban", path: "./dist/index.js" },
+    outputs: ["packages/cli/dist/index.js", "packages/cli/dist/help.js"]
   },
   {
     manifest: "packages/worker/package.json",
@@ -53,11 +53,17 @@ const requiredPackages = [
     manifest: "apps/dashboard/package.json",
     name: "@codex-kanban/dashboard",
     version: "0.1.0",
-    outputs: ["apps/dashboard/dist/index.js", "apps/dashboard/dist/api.js", "apps/dashboard/index.html"]
+    outputs: ["apps/dashboard/dist/index.js", "apps/dashboard/dist/api.js", "apps/dashboard/dist/client/index.html"]
   }
 ];
 
 const rootManifest = readJson("package.json");
+if (rootManifest.name !== "@codex-kanban/repo") {
+  fail("package.json: root package must not occupy the public codex-kanban package name");
+}
+if (rootManifest.private !== true) {
+  fail("package.json: monorepo root must stay private; publish packages/cli instead");
+}
 for (const script of requiredRootScripts) {
   if (!isRecord(rootManifest.scripts) || typeof rootManifest.scripts[script] !== "string") {
     fail(`package.json: missing required script ${script}`);
@@ -75,10 +81,38 @@ for (const pkg of requiredPackages) {
   if (!isRecord(manifest.scripts) || typeof manifest.scripts.build !== "string") {
     fail(`${pkg.manifest}: missing build script`);
   }
+  if (pkg.name === "codex-kanban") {
+    if (manifest.private === true) {
+      fail(`${pkg.manifest}: codex-kanban CLI package must be publishable`);
+    }
+    if (!isRecord(manifest.engines) || typeof manifest.engines.node !== "string") {
+      fail(`${pkg.manifest}: missing node engine guard`);
+    }
+    if (!Array.isArray(manifest.files) || !manifest.files.includes("dist/index.js")) {
+      fail(`${pkg.manifest}: missing publish files for CLI dist`);
+    }
+    if (!Array.isArray(manifest.files) || !manifest.files.includes("dist/help.js")) {
+      fail(`${pkg.manifest}: missing publish files for CLI help module`);
+    }
+  }
+  if (["@codex-kanban/core", "@codex-kanban/worker", "@codex-kanban/dashboard"].includes(pkg.name)) {
+    if (manifest.private === true) {
+      fail(`${pkg.manifest}: runtime dependency package must be publishable`);
+    }
+    if (!isRecord(manifest.engines) || typeof manifest.engines.node !== "string") {
+      fail(`${pkg.manifest}: missing node engine guard`);
+    }
+    if (!Array.isArray(manifest.files) || !manifest.files.includes("dist/index.js")) {
+      fail(`${pkg.manifest}: missing publish files for dist`);
+    }
+    if (pkg.name === "@codex-kanban/dashboard" && !manifest.files.includes("dist/client")) {
+      fail(`${pkg.manifest}: missing publish files for dashboard client bundle`);
+    }
+  }
   if (pkg.bin) {
     const actualBin = isRecord(manifest.bin) ? manifest.bin[pkg.bin.name] : undefined;
     if (actualBin !== pkg.bin.path) {
-      fail(`${pkg.manifest}: missing ck binary (expected bin.${pkg.bin.name} -> ${pkg.bin.path})`);
+      fail(`${pkg.manifest}: missing codex-kanban binary (expected bin.${pkg.bin.name} -> ${pkg.bin.path})`);
     }
     const cliOutput = join(root, pkg.bin.path.replace(/^\.\//, `packages/cli/`));
     if (existsSync(cliOutput)) {

@@ -14,11 +14,12 @@ export interface DashboardSettings {
   readonly tokenPresent: boolean;
   readonly codexExecutablePath: string;
   readonly codexConfigMode: CodexConfigMode;
-  readonly workerMode: "fake";
+  readonly workerMode: "fake" | "live";
   readonly liveModeEnabled: boolean;
   readonly liveExecutorWorkspaceId: string;
   readonly liveMutationAcknowledged: boolean;
   readonly liveCodexSmoke: "opt-in";
+  readonly workspacePath: string;
 }
 
 const settingsKey = "dashboard";
@@ -28,7 +29,7 @@ export function getApiSettings(api: DashboardApi): DashboardSettings {
 }
 
 export function saveApiSettings(api: DashboardApi, input: Record<string, unknown>): DashboardSettings {
-  const parsed = parseSettingsInput(input);
+  const parsed = selectWorkspaceForSettings(api.db, parseSettingsInput(input));
   ensureLiveModeAllowed(api.db, parsed);
   api.db
     .prepare(
@@ -42,6 +43,18 @@ export function saveApiSettings(api: DashboardApi, input: Record<string, unknown
   return withApiDefaults(api, parsed);
 }
 
+function selectWorkspaceForSettings(db: DatabaseSync, settings: StoredSettings): StoredSettings {
+  if (settings.workspacePath.length === 0) {
+    return settings;
+  }
+  const workspace = upsertWorkspacePath(db, settings.workspacePath);
+  return {
+    ...settings,
+    liveExecutorWorkspaceId: workspace.id,
+    workspacePath: workspace.path
+  };
+}
+
 export function addApiWorkspace(db: DatabaseSync, input: Record<string, unknown>): unknown {
   return addWorkspaceAllowlist(db, stringInput(input, "path"));
 }
@@ -53,7 +66,7 @@ export function removeApiWorkspace(api: DashboardApi, workspaceId: string): Reco
   }
   const settings = readStoredSettings(api.db);
   if (settings.liveExecutorWorkspaceId === workspaceId) {
-    const next = { ...settings, liveModeEnabled: false, liveExecutorWorkspaceId: "" };
+    const next = { ...settings, liveModeEnabled: false, liveExecutorWorkspaceId: "", workspacePath: "" };
     api.db.prepare("UPDATE settings SET value_json = ?, updated_at = ? WHERE key = ?").run(
       JSON.stringify(next),
       new Date().toISOString(),
@@ -70,13 +83,33 @@ export function listApiWorkspaces(db: DatabaseSync): readonly Record<string, str
     .map(readStringRecord);
 }
 
+export function getApiWorkspacePath(db: DatabaseSync, workspaceId: string): string {
+  const row = db.prepare("SELECT path FROM workspace_allowlist WHERE id = ?").get(workspaceId);
+  if (!isRecord(row) || typeof row["path"] !== "string") {
+    throw new ApiError(400, "CK_SETTINGS_WORKSPACE_REQUIRED");
+  }
+  return row["path"];
+}
+
 function parseSettingsInput(input: Record<string, unknown>): StoredSettings {
+  if ("workspacePath" in input) {
+    const workspacePath = workspacePathInput(input["workspacePath"]);
+    return {
+      codexExecutablePath: optionalString(input["codexExecutablePath"]) || defaultStoredSettings.codexExecutablePath,
+      codexConfigMode: "inherit",
+      liveModeEnabled: true,
+      liveExecutorWorkspaceId: "",
+      liveMutationAcknowledged: true,
+      workspacePath
+    };
+  }
   return {
     codexExecutablePath: stringInput(input, "codexExecutablePath"),
     codexConfigMode: codexConfigModeInput(input["codexConfigMode"]),
     liveModeEnabled: booleanInput(input["liveModeEnabled"]),
     liveExecutorWorkspaceId: optionalString(input["liveExecutorWorkspaceId"]),
-    liveMutationAcknowledged: booleanInput(input["liveMutationAcknowledged"])
+    liveMutationAcknowledged: booleanInput(input["liveMutationAcknowledged"]),
+    workspacePath: ""
   };
 }
 
@@ -92,7 +125,27 @@ function ensureLiveModeAllowed(db: DatabaseSync, settings: StoredSettings): void
   }
 }
 
+function upsertWorkspacePath(db: DatabaseSync, workspacePath: string): Record<string, string> {
+  const existing = workspaceByPath(db, workspacePath);
+  if (existing) {
+    return existing;
+  }
+  try {
+    const added = addWorkspaceAllowlist(db, workspacePath);
+    return { id: added.id, path: added.path };
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("UNIQUE")) {
+      const inserted = workspaceByPath(db, workspacePath);
+      if (inserted) {
+        return inserted;
+      }
+    }
+    throw error;
+  }
+}
+
 function withApiDefaults(api: DashboardApi, settings: StoredSettings): DashboardSettings {
+  const workspacePath = workspacePathForSettings(api.db, settings);
   return {
     home: api.home,
     host: api.host,
@@ -100,11 +153,12 @@ function withApiDefaults(api: DashboardApi, settings: StoredSettings): Dashboard
     tokenPresent: true,
     codexExecutablePath: settings.codexExecutablePath,
     codexConfigMode: settings.codexConfigMode,
-    workerMode: "fake",
+    workerMode: settings.liveModeEnabled ? "live" : "fake",
     liveModeEnabled: settings.liveModeEnabled,
     liveExecutorWorkspaceId: settings.liveExecutorWorkspaceId,
     liveMutationAcknowledged: settings.liveMutationAcknowledged,
-    liveCodexSmoke: "opt-in"
+    liveCodexSmoke: "opt-in",
+    workspacePath
   };
 }
 
@@ -114,14 +168,16 @@ interface StoredSettings {
   readonly liveModeEnabled: boolean;
   readonly liveExecutorWorkspaceId: string;
   readonly liveMutationAcknowledged: boolean;
+  readonly workspacePath: string;
 }
 
 const defaultStoredSettings: StoredSettings = {
   codexExecutablePath: "codex",
   codexConfigMode: "inherit",
-  liveModeEnabled: false,
+  liveModeEnabled: true,
   liveExecutorWorkspaceId: "",
-  liveMutationAcknowledged: false
+  liveMutationAcknowledged: true,
+  workspacePath: ""
 };
 
 function readStoredSettings(db: DatabaseSync): StoredSettings {
@@ -143,7 +199,8 @@ function parseStoredSettings(valueJson: string): StoredSettings {
       codexConfigMode: codexConfigModeOrDefault(value["codexConfigMode"]),
       liveModeEnabled: value["liveModeEnabled"] === true,
       liveExecutorWorkspaceId: optionalString(value["liveExecutorWorkspaceId"]),
-      liveMutationAcknowledged: value["liveMutationAcknowledged"] === true
+      liveMutationAcknowledged: value["liveMutationAcknowledged"] === true,
+      workspacePath: optionalString(value["workspacePath"])
     };
   } catch (error) {
     if (error instanceof SyntaxError) {
@@ -171,6 +228,13 @@ function booleanInput(value: unknown): boolean {
   return value;
 }
 
+function workspacePathInput(value: unknown): string {
+  if (typeof value !== "string" || value.length === 0) {
+    throw new ApiError(400, "CK_SETTINGS_WORKSPACE_PATH_REQUIRED");
+  }
+  return value;
+}
+
 function optionalString(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
@@ -178,6 +242,25 @@ function optionalString(value: unknown): string {
 function workspaceExists(db: DatabaseSync, workspaceId: string): boolean {
   const row = db.prepare("SELECT id FROM workspace_allowlist WHERE id = ?").get(workspaceId);
   return isRecord(row) && typeof row["id"] === "string";
+}
+
+function workspaceByPath(db: DatabaseSync, workspacePath: string): Record<string, string> | null {
+  const row = db.prepare("SELECT id, path FROM workspace_allowlist WHERE path = ?").get(workspacePath);
+  if (!isRecord(row) || typeof row["id"] !== "string" || typeof row["path"] !== "string") {
+    return null;
+  }
+  return { id: row["id"], path: row["path"] };
+}
+
+function workspacePathForSettings(db: DatabaseSync, settings: StoredSettings): string {
+  if (settings.workspacePath.length > 0) {
+    return settings.workspacePath;
+  }
+  if (settings.liveExecutorWorkspaceId.length === 0) {
+    return "";
+  }
+  const row = db.prepare("SELECT path FROM workspace_allowlist WHERE id = ?").get(settings.liveExecutorWorkspaceId);
+  return isRecord(row) && typeof row["path"] === "string" ? row["path"] : "";
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

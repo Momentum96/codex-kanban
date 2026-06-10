@@ -1,0 +1,32 @@
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+-----------x---
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/dashboard/src/api.test.ts > dashboard api > streams task events over server-sent events while a live run is active
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ apps/dashboard/src/api.test.ts:331:31
+    329|       const body = await readStreamingBodyUntil(response, "Slow worksp…
+    330|
+    331|       expect(response.status).toBe(200);
+       |                               ^
+    332|       expect(response.headers.get("Content-Type")).toContain("text/eve…
+    333|       expect(body).toContain("event: task_event");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  09:39:05
+   Duration  267ms (transform 78ms, setup 0ms, import 117ms, tests 31ms, environment 0ms)
+

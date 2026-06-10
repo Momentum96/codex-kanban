@@ -1,0 +1,25 @@
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+··x
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/worker/src/sdk-runtime.test.ts > sdk-runtime > adapts Codex SDK streamed turns into worker event source chunks
+TypeError: createCodexSdkEventSource is not a function
+ ❯ packages/worker/src/sdk-runtime.test.ts:147:20
+    145|       }
+    146|     };
+    147|     const source = createCodexSdkEventSource({ client });
+       |                    ^
+    148|
+    149|     const chunks = [];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  08:48:32
+   Duration  162ms (transform 41ms, setup 0ms, import 57ms, tests 7ms, environment 0ms)
+

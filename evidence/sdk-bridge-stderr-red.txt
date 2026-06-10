@@ -1,0 +1,44 @@
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+----x
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/worker/src/sdk-runtime.test.ts > sdk-runtime > keeps SDK bridge process stderr in run logs when Codex exits non-zero
+AssertionError: expected [ { id: 'rl_7eb71c317e9f', …(5) } ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
+-   ObjectContaining {
+-     "body": StringContaining "fake codex non-zero fixture",
+-     "stream": "stderr",
++ [
++   {
++     "body": "{\"type\":\"session.started\",\"fixture\":\"non-zero\"}",
++     "created_at": "2026-06-09T00:03:12.539Z",
++     "id": "rl_7eb71c317e9f",
++     "run_id": "r_c769fcd1d3d1",
++     "stream": "stdout_jsonl",
++     "task_id": "t_852bc97eed88",
+    },
+  ]
+
+ ❯ packages/worker/src/sdk-runtime.test.ts:245:43
+    243|         expect.objectContaining({ author: "sdk-test", body: "Codex run…
+    244|       ]);
+    245|       expect(listRunLogs(board, task.id)).toEqual(
+       |                                           ^
+    246|         expect.arrayContaining([
+    247|           expect.objectContaining({ stream: "stderr", body: expect.str…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  09:03:12
+   Duration  391ms (transform 43ms, setup 0ms, import 58ms, tests 241ms, environment 0ms)
+

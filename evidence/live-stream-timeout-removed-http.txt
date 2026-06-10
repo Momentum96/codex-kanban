@@ -1,0 +1,64 @@
+command: curl "-i" "-N" "--max-time" "20" "-H" "Authorization: Bearer [REDACTED]" "-H" "Content-Type: application/json" "http://127.0.0.1:50846/api/tasks/t_02414a75be1b/live"
+curl_exit: 0 signal=null
+task_id: t_02414a75be1b
+final_status: done
+contains_task_event: true
+contains_live_text: true
+codex_timeout_events: 0
+PASS: true
+--- curl stdout ---
+HTTP/1.1 200 OK
+Content-Type: text/event-stream
+Cache-Control: no-cache
+Connection: keep-alive
+Date: Tue, 09 Jun 2026 00:51:31 GMT
+Transfer-Encoding: chunked
+
+: connected
+
+event: task_event
+data: {"id":"e_dd9868ef7b78","task_id":"t_02414a75be1b","type":"task_claimed","actor":"dashboard-api","from_status":"triage","to_status":"running","message":"claimed by dashboard-api","data_json":"{\"runId\":\"r_8ba1a28afc77\",\"role\":\"triage\",\"expiresAt\":\"2026-06-10T00:51:31.467Z\"}","created_at":"2026-06-09T00:51:31.468Z"}
+
+event: task_event
+data: {"id":"e_8a32b8462ff8","task_id":"t_02414a75be1b","type":"codex_session","actor":"dashboard-api","from_status":null,"to_status":null,"message":"thread.started","data_json":"{\"json\":\"{\\\"type\\\":\\\"thread.started\\\",\\\"thread_id\\\":\\\"thread_fake\\\"}\"}","created_at":"2026-06-09T00:51:33.305Z"}
+
+event: task_event
+data: {"id":"e_176cfbf92c10","task_id":"t_02414a75be1b","type":"codex_event","actor":"dashboard-api","from_status":null,"to_status":null,"message":"turn.started","data_json":"{\"json\":\"{\\\"type\\\":\\\"turn.started\\\"}\"}","created_at":"2026-06-09T00:51:33.808Z"}
+
+event: task_event
+data: {"id":"e_3027f7e7684e","task_id":"t_02414a75be1b","type":"codex_action","actor":"dashboard-api","from_status":null,"to_status":null,"message":"/bin/zsh -lc pwd","data_json":"{\"json\":\"{\\\"type\\\":\\\"item.started\\\",\\\"item\\\":{\\\"type\\\":\\\"command_execution\\\",\\\"command\\\":\\\"/bin/zsh -lc pwd\\\"}}\"}","created_at":"2026-06-09T00:51:34.307Z"}
+
+event: task_event
+data: {"id":"e_128344f90d5c","task_id":"t_02414a75be1b","type":"codex_progress","actor":"dashboard-api","from_status":null,"to_status":null,"message":"Slow workspace inspected.","data_json":"{\"json\":\"{\\\"type\\\":\\\"item.completed\\\",\\\"item\\\":{\\\"type\\\":\\\"agent_message\\\",\\\"text\\\":\\\"Slow workspace inspected.\\\"}}\"}","created_at":"2026-06-09T00:51:36.307Z"}
+
+event: task_event
+data: {"id":"e_9744dfd8f248","task_id":"t_02414a75be1b","type":"codex_final","actor":"dashboard-api","from_status":null,"to_status":null,"message":"turn.completed","data_json":"{\"json\":\"{\\\"type\\\":\\\"turn.completed\\\",\\\"usage\\\":{\\\"input_tokens\\\":1,\\\"output_tokens\\\":1}}\"}","created_at":"2026-06-09T00:51:37.307Z"}
+
+event: task_event
+data: {"id":"e_dce6869907f8","task_id":"t_02414a75be1b","type":"run_finished","actor":"dashboard-api","from_status":"running","to_status":"todo","message":"succeeded","data_json":"{\"runId\":\"r_8ba1a28afc77\",\"runStatus\":\"succeeded\",\"metadata\":{\"reason\":\"codex_sdk_events\"}}","created_at":"2026-06-09T00:51:37.315Z"}
+
+event: task_event
+data: {"id":"e_d58e04d8019d","task_id":"t_02414a75be1b","type":"comment_added","actor":"dashboard-api","from_status":null,"to_status":null,"message":"Slow workspace inspected.","data_json":null,"created_at":"2026-06-09T00:51:37.319Z"}
+
+event: task_event
+data: {"id":"e_785a57e1da84","task_id":"t_02414a75be1b","type":"task_claimed","actor":"dashboard-api","from_status":"todo","to_status":"running","message":"claimed by dashboard-api","data_json":"{\"runId\":\"r_4383315517c4\",\"role\":\"executor\",\"expiresAt\":\"2026-06-10T00:51:37.320Z\"}","created_at":"2026-06-09T00:51:37.320Z"}
+
+event: task_event
+data: {"id":"e_7d0947da47d6","task_id":"t_02414a75be1b","type":"codex_session","actor":"dashboard-api","from_status":null,"to_status":null,"message":"thread.started","data_json":"{\"json\":\"{\\\"type\\\":\\\"thread.started\\\",\\\"thread_id\\\":\\\"thread_fake\\\"}\"}","created_at":"2026-06-09T00:51:39.003Z"}
+
+event: task_event
+data: {"id":"e_3ecf0a6da3e7","task_id":"t_02414a75be1b","type":"codex_event","actor":"dashboard-api","from_status":null,"to_status":null,"message":"turn.started","data_json":"{\"json\":\"{\\\"type\\\":\\\"turn.started\\\"}\"}","created_at":"2026-06-09T00:51:39.507Z"}
+
+event: task_event
+data: {"id":"e_7d923a005ac0","task_id":"t_02414a75be1b","type":"codex_action","actor":"dashboard-api","from_status":null,"to_status":null,"message":"/bin/zsh -lc pwd","data_json":"{\"json\":\"{\\\"type\\\":\\\"item.started\\\",\\\"item\\\":{\\\"type\\\":\\\"command_execution\\\",\\\"command\\\":\\\"/bin/zsh -lc pwd\\\"}}\"}","created_at":"2026-06-09T00:51:40.007Z"}
+
+event: task_event
+data: {"id":"e_3cecafdf80d5","task_id":"t_02414a75be1b","type":"codex_progress","actor":"dashboard-api","from_status":null,"to_status":null,"message":"Slow workspace inspected.","data_json":"{\"json\":\"{\\\"type\\\":\\\"item.completed\\\",\\\"item\\\":{\\\"type\\\":\\\"agent_message\\\",\\\"text\\\":\\\"Slow workspace inspected.\\\"}}\"}","created_at":"2026-06-09T00:51:42.005Z"}
+
+event: task_event
+data: {"id":"e_696fe8716146","task_id":"t_02414a75be1b","type":"codex_final","actor":"dashboard-api","from_status":null,"to_status":null,"message":"turn.completed","data_json":"{\"json\":\"{\\\"type\\\":\\\"turn.completed\\\",\\\"usage\\\":{\\\"input_tokens\\\":1,\\\"output_tokens\\\":1}}\"}","created_at":"2026-06-09T00:51:43.00
+--- curl stderr ---
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   365    0   365    0     0    363      0 --:--:--  0:00:01 --:--:--   363100   365    0   365    0     0    181      0 --:--:--  0:00:02 --:--:--   181100   983    0   983    0     0    390      0 --:--:--  0:00:02 --:--:--   390100  1370    0  1370    0     0    339      0 --:--:--  0:00:04 --:--:--   339100  1772    0  1772    0     0    351      0 --:--:--  0:00:05 --:--:--   352100  1772    0  1772    0     0    293      0 --:--:--  0:00:06 --:--:--   279100  3079    0  3079    0     0    436      0 --:--:--  0:00:07 --:--:--   538100  3410    0  3410    0     0    451      0 --:--:--  0:00:07 --:--:--   482100  4084    0  4084    0     0    477      0 --:--:--  0:00:08 --:--:--   599100  4084    0  4084    0     0    426      0 --:--:--  0:00:09 --:--:--   509100  4486    0  4486    0     0    424      0 --:--:--  0:00:10 --:--:--   598100  4486    0  4486    0     0    387      0 --:--:--  0:00:11 --:--:--   310100  5441    0  5441    0     0    469      0 --:--:--  0:00:11 --:--:--   504
+

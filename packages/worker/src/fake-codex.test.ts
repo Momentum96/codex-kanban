@@ -25,8 +25,17 @@ describe("fake-codex", () => {
         "agent.action",
         "agent.progress",
         "agent.progress",
+        "item.completed",
         "assistant.final"
       ]);
+      expect(frames).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            type: "item.completed",
+            item: expect.objectContaining({ type: "agent_message" })
+          })
+        ])
+      );
       expect(frames.at(-1)).toMatchObject({
         type: "assistant.final",
         outcome: "success"

@@ -1,0 +1,27 @@
+PASS stable-layout-smoke=true
+url=http://127.0.0.1:50520
+manual-channel=browser use with Chrome Playwright
+page.goto('http://127.0.0.1:50520') PASS
+seed=42 backlog via POST /api/tasks, 14 triage and 7 todo via core fixture PASS
+laneCounts={"backlog":42,"triage":14,"todo":7}
+desktopStable=true
+mobileStable=true
+overloadedColumnScrollable=true
+detailStackScrollable=true
+detailStackScrolled=true
+pageDidNotGrow=true
+emptyBoardHeight=698.875
+fullBoardHeight=698.875
+emptyDetailHeight=0
+fullDetailHeight=698.875
+emptyMobileBoardHeight=489.515625
+fullMobileBoardHeight=489.515625
+emptyMobileDetailHeight=0
+fullMobileDetailHeight=405.109375
+emptyDocumentScrollHeight=900
+fullDocumentScrollHeight=900
+desktop=/Users/gwjeon/mac_work/codex-kanban/evidence/task-3-stable-layout-desktop.png bytes=194819
+mobile=/Users/gwjeon/mac_work/codex-kanban/evidence/task-3-stable-layout-mobile.png bytes=94186
+cleanup=browser closed
+cleanup=api closed
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-stable-layout-smoke-jk0oIh

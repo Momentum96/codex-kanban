@@ -1,8 +1,48 @@
 {
   "name": "@codex-kanban/worker",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "files": [
+    "dist/index.d.ts",
+    "dist/index.d.ts.map",
+    "dist/index.js",
+    "dist/index.js.map",
+    "dist/codex-sdk-source.d.ts",
+    "dist/codex-sdk-source.d.ts.map",
+    "dist/codex-sdk-source.js",
+    "dist/codex-sdk-source.js.map",
+    "dist/event-source-runtime.d.ts",
+    "dist/event-source-runtime.d.ts.map",
+    "dist/event-source-runtime.js",
+    "dist/event-source-runtime.js.map",
+    "dist/events.d.ts",
+    "dist/events.d.ts.map",
+    "dist/events.js",
+    "dist/events.js.map",
+    "dist/prompt.d.ts",
+    "dist/prompt.d.ts.map",
+    "dist/prompt.js",
+    "dist/prompt.js.map",
+    "dist/roles.d.ts",
+    "dist/roles.d.ts.map",
+    "dist/roles.js",
+    "dist/roles.js.map",
+    "dist/run-artifacts.d.ts",
+    "dist/run-artifacts.d.ts.map",
+    "dist/run-artifacts.js",
+    "dist/run-artifacts.js.map",
+    "dist/runtime.d.ts",
+    "dist/runtime.d.ts.map",
+    "dist/runtime.js",
+    "dist/runtime.js.map",
+    "dist/streaming.d.ts",
+    "dist/streaming.d.ts.map",
+    "dist/streaming.js",
+    "dist/streaming.js.map"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -15,6 +55,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@codex-kanban/core": "workspace:*"
+    "@codex-kanban/core": "workspace:*",
+    "@openai/codex-sdk": "0.138.0"
   }
 }

@@ -1,0 +1,537 @@
+diff --git a/apps/dashboard/src/App.tsx b/apps/dashboard/src/App.tsx
+index cacfcaf..a6e5a40 100644
+--- a/apps/dashboard/src/App.tsx
++++ b/apps/dashboard/src/App.tsx
+@@ -12,10 +12,12 @@ import {
+   runtimeConfig,
+   startDashboardDispatch
+ } from "./api-client.js";
++import { BoardControls, type CreateTarget } from "./BoardControls.js";
+ import { CardDetailPanel } from "./CardDetailPanel.js";
+ import { SettingsPanel } from "./SettingsPanel.js";
++import { TaskCard } from "./TaskCard.js";
+ import type { CardDetail, RuntimeConfig } from "./client-types.js";
+-import { DASHBOARD_COLUMNS } from "./ui-state.js";
++import { DASHBOARD_COLUMNS, canCreateInColumn, dashboardShellSummary } from "./ui-state.js";
+ 
+ const config: RuntimeConfig = runtimeConfig();
+ 
+@@ -24,11 +26,16 @@ export function App(): React.JSX.Element {
+   const [selected, setSelected] = useState<CardDetail | null>(null);
+   const [title, setTitle] = useState("");
+   const [body, setBody] = useState("");
++  const [createOpen, setCreateOpen] = useState(false);
++  const [createTarget, setCreateTarget] = useState<CreateTarget>("backlog");
+   const [comment, setComment] = useState("");
+   const [retryComment, setRetryComment] = useState("");
+   const [retryError, setRetryError] = useState("");
+   const [notice, setNotice] = useState("Loading board");
++  const [searchQuery, setSearchQuery] = useState("");
++  const [settingsOpen, setSettingsOpen] = useState(false);
+   const selectedTaskIdRef = useRef<string | null>(null);
++  const shell = dashboardShellSummary();
+ 
+   useEffect(() => {
+     void refreshBoard(null);
+@@ -45,13 +52,21 @@ export function App(): React.JSX.Element {
+     return () => clearInterval(interval);
+   }, []);
+ 
++  const visibleTasks = useMemo(() => {
++    const query = searchQuery.trim().toLowerCase();
++    if (query.length === 0) {
++      return tasks;
++    }
++    return tasks.filter((task) => task.title.toLowerCase().includes(query) || task.body.toLowerCase().includes(query));
++  }, [searchQuery, tasks]);
++
+   const grouped = useMemo(
+     () =>
+       DASHBOARD_COLUMNS.map((column) => ({
+         ...column,
+-        tasks: tasks.filter((task) => task.status === column.status)
++        tasks: visibleTasks.filter((task) => task.status === column.status)
+       })),
+-    [tasks]
++    [visibleTasks]
+   );
+ 
+   async function refreshBoard(selectTaskId: string | null): Promise<void> {
+@@ -69,10 +84,15 @@ export function App(): React.JSX.Element {
+   async function handleCreate(event: FormEvent<HTMLFormElement>): Promise<void> {
+     event.preventDefault();
+     const detail = await createDashboardTask(config, { title, body });
++    const selectedId = detail.task.id;
++    if (createTarget === "triage") {
++      await moveDashboardTask(config, detail.task.id, { to: "triage", message: "dashboard queued for triage" });
++    }
+     setTitle("");
+     setBody("");
+-    await refreshBoard(detail.task.id);
+-    setNotice("Task created");
++    setCreateOpen(false);
++    await refreshBoard(selectedId);
++    setNotice(createTarget === "triage" ? "Task queued for triage" : "Task created");
+   }
+ 
+   async function handleMove(task: Task, to: TaskStatus): Promise<void> {
+@@ -134,48 +154,61 @@ export function App(): React.JSX.Element {
+     <main className="app-shell">
+       <header className="topbar">
+         <div>
+-          <p className="eyebrow">Codex Kanban</p>
+-          <h1>Board</h1>
++          <p className="eyebrow">Codex</p>
++          <h1>{shell.title}</h1>
+         </div>
+-        <button className="primary-button" onClick={handleDispatch} type="button">
+-          Run dispatch
+-        </button>
+       </header>
+ 
+-      <section className="workbench">
+-        <form className="task-form" onSubmit={handleCreate}>
+-          <label>
+-            <span>Title</span>
+-            <input name="title" onChange={(event) => setTitle(event.target.value)} required value={title} />
+-          </label>
+-          <label>
+-            <span>Body</span>
+-            <textarea name="body" onChange={(event) => setBody(event.target.value)} required value={body} />
+-          </label>
+-          <button type="submit">Create</button>
+-        </form>
+-        <p className="notice" role="status">
+-          {notice}
+-        </p>
+-        <SettingsPanel config={config} />
+-      </section>
++      <BoardControls
++        body={body}
++        createOpen={createOpen}
++        createTarget={createTarget}
++        notice={notice}
++        onBodyChange={setBody}
++        onClearFilters={() => setSearchQuery("")}
++        onCreateSubmit={handleCreate}
++        onDispatch={handleDispatch}
++        onOpenCreate={openCreateForm}
++        onRefresh={() => refreshBoard(selectedTaskIdRef.current)}
++        onSearchQueryChange={setSearchQuery}
++        onSettingsToggle={() => setSettingsOpen((current) => !current)}
++        onTargetChange={setCreateTarget}
++        onTitleChange={setTitle}
++        searchQuery={searchQuery}
++        settingsOpen={settingsOpen}
++        title={title}
++      />
+ 
+       <section className="board-grid" aria-label="Kanban board">
+         {grouped.map((column) => (
+           <article className="board-column" key={column.status}>
+             <header>
+               <h2>{column.label}</h2>
+-              <span>{column.tasks.length}</span>
++              <div className="column-tools">
++                <span>{column.tasks.length}</span>
++                {canCreateInColumn(column.status) ? (
++                  <button aria-label={`Create in ${column.label}`} onClick={() => openCreateForm(column.status)} type="button">
++                    +
++                  </button>
++                ) : null}
++              </div>
+             </header>
+-            <div className="card-list">
++            <div aria-label={`${column.label} cards`} className="card-list" role="region" tabIndex={0}>
+               {column.tasks.map((task) => (
+                 <TaskCard key={task.id} onMove={handleMove} onSelect={selectTask} selectedId={selected?.task.id} task={task} />
+               ))}
++              {column.tasks.length === 0 ? <p className="empty-column">{shell.emptyColumnText}</p> : null}
+             </div>
+           </article>
+         ))}
+       </section>
+ 
++      {settingsOpen ? (
++        <aside className="settings-drawer" aria-label="Settings drawer">
++          <SettingsPanel config={config} />
++        </aside>
++      ) : null}
++
+       <aside className="detail-panel" aria-label="Card detail">
+         {selected ? (
+           <CardDetailPanel
+@@ -197,46 +230,11 @@ export function App(): React.JSX.Element {
+   async function selectTask(taskId: string): Promise<void> {
+     setSelected(await loadCardDetail(config, taskId));
+   }
+-}
+-
+-interface TaskCardProps {
+-  readonly task: Task;
+-  readonly selectedId: string | undefined;
+-  readonly onSelect: (taskId: string) => Promise<void>;
+-  readonly onMove: (task: Task, to: TaskStatus) => Promise<void>;
+-}
+ 
+-function TaskCard(props: TaskCardProps): React.JSX.Element {
+-  const nextMoves = moveTargets(props.task.status);
+-  return (
+-    <article className={props.selectedId === props.task.id ? "task-card selected" : "task-card"}>
+-      <button className="card-open" onClick={() => void props.onSelect(props.task.id)} type="button">
+-        <strong>{props.task.title}</strong>
+-        <span>{props.task.body}</span>
+-      </button>
+-      <div className="card-actions">
+-        {nextMoves.map((status) => (
+-          <button data-testid={`move-${status}`} key={status} onClick={() => void props.onMove(props.task, status)} type="button">
+-            {statusLabel(status)}
+-          </button>
+-        ))}
+-      </div>
+-    </article>
+-  );
+-}
+-
+-function moveTargets(status: TaskStatus): readonly TaskStatus[] {
+-  if (status === "backlog") {
+-    return ["triage"];
+-  }
+-  if (status === "done" || status === "review_needed" || status === "blocked") {
+-    return ["todo"];
++  function openCreateForm(target: CreateTarget): void {
++    setCreateTarget(target === "triage" ? "triage" : "backlog");
++    setCreateOpen(true);
+   }
+-  return [];
+-}
+-
+-function statusLabel(status: TaskStatus): string {
+-  return status === "review_needed" ? "Review" : status.charAt(0).toUpperCase() + status.slice(1).replaceAll("_", " ");
+ }
+ 
+ const retryableStatuses = new Set<TaskStatus>(["done", "review_needed", "blocked"]);
+diff --git a/apps/dashboard/src/styles.css b/apps/dashboard/src/styles.css
+index f26402b..8cff15e 100644
+--- a/apps/dashboard/src/styles.css
++++ b/apps/dashboard/src/styles.css
+@@ -2,7 +2,7 @@
+   color: #1b1f24;
+   background: #f6f7f4;
+   font-family:
+-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++    Geist, "Cabinet Grotesk", "Plus Jakarta Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+   line-height: 1.45;
+ }
+ 
+@@ -51,7 +51,7 @@ textarea {
+ }
+ 
+ .app-shell {
+-  min-height: 100vh;
++  min-height: 100dvh;
+   padding: 16px;
+ }
+ 
+@@ -80,7 +80,7 @@ textarea {
+ }
+ 
+ .primary-button,
+-.task-form button,
++.quick-create button,
+ .comment-form button,
+ .settings-form button,
+ .workspace-form button {
+@@ -89,20 +89,50 @@ textarea {
+   border-color: #263b2c;
+ }
+ 
+-.workbench {
+-  display: grid;
++.board-toolbar {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
+   gap: 8px;
+-  margin-bottom: 16px;
++  margin-bottom: 12px;
++}
++
++.toolbar-button {
++  min-height: 38px;
++  padding: 7px 10px;
++}
++
++.search-box {
++  min-width: min(260px, 100%);
++}
++
++.search-box span {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  overflow: hidden;
++  clip: rect(0 0 0 0);
++  white-space: nowrap;
++}
++
++.search-box input {
++  min-height: 38px;
++  padding: 8px 10px;
+ }
+ 
+-.task-form {
++.quick-create {
+   display: grid;
+-  grid-template-columns: minmax(0, 1fr);
+-  gap: 10px;
++  grid-template-columns: minmax(160px, 1fr);
++  gap: 8px;
+   align-items: end;
++  margin-bottom: 12px;
++  border: 1px solid #d5d9d0;
++  border-radius: 8px;
++  background: #fbfbf8;
++  padding: 10px;
+ }
+ 
+-.task-form span,
++.quick-create span,
+ .comment-form span,
+ .settings-form span,
+ .workspace-form span {
+@@ -123,12 +153,18 @@ textarea {
+   display: grid;
+   grid-template-columns: repeat(7, minmax(220px, 1fr));
+   gap: 10px;
++  height: clamp(360px, 58dvh, 620px);
++  min-height: 0;
+   overflow-x: auto;
++  overflow-y: hidden;
+   padding-bottom: 12px;
+ }
+ 
+ .board-column {
+-  min-height: 260px;
++  display: grid;
++  grid-template-rows: auto minmax(0, 1fr);
++  height: 100%;
++  min-height: 0;
+   border: 1px solid #d5d9d0;
+   border-radius: 8px;
+   background: #fbfbf8;
+@@ -149,7 +185,13 @@ textarea {
+   font-size: 15px;
+ }
+ 
+-.board-column header span {
++.column-tools {
++  display: flex;
++  align-items: center;
++  gap: 6px;
++}
++
++.column-tools span {
+   min-width: 28px;
+   border-radius: 999px;
+   background: #e6ece4;
+@@ -157,6 +199,20 @@ textarea {
+   text-align: center;
+ }
+ 
++.column-tools button {
++  min-width: 30px;
++  min-height: 30px;
++  padding: 0;
++  font-weight: 700;
++}
++
++.empty-column {
++  margin: 4px 0;
++  color: #858b86;
++  font-size: 13px;
++  text-align: center;
++}
++
+ .card-list,
+ .detail-stack,
+ .run-list {
+@@ -164,6 +220,14 @@ textarea {
+   gap: 10px;
+ }
+ 
++.card-list {
++  min-height: 0;
++  overflow-y: auto;
++  overscroll-behavior: contain;
++  padding-right: 2px;
++  scrollbar-gutter: stable;
++}
++
+ .task-card,
+ .run-card,
+ .spec-box {
+@@ -214,11 +278,25 @@ textarea {
+ }
+ 
+ .detail-panel {
++  max-height: clamp(320px, 48dvh, 560px);
++  min-height: 0;
++  overflow: hidden;
+   margin-top: 16px;
+   border-top: 2px solid #d5d9d0;
+   padding-top: 16px;
+ }
+ 
++.detail-stack {
++  max-height: 100%;
++  min-height: 0;
++  overflow-y: auto;
++  padding-right: 2px;
++}
++
++.settings-drawer {
++  margin-top: 16px;
++}
++
+ .detail-stack p {
+   margin: 6px 0 0;
+   overflow-wrap: anywhere;
+@@ -349,9 +427,15 @@ textarea {
+   .app-shell {
+     display: grid;
+     grid-template-columns: minmax(0, 1fr) 360px;
++    grid-template-rows: auto auto auto auto minmax(0, 1fr);
++    height: 100dvh;
++    min-height: 0;
++    overflow: hidden;
+     grid-template-areas:
+       "top top"
+-      "tools detail"
++      "toolbar toolbar"
++      "create create"
++      "settings settings"
+       "board detail";
+     gap: 0 18px;
+     padding: 24px;
+@@ -361,23 +445,33 @@ textarea {
+     grid-area: top;
+   }
+ 
+-  .workbench {
+-    grid-area: tools;
++  .board-toolbar {
++    grid-area: toolbar;
++  }
++
++  .quick-create {
++    grid-area: create;
++    grid-template-columns: minmax(180px, 260px) minmax(240px, 1fr) minmax(120px, 160px) 110px;
+   }
+ 
+   .board-grid {
+     grid-area: board;
++    height: 100%;
++    max-height: none;
+   }
+ 
+   .detail-panel {
+     grid-area: detail;
++    height: 100%;
++    max-height: none;
+     margin-top: 0;
+     border-top: 0;
+     border-left: 2px solid #d5d9d0;
+     padding: 0 0 0 18px;
+   }
+ 
+-  .task-form {
+-    grid-template-columns: minmax(180px, 260px) minmax(240px, 1fr) 110px;
++  .settings-drawer {
++    grid-area: settings;
++    margin: 0 0 12px;
+   }
+ }
+diff --git a/package.json b/package.json
+index f09b57e..fbf27de 100644
+--- a/package.json
++++ b/package.json
+@@ -12,7 +12,9 @@
+     "test:e2e": "node scripts/e2e-placeholder.mjs && node scripts/integrated-acceptance.mjs",
+     "ck": "pnpm --filter @codex-kanban/cli ck --",
+     "mcp:smoke": "node scripts/mcp-smoke.mjs",
+-    "dashboard:smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs && node scripts/dashboard-run-controls-smoke.mjs && node scripts/final-dashboard-smoke-summary.mjs",
++    "dashboard:smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs && node scripts/dashboard-run-controls-smoke.mjs && node scripts/dashboard-stable-layout-smoke.mjs && node scripts/final-dashboard-smoke-summary.mjs",
++    "dashboard:materiality-smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-materiality-smoke.mjs",
++    "dashboard:stable-layout-smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-stable-layout-smoke.mjs",
+     "dashboard:run-controls-smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-run-controls-smoke.mjs",
+     "dashboard:settings-smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-settings-smoke.mjs",
+     "package:check": "node scripts/package-check.mjs",
+diff --git a/scripts/final-dashboard-smoke-summary.mjs b/scripts/final-dashboard-smoke-summary.mjs
+index df67f65..4bdab77 100644
+--- a/scripts/final-dashboard-smoke-summary.mjs
++++ b/scripts/final-dashboard-smoke-summary.mjs
+@@ -8,6 +8,7 @@ const evidenceDir = join(repoRoot, "evidence");
+ const baseEvidence = join(evidenceDir, "task-13-dashboard-smoke.txt");
+ const baseAdversarial = join(evidenceDir, "task-13-dashboard-adversarial.txt");
+ const runControlsEvidence = join(evidenceDir, "task-14-run-controls.txt");
++const stableLayoutEvidence = join(evidenceDir, "task-3-stable-layout-smoke.txt");
+ const retryScreenshot = join(evidenceDir, "task-14-retry.png");
+ const finalScreenshot = join(evidenceDir, "final-dashboard-smoke.png");
+ const finalEvidence = join(evidenceDir, "final-dashboard-smoke.txt");
+@@ -17,17 +18,24 @@ mkdirSync(evidenceDir, { recursive: true });
+ const base = readRequired(baseEvidence);
+ const adversarial = readRequired(baseAdversarial);
+ const runControls = readRequired(runControlsEvidence);
++const stableLayout = readRequired(stableLayoutEvidence);
+ 
+ requireIncludes(base, "page.click('text=Create') PASS", "base create flow");
+ requireIncludes(base, "page.click('[data-testid=\"move-triage\"]') PASS", "base triage move");
+-requireIncludes(base, "page.click('text=Run dispatch') triage PASS", "base triage dispatch");
+-requireIncludes(base, "page.click('text=Run dispatch') executor PASS", "base executor dispatch");
++requireIncludes(base, "page.click('text=Orchestration: Auto') triage PASS", "base triage dispatch");
++requireIncludes(base, "page.click('.comment-form button') PASS comment persisted", "base comment persistence");
++requireIncludes(base, "page.click('text=Orchestration: Auto') executor PASS", "base executor dispatch");
+ requireIncludes(adversarial, "stale-state=reload preserved triage spec and timeline", "base reload persistence");
++requireIncludes(adversarial, "stale-state=reload preserved user comment timeline", "base comment reload persistence");
++requireIncludes(adversarial, "board-first=board y=", "base board-first viewport");
+ requireIncludes(runControls, "page.click('.warning-button') PASS review_needed", "review-needed cancel flow");
+ requireIncludes(runControls, "page.click('.retry-form button') PASS empty retry validation", "retry validation");
+ requireIncludes(runControls, "page.click('.retry-form button') PASS todo retry", "retry to todo");
+-requireIncludes(runControls, "page.click('text=Run dispatch') PASS executor succeeded", "retry executor done");
++requireIncludes(runControls, "page.click('text=Orchestration: Auto') PASS executor succeeded", "retry executor done");
+ requireIncludes(runControls, "prompt-injection=retry comment shell text stayed inert", "retry prompt-injection probe");
++requireIncludes(stableLayout, "desktopStable=true", "stable desktop board/detail height");
++requireIncludes(stableLayout, "overloadedColumnScrollable=true", "stable card-list overflow");
++requireIncludes(stableLayout, "pageDidNotGrow=true", "stable page height under card overflow");
+ requireFile(retryScreenshot, "retry screenshot");
+ 
+ copyFileSync(retryScreenshot, finalScreenshot);
+@@ -44,6 +52,7 @@ writeFileSync(
+     "coverage=create,triage,todo,done,review_needed,retry",
+     "source=task-13-dashboard-smoke.txt",
+     "source=task-14-run-controls.txt",
++    "source=task-3-stable-layout-smoke.txt",
+     `screenshot=${finalScreenshot} bytes=${String(finalBytes)}`,
+     "create=PASS",
+     "triage=PASS",
+@@ -51,6 +60,7 @@ writeFileSync(
+     "done=PASS",
+     "review_needed=PASS",
+     "retry=PASS",
++    "stable-layout=PASS",
+     "cleanup=delegated to dashboard-smoke and dashboard-run-controls-smoke finally blocks"
+   ].join("\n") + "\n"
+ );
+diff --git a/scripts/verify-all.sh b/scripts/verify-all.sh
+index a396f5d..7fbf6d9 100755
+--- a/scripts/verify-all.sh
++++ b/scripts/verify-all.sh
+@@ -57,6 +57,7 @@ run_check "build" pnpm build
+ run_check "package:check" pnpm package:check
+ run_check "mcp:smoke" pnpm mcp:smoke
+ run_check "dashboard:smoke" pnpm dashboard:smoke
++run_check "dashboard:stable-layout-smoke" pnpm dashboard:stable-layout-smoke
+ 
+ node - "$SUMMARY_LINES" "$SUMMARY_JSON" "$FINAL_CODE_QUALITY_JSON" "$ROOT" <<'NODE'
+ const fs = require("node:fs");

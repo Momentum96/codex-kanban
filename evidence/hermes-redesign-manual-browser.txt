@@ -1,0 +1,8 @@
+PASS board-first y=245.875
+PASS settings-hidden
+PASS no-false-create-in-todo
+PASS create
+PASS move-triage
+PASS settings-open
+screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/hermes-redesign-manual-browser.png bytes=71324
+cleanup=browser closed

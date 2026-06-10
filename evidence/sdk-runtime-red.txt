@@ -1,0 +1,37 @@
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+xx
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/worker/src/sdk-runtime.test.ts > sdk-runtime > runs streamed SDK events through durable worker artifacts
+TypeError: runCodexWorkerFromEventSource is not a function
+ ❯ packages/worker/src/sdk-runtime.test.ts:44:26
+     42|
+     43|     // When: the generic worker runtime consumes the SDK event source.
+     44|     const result = await runCodexWorkerFromEventSource(board, {
+       |                          ^
+     45|       source,
+     46|       prompt: "complete the card",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/worker/src/sdk-runtime.test.ts > sdk-runtime > maps SDK turn failure to review_needed with raw log evidence
+TypeError: runCodexWorkerFromEventSource is not a function
+ ❯ packages/worker/src/sdk-runtime.test.ts:98:26
+     96|
+     97|     // When: the generic worker runtime consumes the failing SDK event…
+     98|     const result = await runCodexWorkerFromEventSource(board, {
+       |                          ^
+     99|       source,
+    100|       prompt: "triage the card",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  08:46:23
+   Duration  170ms (transform 42ms, setup 0ms, import 60ms, tests 6ms, environment 0ms)
+

@@ -1,6 +1,13 @@
 import { spawnSync } from "node:child_process";
 import { DatabaseSync } from "node:sqlite";
 import { appendTaskEvent, finishRun } from "@codex-kanban/core";
+import { appendFrameEvent } from "./events.js";
+import {
+  cleanupFinalMessageFile,
+  createFinalMessageFile,
+  readFinalMessage,
+  recordRunArtifacts
+} from "./run-artifacts.js";
 
 type WorkerRunStatus = "succeeded" | "failed" | "timed_out" | "blocked";
 type WorkerFinalStatus = "todo" | "done" | "review_needed" | "blocked";
@@ -12,6 +19,7 @@ export interface CodexExecInvocationInput {
   readonly cwd: string;
   readonly codexHome?: string;
   readonly ignoreUserConfig?: boolean;
+  readonly outputLastMessagePath?: string;
 }
 
 export interface CodexExecInvocation {
@@ -21,7 +29,7 @@ export interface CodexExecInvocation {
 }
 
 export interface RunCodexWorkerInput extends CodexExecInvocationInput {
-  readonly timeoutMs: number;
+  readonly timeoutMs?: number | null;
   readonly owner: string;
   readonly taskId: string;
   readonly runId: string;
@@ -39,9 +47,12 @@ type ParsedLine =
 const maxCaptureChars = 4_000;
 
 export function buildCodexExecInvocation(input: CodexExecInvocationInput): CodexExecInvocation {
-  const args = ["exec", "--json", "-C", input.cwd];
+  const args = ["exec", "--json", "-C", input.cwd, "--skip-git-repo-check"];
   if (input.ignoreUserConfig) {
     args.push("--ignore-user-config");
+  }
+  if (input.outputLastMessagePath) {
+    args.push("--output-last-message", input.outputLastMessagePath);
   }
   args.push(input.prompt);
 
@@ -53,76 +64,94 @@ export function buildCodexExecInvocation(input: CodexExecInvocationInput): Codex
 }
 
 export function runCodexWorker(db: DatabaseSync, input: RunCodexWorkerInput): RunCodexWorkerResult {
-  const invocation = buildCodexExecInvocation(input);
-  const command = invocation.command.endsWith(".mjs") ? process.execPath : invocation.command;
-  const args = invocation.command.endsWith(".mjs") ? [invocation.command, ...invocation.args] : invocation.args;
-  const result = spawnSync(command, args, {
-    cwd: input.cwd,
-    encoding: "utf8",
-    env: { ...process.env, ...invocation.env },
-    timeout: input.timeoutMs
-  });
+  const finalMessageFile = createFinalMessageFile(input.runId);
+  try {
+    const invocation = buildCodexExecInvocation({ ...input, outputLastMessagePath: finalMessageFile.path });
+    const command = invocation.command.endsWith(".mjs") ? process.execPath : invocation.command;
+    const args = invocation.command.endsWith(".mjs") ? [invocation.command, ...invocation.args] : invocation.args;
+    const result = spawnSync(command, args, {
+      cwd: input.cwd,
+      encoding: "utf8",
+      env: { ...process.env, ...invocation.env },
+      timeout: input.timeoutMs ?? undefined
+    });
 
-  const stdout = result.stdout ?? "";
-  const stderr = result.stderr ?? "";
-  const role = getRunRole(db, input.runId);
-  for (const parsed of parseCodexJsonLineResults(stdout)) {
-    switch (parsed.kind) {
-      case "frame":
-        appendFrameEvent(db, input.taskId, input.owner, parsed.frame);
-        break;
-      case "parse-error": {
-        appendWorkerEvent(db, {
-          taskId: input.taskId,
-          actor: input.owner,
-          type: "codex_parse_error",
-          message: parsed.message,
-          data: { lineNumber: parsed.lineNumber }
-        });
-        return finishWorkerRun(db, input, "review_needed", "failed", {
-          reason: "parse_error",
-          error: parsed.message,
-          stderr: truncate(stderr)
-        });
+    const stdout = result.stdout ?? "";
+    const stderr = result.stderr ?? "";
+    const finalMessage = readFinalMessage(finalMessageFile);
+    const role = getRunRole(db, input.runId);
+    for (const parsed of parseCodexJsonLineResults(stdout)) {
+      switch (parsed.kind) {
+        case "frame":
+          appendFrameEvent(db, input.taskId, input.owner, parsed.frame);
+          break;
+        case "parse-error": {
+          appendWorkerEvent(db, {
+            taskId: input.taskId,
+            actor: input.owner,
+            type: "codex_parse_error",
+            message: parsed.message,
+            data: { lineNumber: parsed.lineNumber }
+          });
+          return finishWorkerRun(db, input, "review_needed", "failed", {
+            metadata: { reason: "parse_error", error: parsed.message, stderr: truncate(stderr) },
+            stdout,
+            stderr,
+            finalMessage,
+            failureReason: "parse_error"
+          });
+        }
+        default:
+          assertNever(parsed);
       }
-      default:
-        assertNever(parsed);
     }
-  }
 
-  if (result.signal) {
-    appendWorkerEvent(db, {
-      taskId: input.taskId,
-      actor: input.owner,
-      type: "codex_timeout",
-      message: `timeout signal ${result.signal}`,
-      data: { signal: result.signal, stderr: truncate(stderr) }
-    });
-    return finishWorkerRun(db, input, "review_needed", "timed_out", {
-      reason: "timeout",
-      signal: result.signal,
-      stderr: truncate(stderr)
-    });
-  }
+    if (result.signal) {
+      appendWorkerEvent(db, {
+        taskId: input.taskId,
+        actor: input.owner,
+        type: "codex_timeout",
+        message: `timeout signal ${result.signal}`,
+        data: { signal: result.signal, stderr: truncate(stderr) }
+      });
+      return finishWorkerRun(db, input, "review_needed", "timed_out", {
+        metadata: { reason: "timeout", signal: result.signal, stderr: truncate(stderr) },
+        stdout,
+        stderr,
+        finalMessage,
+        failureReason: "timeout"
+      });
+    }
 
-  if (result.status !== 0) {
-    appendWorkerEvent(db, {
-      taskId: input.taskId,
-      actor: input.owner,
-      type: "codex_process_error",
-      message: `exit ${String(result.status)}`,
-      data: { status: result.status, stderr: truncate(stderr) }
-    });
-    return finishWorkerRun(db, input, "review_needed", "failed", {
-      reason: "non_zero_exit",
-      status: result.status,
-      stderr: truncate(stderr)
-    });
-  }
+    if (result.status !== 0) {
+      appendWorkerEvent(db, {
+        taskId: input.taskId,
+        actor: input.owner,
+        type: "codex_process_error",
+        message: `exit ${String(result.status)}`,
+        data: { status: result.status, stderr: truncate(stderr) }
+      });
+      return finishWorkerRun(db, input, "review_needed", "failed", {
+        metadata: { reason: "non_zero_exit", status: result.status, stderr: truncate(stderr) },
+        stdout,
+        stderr,
+        finalMessage,
+        failureReason: "non_zero_exit"
+      });
+    }
 
-  const finalStatus = finalStatusFromFrames(stdout, role);
-  const runStatus = finalStatus === "review_needed" ? "failed" : finalStatus === "blocked" ? "blocked" : "succeeded";
-  return finishWorkerRun(db, input, finalStatus, runStatus, { reason: "codex_json_final" });
+    const finalStatus = finalStatusFromFrames(stdout, role);
+    const runStatus = finalStatus === "review_needed" ? "failed" : finalStatus === "blocked" ? "blocked" : "succeeded";
+    return finishWorkerRun(db, input, finalStatus, runStatus, {
+      metadata: { reason: "codex_json_final" },
+      stdout,
+      stderr,
+      finalMessage,
+      failureReason: finalStatus === "review_needed" ? "review_needed" : undefined
+    });
+  } finally {
+    cleanupFinalMessageFile(finalMessageFile);
+  }
 }
 
 function parseCodexJsonLineResults(stdout: string): ParsedLine[] {
@@ -151,49 +180,6 @@ function parseCodexLine(line: string, lineNumber: number): ParsedLine {
   }
 }
 
-function appendFrameEvent(
-  db: DatabaseSync,
-  taskId: string,
-  actor: string,
-  frame: Record<string, unknown>
-): void {
-  const frameType = stringField(frame, "type") ?? "unknown";
-  switch (frameType) {
-    case "session.started":
-      appendWorkerEvent(db, { taskId, actor, type: "codex_session", message: frameType, data: frame });
-      return;
-    case "agent.action":
-      appendWorkerEvent(db, {
-        taskId,
-        actor,
-        type: "codex_action",
-        message: stringField(frame, "action") ?? frameType,
-        data: frame
-      });
-      return;
-    case "agent.progress":
-      appendWorkerEvent(db, {
-        taskId,
-        actor,
-        type: "codex_progress",
-        message: stringField(frame, "message") ?? frameType,
-        data: frame
-      });
-      return;
-    case "assistant.final":
-      appendWorkerEvent(db, {
-        taskId,
-        actor,
-        type: "codex_final",
-        message: stringField(frame, "outcome") ?? frameType,
-        data: frame
-      });
-      return;
-    default:
-      appendWorkerEvent(db, { taskId, actor, type: "codex_event", message: frameType, data: frame });
-  }
-}
-
 function finalStatusFromFrames(stdout: string, role: WorkerRole): WorkerFinalStatus {
   const frames = parseCodexJsonLineResults(stdout).filter((line) => line.kind === "frame");
   let finalFrame: Record<string, unknown> | null = null;
@@ -215,7 +201,13 @@ function finishWorkerRun(
   input: RunCodexWorkerInput,
   finalStatus: WorkerFinalStatus,
   runStatus: WorkerRunStatus,
-  metadata: Record<string, unknown>
+  artifactInput: {
+    readonly metadata: Record<string, unknown>;
+    readonly stdout: string;
+    readonly stderr: string;
+    readonly finalMessage: string;
+    readonly failureReason?: string;
+  }
 ): RunCodexWorkerResult {
   finishRun(db, {
     runId: input.runId,
@@ -223,7 +215,17 @@ function finishWorkerRun(
     owner: input.owner,
     finalStatus,
     runStatus,
-    metadata
+    metadata: artifactInput.metadata
+  });
+  recordRunArtifacts(db, {
+    taskId: input.taskId,
+    runId: input.runId,
+    author: input.owner,
+    stdout: artifactInput.stdout,
+    stderr: artifactInput.stderr,
+    finalMessage: artifactInput.finalMessage,
+    runStatus,
+    failureReason: artifactInput.failureReason
   });
   return { runStatus, finalStatus };
 }

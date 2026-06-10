@@ -1,0 +1,39 @@
+PASS materiality smoke=true
+url=http://127.0.0.1:5174/
+manual-channel=browser use with Chrome Playwright
+page.goto('http://127.0.0.1:5174/') PASS
+page.click('text=+ New card') PASS
+page.fill('form.quick-create [name="title"]','Materiality smoke 1780898495892') PASS
+page.fill('form.quick-create [name="body"]','Chrome materiality smoke card') PASS
+page.click('button[name=Create exact]') PASS
+createdCardVisible=true
+fontFamily=Geist, "Cabinet Grotesk", ui-sans-serif, system-ui, -apple-system, "system-ui", "Segoe UI", sans-serif
+bodyBackground=rgb(5, 7, 10)
+cardBackground=rgb(16, 24, 33)
+darkSurfaceOk=true
+toolbarTransition=cubic-bezier(0.32, 0.72, 0, 1), cubic-bezier(0.32, 0.72, 0, 1), cubic-bezier(0.32, 0.72, 0, 1)
+toolbarBoxShadow=rgba(1, 5, 12, 0.56) 0px 22px 54px 0px, rgba(142, 232, 255, 0.07) 0px 0px 42px 0px, rgba(242, 247, 251, 0.1) 0px 1px 0px 0px inset
+toolbarRadius=8px
+quickCreatePosition=relative
+quickCreateBoxShadow=rgba(1, 5, 12, 0.56) 0px 22px 54px 0px, rgba(142, 232, 255, 0.07) 0px 0px 42px 0px, rgba(242, 247, 251, 0.1) 0px 1px 0px 0px inset
+settingsPosition=relative
+settingsBoxShadow=rgba(1, 5, 12, 0.56) 0px 22px 54px 0px, rgba(142, 232, 255, 0.07) 0px 0px 42px 0px, rgba(242, 247, 251, 0.1) 0px 1px 0px 0px inset
+columnBoxShadow=rgba(1, 5, 12, 0.5) 0px 14px 34px 0px, rgba(125, 249, 196, 0.06) 0px 0px 24px 0px, rgba(242, 247, 251, 0.1) 0px 1px 0px 0px inset
+columnRadius=8px
+cardBoxShadow=rgba(242, 247, 251, 0.1) 0px 1px 0px 0px inset, rgba(1, 5, 12, 0.42) 0px 10px 24px 0px
+cardRadius=8px
+detailBoxShadow=rgba(1, 5, 12, 0.56) 0px 22px 54px 0px, rgba(142, 232, 255, 0.07) 0px 0px 42px 0px, rgba(242, 247, 251, 0.1) 0px 1px 0px 0px inset
+specBoxShadow=rgba(242, 247, 251, 0.1) 0px 1px 0px 0px inset, rgba(1, 5, 12, 0.42) 0px 10px 24px 0px
+specRadius=8px
+runBoxShadow=rgba(242, 247, 251, 0.1) 0px 1px 0px 0px inset, rgba(1, 5, 12, 0.42) 0px 10px 24px 0px
+runRadius=8px
+boardYBeforeSettings=177.125
+boardYWithSettings=972.265625
+mobileBoardY=256.703125
+create=/Users/gwjeon/mac_work/codex-kanban/evidence/task-3-materiality-create.png bytes=70916
+desktop=/Users/gwjeon/mac_work/codex-kanban/evidence/task-3-materiality-desktop.png bytes=107973
+mobile=/Users/gwjeon/mac_work/codex-kanban/evidence/task-3-materiality-mobile.png bytes=153391
+cleanup=browser closed
+cleanup=vite closed
+cleanup=api closed
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-materiality-smoke-nLSOUv

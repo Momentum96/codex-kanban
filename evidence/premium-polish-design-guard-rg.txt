@@ -1,0 +1,1 @@
+PASS: no forbidden visual-polish patterns

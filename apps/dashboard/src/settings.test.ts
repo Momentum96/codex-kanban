@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -36,7 +36,9 @@ describe("settings", () => {
     // Then: current local-only defaults remain visible.
     expect(stringField(settings, "host")).toBe("127.0.0.1");
     expect(stringField(settings, "home")).toBe(fixture.home);
+    expect(stringField(settings, "workerMode")).toBe("live");
     expect(settings["requireToken"]).toBe(true);
+    expect(settings["liveModeEnabled"]).toBe(true);
   });
 
   it("persists and removes allowlisted workspaces", async () => {
@@ -54,53 +56,74 @@ describe("settings", () => {
     expect(readArray(listed["workspaces"])).toEqual([]);
   });
 
-  it("blocks live executor mode without an allowlisted workspace", async () => {
-    // Given: settings are requested with live executor mutation enabled but no workspace.
-    const fixture = await startFixture();
-
-    // When: the client attempts to save unsafe live settings.
-    const response = await rawRequest(fixture, "/api/settings", {
-      method: "POST",
-      body: {
-        codexExecutablePath: "codex",
-        codexConfigMode: "inherit",
-        liveModeEnabled: true,
-        liveExecutorWorkspaceId: "",
-        liveMutationAcknowledged: true
-      }
-    });
-    const body = readObject(await readJson(response));
-
-    // Then: the API rejects the unsafe configuration.
-    expect(response.status).toBe(400);
-    expect(stringField(body, "error")).toBe("CK_SETTINGS_WORKSPACE_REQUIRED");
-  });
-
-  it("saves isolated live settings only with explicit acknowledgement and workspace", async () => {
-    // Given: a workspace is already allowlisted.
+  it("saves live settings from a single workspace path", async () => {
+    // Given: a real workspace directory under the board home.
     const fixture = await startFixture();
     const workspacePath = join(fixture.home, "workspace");
     mkdirSync(workspacePath);
-    const workspace = await apiJson(fixture, "/api/workspaces", { method: "POST", body: { path: workspacePath } });
+    const canonicalWorkspacePath = realpathSync(workspacePath);
 
-    // When: live mode is saved with isolated Codex config and an explicit mutation acknowledgement.
+    // When: the client saves the simplified workspace settings.
     const saved = await apiJson(fixture, "/api/settings", {
       method: "POST",
       body: {
         codexExecutablePath: "/usr/local/bin/codex",
-        codexConfigMode: "isolated",
-        liveModeEnabled: true,
-        liveExecutorWorkspaceId: stringField(workspace, "id"),
-        liveMutationAcknowledged: true
+        workspacePath
       }
     });
     const reread = await apiJson(fixture, "/api/settings", { method: "GET" });
+    const listed = await apiJson(fixture, "/api/workspaces", { method: "GET" });
 
-    // Then: the persisted settings describe isolated live execution against the allowlisted workspace.
+    // Then: live mode is enabled and the workspace is selected without separate allowlist UI fields.
     expect(stringField(saved, "codexExecutablePath")).toBe("/usr/local/bin/codex");
-    expect(stringField(saved, "codexConfigMode")).toBe("isolated");
+    expect(stringField(saved, "workspacePath")).toBe(canonicalWorkspacePath);
+    expect(stringField(saved, "workerMode")).toBe("live");
     expect(saved["liveModeEnabled"]).toBe(true);
-    expect(stringField(reread, "liveExecutorWorkspaceId")).toBe(stringField(workspace, "id"));
+    expect(saved["liveMutationAcknowledged"]).toBe(true);
+    expect(stringField(reread, "workspacePath")).toBe(canonicalWorkspacePath);
+    expect(readArray(listed["workspaces"]).map((workspace) => stringField(readObject(workspace), "path"))).toEqual([
+      canonicalWorkspacePath
+    ]);
+  });
+
+  it("rejects simplified live settings when the workspace path is missing", async () => {
+    // Given: settings are requested without a workspace path.
+    const fixture = await startFixture();
+
+    // When: the client attempts to save the simplified settings.
+    const response = await rawRequest(fixture, "/api/settings", {
+      method: "POST",
+      body: {
+        codexExecutablePath: "codex",
+        workspacePath: ""
+      }
+    });
+    const body = readObject(await readJson(response));
+
+    // Then: the API rejects the configuration instead of falling back to fake worker mode.
+    expect(response.status).toBe(400);
+    expect(stringField(body, "error")).toBe("CK_SETTINGS_WORKSPACE_PATH_REQUIRED");
+  });
+
+  it("rejects simplified live settings when the workspace directory does not exist", async () => {
+    // Given: a workspace path that is not present on disk.
+    const fixture = await startFixture();
+    const workspacePath = join(fixture.home, "missing-workspace");
+    rmSync(workspacePath, { recursive: true, force: true });
+
+    // When: the client attempts to save the missing directory.
+    const response = await rawRequest(fixture, "/api/settings", {
+      method: "POST",
+      body: {
+        codexExecutablePath: "codex",
+        workspacePath
+      }
+    });
+    const body = readObject(await readJson(response));
+
+    // Then: the API rejects the path instead of storing an unusable executor cwd.
+    expect(response.status).toBe(400);
+    expect(stringField(body, "error")).toBe("CK_WORKSPACE_DIRECTORY_MISSING");
   });
 });
 

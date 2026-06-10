@@ -1,0 +1,5 @@
+
+> codex-kanban@0.1.0 lint /Users/gwjeon/mac_work/codex-kanban
+> node scripts/lint.mjs
+
+lint scaffold checks passed

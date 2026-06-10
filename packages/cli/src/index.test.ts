@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,7 +26,13 @@ function createTempHome() {
 }
 
 beforeAll(() => {
-  for (const pkg of ["@codex-kanban/core", "@codex-kanban/cli"]) {
+  const dashboardBuild = spawnSync("pnpm", ["--filter", "@codex-kanban/dashboard", "build"], {
+    cwd: repoRoot,
+    encoding: "utf8"
+  });
+  expect(dashboardBuild.status, dashboardBuild.stderr || dashboardBuild.stdout).toBe(0);
+
+  for (const pkg of ["@codex-kanban/core", "codex-kanban"]) {
     const result = spawnSync("pnpm", ["--filter", pkg, "exec", "tsc", "-b", "--force"], {
       cwd: repoRoot,
       encoding: "utf8"
@@ -46,6 +52,174 @@ describe("cli baseline", () => {
     const result = runCli([]);
     expect(result.status).toBe(0);
     expect(result.stdout.trim()).toBe("ck scaffold ready: Codex Kanban core package scaffold");
+  });
+
+  it("prints top-level help with install, serve, board, task, settings, and workspace commands", () => {
+    const result = runCli(["--help"]);
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain("Usage: codex-kanban <command> [options]");
+    expect(result.stdout).toContain("serve");
+    expect(result.stdout).toContain("board init");
+    expect(result.stdout).toContain("task create");
+    expect(result.stdout).toContain("settings show");
+    expect(result.stdout).toContain("workspace list");
+    expect(result.stdout).toContain("pnpm link --global");
+    expect(result.stdout).toContain("pnpm remove --global codex-kanban");
+  });
+
+  it("prints task command help for agent-friendly card operations", () => {
+    const result = runCli(["task", "--help"]);
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain("Usage: codex-kanban task <command> [options]");
+    expect(result.stdout).toContain("task create --title");
+    expect(result.stdout).toContain("task list --status");
+    expect(result.stdout).toContain("task retry --id");
+    expect(result.stdout).toContain("--json");
+  });
+
+  it("prints serve command help for running the dashboard locally", () => {
+    const result = runCli(["serve", "--help"]);
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain("Usage: codex-kanban serve [options]");
+    expect(result.stdout).toContain("--port");
+    expect(result.stdout).toContain("--home");
+    expect(result.stdout).toContain("--json");
+  });
+});
+
+describe("global codex-kanban cli contract", () => {
+  it("uses CODEX_KANBAN_HOME as the default board home when --home is omitted", () => {
+    const home = createTempHome();
+    const env = { CODEX_KANBAN_HOME: home };
+
+    const init = runCli(["board", "init", "--json"], env);
+    expect(init.status, init.stderr).toBe(0);
+    expect(JSON.parse(init.stdout)).toMatchObject({ ok: true, home, database: join(home, "board.db") });
+
+    const created = runCli(
+      ["task", "create", "--title", "Default home task", "--body", "Created without --home", "--json"],
+      env
+    );
+    expect(created.status, created.stderr).toBe(0);
+    expect(JSON.parse(created.stdout)).toMatchObject({ status: "backlog", title: "Default home task" });
+
+    rmSync(home, { recursive: true, force: true });
+  });
+
+  it("supports dashboard-equivalent task create/list/show/comment/events/logs/delete commands", () => {
+    const home = createTempHome();
+    const workspace = join(home, "workspace");
+    const env = { CODEX_KANBAN_HOME: home };
+    expect(runCli(["board", "init"], env).status).toBe(0);
+
+    const created = runCli(
+      ["task", "create", "--title", "CLI parity", "--body", "Create from terminal", "--status", "triage", "--json"],
+      env
+    );
+    expect(created.status, created.stderr).toBe(0);
+    const task = JSON.parse(created.stdout) as { id: string; status: string };
+    expect(task.status).toBe("triage");
+
+    expect(runCli(["task", "comment", "--id", task.id, "--body", "human review note"], env).status).toBe(0);
+    const events = runCli(["task", "events", "--id", task.id, "--json"], env);
+    expect(events.status, events.stderr).toBe(0);
+    expect(events.stdout).toContain("human review note");
+
+    const comments = runCli(["task", "comments", "--id", task.id, "--json"], env);
+    expect(comments.status, comments.stderr).toBe(0);
+    expect(JSON.parse(comments.stdout)).toEqual([expect.objectContaining({ body: "human review note" })]);
+
+    const logs = runCli(["task", "logs", "--id", task.id, "--json"], env);
+    expect(logs.status, logs.stderr).toBe(0);
+    expect(JSON.parse(logs.stdout)).toEqual([]);
+
+    const list = runCli(["task", "list", "--status", "triage", "--search", "parity", "--json"], env);
+    expect(list.status, list.stderr).toBe(0);
+    expect(JSON.parse(list.stdout)).toEqual([expect.objectContaining({ id: task.id })]);
+
+    rmSync(workspace, { recursive: true, force: true });
+    const deleted = runCli(["task", "delete", "--id", task.id, "--json"], env);
+    expect(deleted.status, deleted.stderr).toBe(0);
+    expect(JSON.parse(deleted.stdout)).toEqual({ ok: true, taskId: task.id });
+
+    const shown = runCli(["task", "show", "--id", task.id], env);
+    expect(shown.status).toBe(1);
+    expect(shown.stderr).toContain("CK_TASK_NOT_FOUND");
+
+    rmSync(home, { recursive: true, force: true });
+  });
+
+  it("retries review-needed cards back to todo with a human comment", () => {
+    const home = createTempHome();
+    const env = { CODEX_KANBAN_HOME: home };
+    expect(runCli(["board", "init"], env).status).toBe(0);
+    const created = runCli(
+      ["task", "create", "--title", "Retry me", "--body", "Needs another pass", "--status", "review_needed", "--json"],
+      env
+    );
+    const task = JSON.parse(created.stdout) as { id: string };
+
+    const retried = runCli(["task", "retry", "--id", task.id, "--comment", "try smaller scope", "--json"], env);
+    expect(retried.status, retried.stderr).toBe(0);
+    expect(JSON.parse(retried.stdout)).toMatchObject({ id: task.id, status: "todo" });
+
+    const comments = runCli(["task", "comments", "--id", task.id, "--json"], env);
+    expect(comments.stdout).toContain("try smaller scope");
+
+    rmSync(home, { recursive: true, force: true });
+  });
+
+  it("supports settings and workspace commands from the terminal", () => {
+    const home = createTempHome();
+    const workspace = join(home, "workspace");
+    const env = { CODEX_KANBAN_HOME: home };
+    expect(runCli(["board", "init"], env).status).toBe(0);
+    mkdirSync(workspace, { recursive: true });
+    expect(runCli(["workspace", "create", "--path", workspace, "--json"], env).status).toBe(0);
+
+    const saved = runCli(["settings", "set", "--workspace", workspace, "--codex", "codex", "--json"], env);
+    expect(saved.status, saved.stderr).toBe(0);
+    expect(JSON.parse(saved.stdout)).toMatchObject({
+      codexExecutablePath: "codex",
+      workspacePath: realpathSync(workspace)
+    });
+
+    const settings = runCli(["settings", "show", "--json"], env);
+    expect(settings.status, settings.stderr).toBe(0);
+    expect(JSON.parse(settings.stdout)).toMatchObject({
+      boardHome: home,
+      workspacePath: realpathSync(workspace),
+      codexExecutablePath: "codex"
+    });
+
+    const workspaces = runCli(["workspace", "list", "--json"], env);
+    expect(workspaces.status, workspaces.stderr).toBe(0);
+    const listed = JSON.parse(workspaces.stdout) as Array<{ id: string; path: string }>;
+    expect(listed).toEqual([expect.objectContaining({ path: realpathSync(workspace) })]);
+
+    const removed = runCli(["workspace", "delete", "--id", listed[0].id, "--json"], env);
+    expect(removed.status, removed.stderr).toBe(0);
+    expect(JSON.parse(removed.stdout)).toEqual({ ok: true, workspaceId: listed[0].id });
+
+    rmSync(home, { recursive: true, force: true });
+  });
+
+  it("starts the combined dashboard server in CLI smoke mode", () => {
+    const home = createTempHome();
+    const result = runCli(["serve", "--home", home, "--port", "0", "--no-open", "--smoke", "--json"]);
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      home,
+      host: "127.0.0.1",
+      tokenPresent: true
+    });
+    expect(JSON.parse(result.stdout).url).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
+
+    rmSync(home, { recursive: true, force: true });
   });
 });
 

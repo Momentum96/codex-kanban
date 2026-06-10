@@ -1,0 +1,69 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run apps/dashboard/src/ui.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+ ❯ apps/dashboard/src/ui.test.ts (6 tests | 2 failed) 6ms
+     × describes a Hermes-like board-first shell with hidden settings 3ms
+     × keeps create affordances and move labels honest to the visible lanes 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/dashboard/src/ui.test.ts > dashboard-ui workflow model > describes a Hermes-like board-first shell with hidden settings
+AssertionError: expected [ 'Triage', 'Todo', 'Ready', …(4) ] to deeply equal [ 'Backlog', 'Triage', 'Todo', …(4) ]
+
+- Expected
++ Received
+
+  [
+-   "Backlog",
+    "Triage",
+    "Todo",
++   "Ready",
+    "In Progress",
+    "Blocked",
+    "Review",
+    "Done",
+  ]
+
+ ❯ apps/dashboard/src/ui.test.ts:103:57
+    101|       "Clear filters"
+    102|     ]);
+    103|     expect(shell.columns.map((column) => column.label)).toEqual([
+       |                                                         ^
+    104|       "Backlog",
+    105|       "Triage",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  apps/dashboard/src/ui.test.ts > dashboard-ui workflow model > keeps create affordances and move labels honest to the visible lanes
+AssertionError: expected [ 'Triage', 'Ready' ] to deeply equal [ 'Backlog', 'Triage' ]
+
+- Expected
++ Received
+
+  [
+-   "Backlog",
+    "Triage",
++   "Ready",
+  ]
+
+ ❯ apps/dashboard/src/ui.test.ts:115:114
+    113|
+    114|   it("keeps create affordances and move labels honest to the visible l…
+    115|     expect(DASHBOARD_COLUMNS.filter((column) => canCreateInColumn(colu…
+       |                                                                                                                  ^
+    116|       "Backlog",
+    117|       "Triage",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  13:53:20
+   Duration  116ms (transform 13ms, setup 0ms, import 18ms, tests 6ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

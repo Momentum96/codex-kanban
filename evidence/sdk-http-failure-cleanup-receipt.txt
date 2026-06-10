@@ -1,0 +1,1 @@
+cleanup: killed 74823; rm -rf /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-fake-codex-LTIBvQ and /tmp/ck-sdk-fail-qa.pzN3VM; lsof port 41993 recorded in evidence/sdk-http-failure-cleanup-check.txt

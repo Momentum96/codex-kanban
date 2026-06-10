@@ -1,16 +1,19 @@
 import type { FormEvent } from "react";
+import { useEffect, useState } from "react";
 import type { TaskStatus } from "@codex-kanban/core";
 import type { CardDetail } from "./client-types.js";
 import { eventLabel, runSummary, specFromTask } from "./detail-format.js";
 
 export interface CardDetailPanelProps {
   readonly detail: CardDetail;
+  readonly liveStreamText: string;
   readonly value: string;
   readonly retryComment: string;
   readonly retryError: string;
   readonly onComment: (event: FormEvent<HTMLFormElement>) => Promise<void>;
   readonly onCommentText: (value: string) => void;
   readonly onCancelRun: () => Promise<void>;
+  readonly onDelete: () => Promise<void>;
   readonly onRetry: () => Promise<void>;
   readonly onRetryCommentText: (value: string) => void;
 }
@@ -20,13 +23,19 @@ export function CardDetailPanel(props: CardDetailPanelProps): React.JSX.Element 
   const isRunning = props.detail.task.status === "running";
   const canRetry = retryableStatuses.has(props.detail.task.status);
   const tailRun = props.detail.runs.at(-1) ?? null;
+  const visibleLiveStreamText = useTypewriterText(props.liveStreamText);
 
   return (
     <div className="detail-stack">
-      <div>
-        <p className="eyebrow">{props.detail.task.status}</p>
-        <h2>{props.detail.task.title}</h2>
-        <p>{props.detail.task.body}</p>
+      <div className="detail-header">
+        <div>
+          <p className="eyebrow">{props.detail.task.status}</p>
+          <h2>{props.detail.task.title}</h2>
+          <p>{props.detail.task.body}</p>
+        </div>
+        <button className="danger-button" onClick={() => void props.onDelete()} type="button">
+          Delete card
+        </button>
       </div>
 
       <section>
@@ -45,6 +54,12 @@ export function CardDetailPanel(props: CardDetailPanelProps): React.JSX.Element 
 
       <section>
         <h3>Timeline</h3>
+        {isRunning && props.liveStreamText.length > 0 ? (
+          <article className="live-codex-stream">
+            <strong>Live Codex stream</strong>
+            <p>{visibleLiveStreamText}</p>
+          </article>
+        ) : null}
         <ol className="timeline">
           {props.detail.events.map((event) => (
             <li key={event.id}>
@@ -95,6 +110,28 @@ export function CardDetailPanel(props: CardDetailPanelProps): React.JSX.Element 
         {tailRun ? <RunTail run={tailRun} /> : <p className="muted">No run tail yet.</p>}
       </section>
 
+      <section>
+        <h3>Comments</h3>
+        <div className="comment-list">
+          {props.detail.comments.length > 0 ? (
+            props.detail.comments.map((comment) => <CommentCard key={comment.id} comment={comment} />)
+          ) : (
+            <p className="muted">No comments yet.</p>
+          )}
+        </div>
+      </section>
+
+      <section>
+        <h3>Codex output</h3>
+        <div className="run-log-list">
+          {props.detail.runLogs.length > 0 ? (
+            props.detail.runLogs.map((log) => <RunLogCard key={log.id} log={log} />)
+          ) : (
+            <p className="muted">No Codex output captured yet.</p>
+          )}
+        </div>
+      </section>
+
       <form className="comment-form" onSubmit={(event) => void props.onComment(event)}>
         <label>
           <span>Comment</span>
@@ -103,6 +140,48 @@ export function CardDetailPanel(props: CardDetailPanelProps): React.JSX.Element 
         <button type="submit">Comment</button>
       </form>
     </div>
+  );
+}
+
+function useTypewriterText(value: string): string {
+  const [visible, setVisible] = useState(value);
+  useEffect(() => {
+    setVisible("");
+    if (value.length === 0) {
+      return;
+    }
+    let index = 0;
+    const interval = setInterval(() => {
+      index += 1;
+      setVisible(value.slice(0, index));
+      if (index >= value.length) {
+        clearInterval(interval);
+      }
+    }, 18);
+    return () => clearInterval(interval);
+  }, [value]);
+  return visible;
+}
+
+function CommentCard({ comment }: { readonly comment: CardDetail["comments"][number] }): React.JSX.Element {
+  return (
+    <article className="comment-card">
+      <strong>{comment.author}</strong>
+      <span>{comment.created_at}</span>
+      <p>{comment.body}</p>
+    </article>
+  );
+}
+
+function RunLogCard({ log }: { readonly log: CardDetail["runLogs"][number] }): React.JSX.Element {
+  return (
+    <article className="run-log-card">
+      <strong>
+        {log.stream} / {log.run_id}
+      </strong>
+      <span>{log.created_at}</span>
+      <pre>{log.body}</pre>
+    </article>
   );
 }
 

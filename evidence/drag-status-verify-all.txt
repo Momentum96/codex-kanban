@@ -1,0 +1,120 @@
+
+> codex-kanban@0.1.0 verify:all /Users/gwjeon/mac_work/codex-kanban
+> bash scripts/verify-all.sh
+
+==> lint: pnpm lint
+
+> codex-kanban@0.1.0 lint /Users/gwjeon/mac_work/codex-kanban
+> node scripts/lint.mjs
+
+lint scaffold checks passed
+
+==> typecheck: pnpm typecheck
+
+> codex-kanban@0.1.0 typecheck /Users/gwjeon/mac_work/codex-kanban
+> node scripts/lint.mjs && tsc -b --pretty false
+
+lint scaffold checks passed
+
+==> test: pnpm test
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+
+ Test Files  17 passed (17)
+      Tests  87 passed (87)
+   Start at  15:01:48
+   Duration  8.52s (transform 583ms, setup 0ms, import 990ms, tests 19.34s, environment 2ms)
+
+
+==> test:e2e: pnpm test:e2e
+
+> codex-kanban@0.1.0 test:e2e /Users/gwjeon/mac_work/codex-kanban
+> node scripts/e2e-placeholder.mjs && node scripts/integrated-acceptance.mjs
+
+PASS CLI fake-worker demo
+manual-channel=tmux send-keys equivalent CLI command sequence executed by bash
+home=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-demo-cli-4zGHYW
+task_id=t_66d00be68404
+final_status=done
+runs_count=2
+events_count=6
+mode=fake
+live_mode=not-required
+prompt_injection=inert
+test:e2e PASS CLI fake-worker board flow
+
+> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban
+> tsc -b
+
+Port 5173 is in use, trying another one...
+integrated acceptance PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-18-integrated.txt
+
+==> build: pnpm build
+
+> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban
+> tsc -b
+
+
+==> package:check: pnpm package:check
+
+> codex-kanban@0.1.0 package:check /Users/gwjeon/mac_work/codex-kanban
+> node scripts/package-check.mjs
+
+package:check PASS 6 package manifests and build outputs verified
+
+==> mcp:smoke: pnpm mcp:smoke
+
+> codex-kanban@0.1.0 mcp:smoke /Users/gwjeon/mac_work/codex-kanban
+> node scripts/mcp-smoke.mjs
+
+
+> @codex-kanban/mcp@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/packages/mcp
+> tsc -b
+
+mcp:smoke listed 9 tools
+kanban_block
+kanban_comment
+kanban_complete
+kanban_heartbeat
+kanban_list_allowed
+kanban_list_runs
+kanban_list_tasks
+kanban_read_event_log
+kanban_show
+
+==> dashboard:smoke: pnpm dashboard:smoke
+
+> codex-kanban@0.1.0 dashboard:smoke /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs && node scripts/dashboard-run-controls-smoke.mjs && node scripts/dashboard-stable-layout-smoke.mjs && node scripts/final-dashboard-smoke-summary.mjs
+
+
+> @codex-kanban/dashboard@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> tsc -b
+
+Port 5173 is in use, trying another one...
+dashboard:smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashboard-smoke.txt
+Port 5173 is in use, trying another one...
+dashboard:run-controls-smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-14-run-controls.txt
+Port 5173 is in use, trying another one...
+dashboard:stable-layout-smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-3-stable-layout-smoke.txt
+final dashboard smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/final-dashboard-smoke.txt
+
+==> dashboard:stable-layout-smoke: pnpm dashboard:stable-layout-smoke
+
+> codex-kanban@0.1.0 dashboard:stable-layout-smoke /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-stable-layout-smoke.mjs
+
+
+> @codex-kanban/dashboard@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> tsc -b
+
+Port 5173 is in use, trying another one...
+dashboard:stable-layout-smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-3-stable-layout-smoke.txt
+
+summary=/Users/gwjeon/mac_work/codex-kanban/evidence/task-17-verify-all.json
+finalSummary=/Users/gwjeon/mac_work/codex-kanban/evidence/final-code-quality.json

@@ -1,0 +1,18 @@
+
+> codex-kanban@0.1.0 dashboard:materiality-smoke /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-materiality-smoke.mjs
+
+
+> @codex-kanban/dashboard@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> tsc -b
+
+Port 5173 is in use, trying another one...
+file:///Users/gwjeon/mac_work/codex-kanban/scripts/dashboard-materiality-smoke.mjs:142
+    throw new Error(`CK_MATERIALITY_SMOKE_FAILED ${smokeEvidence}`);
+          ^
+
+Error: CK_MATERIALITY_SMOKE_FAILED /Users/gwjeon/mac_work/codex-kanban/evidence/task-3-materiality-smoke.txt
+    at file:///Users/gwjeon/mac_work/codex-kanban/scripts/dashboard-materiality-smoke.mjs:142:11
+
+Node.js v26.0.0
+ ELIFECYCLE  Command failed with exit code 1.

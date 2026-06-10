@@ -121,13 +121,13 @@ function triagePayload(db: DatabaseSync, input: RunFakeRoleWorkerInput): TriageP
   const task = readTask(db, input.taskId);
   return {
     spec: {
-      objective: `Concretize ${task.title}`,
-      steps: [`Review current ${task.title} content`, "Apply the smallest focused cleanup"],
-      acceptance: ["README content is clearer and the requested cleanup is visible"],
+      objective: `Concretize ${task.title}: ${task.body}`,
+      steps: [`Review request body: ${task.body}`, `Apply the smallest focused cleanup for ${task.title}`],
+      acceptance: [`Requested outcome is visible: ${task.body}`],
       risks: [`${task.title} scope may need human review if requirements expand`],
       suggested_workspace: null
     },
-    comment: `triage prepared a concrete plan for ${task.title}`,
+    comment: `triage prepared a concrete plan for ${task.title}: ${task.body}`,
     nextStatus: "todo",
     runStatus: "succeeded"
   };
@@ -211,12 +211,12 @@ function appendRoleEvent(
   ).run(`e_${randomId()}`, taskId, type, actor, null, null, redactSecrets(message), JSON.stringify(redactDeepValue(data)));
 }
 
-function readTask(db: DatabaseSync, taskId: string): { readonly title: string } {
-  const row = db.prepare("SELECT title FROM tasks WHERE id = ?").get(taskId);
-  if (!isRecord(row) || typeof row["title"] !== "string") {
+function readTask(db: DatabaseSync, taskId: string): { readonly title: string; readonly body: string } {
+  const row = db.prepare("SELECT title, body FROM tasks WHERE id = ?").get(taskId);
+  if (!isRecord(row) || typeof row["title"] !== "string" || typeof row["body"] !== "string") {
     throw new Error(`CK_ROLE_TASK_NOT_FOUND: ${taskId}`);
   }
-  return { title: row["title"] };
+  return { title: row["title"], body: row["body"] };
 }
 
 function randomId(): string {

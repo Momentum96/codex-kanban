@@ -1,0 +1,5 @@
+package.json:17:    "dashboard:stable-layout-smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-stable-layout-smoke.mjs",
+scripts/final-dashboard-smoke-summary.mjs:11:const stableLayoutEvidence = join(evidenceDir, "task-3-stable-layout-smoke.txt");
+scripts/final-dashboard-smoke-summary.mjs:55:    "source=task-3-stable-layout-smoke.txt",
+scripts/final-dashboard-smoke-summary.mjs:63:    "stable-layout=PASS",
+scripts/verify-all.sh:60:run_check "dashboard:stable-layout-smoke" pnpm dashboard:stable-layout-smoke

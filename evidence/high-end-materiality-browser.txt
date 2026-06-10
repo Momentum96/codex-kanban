@@ -1,0 +1,30 @@
+Browser QA channel: Playwright Chrome page.goto('http://127.0.0.1:5173/')
+PASS observable: PASS
+createdCard=High-end materiality QA 1780564784813
+createdCardVisible=true
+quickCreatePosition=relative
+quickCreateShadow=rgba(39, 48, 43, 0.12) 0px 18px 48px 0px, rgba(255, 255, 255, 0.72) 0px 1px 0px 0px inset
+quickCreateSize=1392x123.03125
+fontFamily=Geist, "Cabinet Grotesk", ui-sans-serif, system-ui, -apple-system, "system-ui", "Segoe UI", sans-serif
+toolbarTransition=cubic-bezier(0.32, 0.72, 0, 1), cubic-bezier(0.32, 0.72, 0, 1), cubic-bezier(0.32, 0.72, 0, 1)
+toolbarBlur=none
+settingsPosition=relative
+settingsShadow=rgba(39, 48, 43, 0.12) 0px 18px 48px 0px, rgba(255, 255, 255, 0.72) 0px 1px 0px 0px inset
+toolbarShadow=rgba(39, 48, 43, 0.12) 0px 18px 48px 0px, rgba(255, 255, 255, 0.72) 0px 1px 0px 0px inset
+columnShadow=rgba(39, 48, 43, 0.1) 0px 10px 24px 0px, rgba(255, 255, 255, 0.72) 0px 1px 0px 0px inset
+cardShadow=rgba(255, 255, 255, 0.72) 0px 1px 0px 0px inset, rgba(39, 48, 43, 0.07) 0px 8px 20px 0px
+detailShadow=rgba(39, 48, 43, 0.12) 0px 18px 48px 0px, rgba(255, 255, 255, 0.72) 0px 1px 0px 0px inset
+specShadow=rgba(255, 255, 255, 0.72) 0px 1px 0px 0px inset, rgba(39, 48, 43, 0.07) 0px 8px 20px 0px
+runShadow=rgba(255, 255, 255, 0.72) 0px 1px 0px 0px inset, rgba(39, 48, 43, 0.07) 0px 8px 20px 0px
+cardRadius=8px
+specRadius=8px
+runRadius=8px
+detailRadius=20px
+boardYBeforeSettings=177.125
+boardYWithSettings=981.390625
+toolbarBottom=165.125
+boardPaddingTop=12px
+noOverlap=true
+screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/high-end-materiality-browser.png
+screenshotBytes=463488
+cleanup=browser.close() executed in finally

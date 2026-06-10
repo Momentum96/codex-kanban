@@ -1,0 +1,7 @@
+PASS task-1-dark-agent-behavior-baseline=true
+note=Behavior files were already dirty/untracked in first observed status; not used as Option A write scope.
+ M apps/dashboard/src/App.tsx
+ M apps/dashboard/src/ui-state.ts
+ M apps/dashboard/src/ui.test.ts
+?? apps/dashboard/src/BoardControls.tsx
+?? apps/dashboard/src/TaskCard.tsx

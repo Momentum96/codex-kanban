@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import type { DragEvent, FormEvent } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Task, TaskStatus } from "@codex-kanban/core";
 import {
@@ -6,16 +6,19 @@ import {
   cancelDashboardRun,
   createDashboardTask,
   listDashboardTasks,
-  loadCardDetail,
   moveDashboardTask,
   retryDashboardTask,
   runtimeConfig,
-  startDashboardDispatch
+  streamDashboardTaskEvents
 } from "./api-client.js";
+import { BoardControls, type CreateTarget } from "./BoardControls.js";
 import { CardDetailPanel } from "./CardDetailPanel.js";
 import { SettingsPanel } from "./SettingsPanel.js";
+import { TaskCard } from "./TaskCard.js";
 import type { CardDetail, RuntimeConfig } from "./client-types.js";
-import { DASHBOARD_COLUMNS } from "./ui-state.js";
+import { deleteDashboardTask } from "./task-delete-client.js";
+import { loadExistingCardDetail } from "./task-detail-client.js";
+import { DASHBOARD_COLUMNS, canCreateInColumn, dashboardShellSummary } from "./ui-state.js";
 
 const config: RuntimeConfig = runtimeConfig();
 
@@ -24,11 +27,19 @@ export function App(): React.JSX.Element {
   const [selected, setSelected] = useState<CardDetail | null>(null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createTarget, setCreateTarget] = useState<CreateTarget>("backlog");
   const [comment, setComment] = useState("");
   const [retryComment, setRetryComment] = useState("");
   const [retryError, setRetryError] = useState("");
   const [notice, setNotice] = useState("Loading board");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [liveStreamText, setLiveStreamText] = useState("");
+  const [detailOpen, setDetailOpen] = useState(false);
   const selectedTaskIdRef = useRef<string | null>(null);
+  const shell = dashboardShellSummary();
+  const visibleDetail = detailOpen ? selected : null;
 
   useEffect(() => {
     void refreshBoard(null);
@@ -45,13 +56,34 @@ export function App(): React.JSX.Element {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    if (!selected || selected.task.status !== "running") {
+      setLiveStreamText("");
+      return;
+    }
+    setLiveStreamText("");
+    return streamDashboardTaskEvents(config, selected.task.id, (event) => {
+      if (event.type === "codex_progress" && event.message) {
+        setLiveStreamText(event.message);
+      }
+    });
+  }, [selected?.task.id, selected?.task.status]);
+
+  const visibleTasks = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (query.length === 0) {
+      return tasks;
+    }
+    return tasks.filter((task) => task.title.toLowerCase().includes(query) || task.body.toLowerCase().includes(query));
+  }, [searchQuery, tasks]);
+
   const grouped = useMemo(
     () =>
       DASHBOARD_COLUMNS.map((column) => ({
         ...column,
-        tasks: tasks.filter((task) => task.status === column.status)
+        tasks: visibleTasks.filter((task) => task.status === column.status)
       })),
-    [tasks]
+    [visibleTasks]
   );
 
   async function refreshBoard(selectTaskId: string | null): Promise<void> {
@@ -59,7 +91,7 @@ export function App(): React.JSX.Element {
     setTasks(response.tasks);
     const nextId = selectTaskId ?? selectedTaskIdRef.current ?? response.tasks[0]?.id ?? null;
     if (nextId) {
-      setSelected(await loadCardDetail(config, nextId));
+      setSelected(await loadExistingCardDetail(config, nextId));
     } else {
       setSelected(null);
     }
@@ -69,16 +101,32 @@ export function App(): React.JSX.Element {
   async function handleCreate(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     const detail = await createDashboardTask(config, { title, body });
+    const selectedId = detail.task.id;
+    if (createTarget === "triage") {
+      await moveDashboardTask(config, detail.task.id, { to: "triage", message: "dashboard queued for triage" });
+    }
     setTitle("");
     setBody("");
-    await refreshBoard(detail.task.id);
-    setNotice("Task created");
+    setCreateOpen(false);
+    await refreshBoard(selectedId);
+    setNotice(createTarget === "triage" ? "Triage started" : "Task created");
   }
 
-  async function handleMove(task: Task, to: TaskStatus): Promise<void> {
-    const detail = await moveDashboardTask(config, task.id, { to, message: `dashboard moved to ${to}` });
+  async function handleDrop(event: DragEvent<HTMLElement>, to: TaskStatus): Promise<void> {
+    event.preventDefault();
+    const taskId = event.dataTransfer.getData("text/plain");
+    const task = tasks.find((candidate) => candidate.id === taskId);
+    if (!task || task.status === to) {
+      return;
+    }
+    const detail = await moveDashboardTask(config, task.id, { to, message: `dashboard dragged to ${to}` });
     await refreshBoard(detail.task.id);
-    setNotice(`Moved to ${to}`);
+    setNotice(to === "triage" ? "Triage started" : to === "todo" ? "Executor started" : `Moved to ${to}`);
+  }
+
+  function handleDragStart(taskId: string, event: DragEvent<HTMLElement>): void {
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", taskId);
   }
 
   async function handleComment(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -90,13 +138,6 @@ export function App(): React.JSX.Element {
     setComment("");
     await refreshBoard(detail.task.id);
     setNotice("Comment added");
-  }
-
-  async function handleDispatch(): Promise<void> {
-    const response = await startDashboardDispatch(config);
-    const processed = response.processed[0];
-    await refreshBoard(processed?.taskId ?? selectedTaskIdRef.current);
-    setNotice(processed ? `${processed.role} dispatch started: ${processed.finalStatus}` : "No eligible cards");
   }
 
   async function handleCancelRun(): Promise<void> {
@@ -127,116 +168,131 @@ export function App(): React.JSX.Element {
     setRetryComment("");
     setRetryError("");
     await refreshBoard(detail.task.id);
-    setNotice("Retry sent to Todo");
+    setNotice("Retry started");
+  }
+
+  async function handleDeleteTask(): Promise<void> {
+    if (!selected || !window.confirm("Delete this card permanently?")) {
+      return;
+    }
+    await deleteDashboardTask(config, selected.task.id);
+    const response = await listDashboardTasks(config);
+    selectedTaskIdRef.current = null;
+    setSelected(null);
+    setDetailOpen(false);
+    setTasks(response.tasks);
+    setNotice("Card deleted");
   }
 
   return (
-    <main className="app-shell">
+    <main className={visibleDetail ? "app-shell detail-visible" : "app-shell detail-hidden"}>
       <header className="topbar">
         <div>
-          <p className="eyebrow">Codex Kanban</p>
-          <h1>Board</h1>
+          <p className="eyebrow">Codex</p>
+          <h1>{shell.title}</h1>
         </div>
-        <button className="primary-button" onClick={handleDispatch} type="button">
-          Run dispatch
-        </button>
       </header>
 
-      <section className="workbench">
-        <form className="task-form" onSubmit={handleCreate}>
-          <label>
-            <span>Title</span>
-            <input name="title" onChange={(event) => setTitle(event.target.value)} required value={title} />
-          </label>
-          <label>
-            <span>Body</span>
-            <textarea name="body" onChange={(event) => setBody(event.target.value)} required value={body} />
-          </label>
-          <button type="submit">Create</button>
-        </form>
-        <p className="notice" role="status">
-          {notice}
-        </p>
-        <SettingsPanel config={config} />
-      </section>
+      <BoardControls
+        body={body}
+        createOpen={createOpen}
+        createTarget={createTarget}
+        notice={notice}
+        onBodyChange={setBody}
+        onClearFilters={() => setSearchQuery("")}
+        onCreateSubmit={handleCreate}
+        onOpenCreate={openCreateForm}
+        onRefresh={() => refreshBoard(selectedTaskIdRef.current)}
+        onSearchQueryChange={setSearchQuery}
+        onSettingsToggle={() => setSettingsOpen((current) => !current)}
+        onTargetChange={setCreateTarget}
+        onTitleChange={setTitle}
+        searchQuery={searchQuery}
+        settingsOpen={settingsOpen}
+        title={title}
+      />
 
       <section className="board-grid" aria-label="Kanban board">
         {grouped.map((column) => (
           <article className="board-column" key={column.status}>
             <header>
               <h2>{column.label}</h2>
-              <span>{column.tasks.length}</span>
+              <div className="column-tools">
+                <span>{column.tasks.length}</span>
+                {canCreateInColumn(column.status) ? (
+                  <button aria-label={`Create in ${column.label}`} onClick={() => openCreateForm(column.status)} type="button">
+                    +
+                  </button>
+                ) : null}
+              </div>
             </header>
-            <div className="card-list">
+            <div
+              aria-label={`${column.label} cards`}
+              className="card-list"
+              onDragOver={(event) => {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+              }}
+              onDrop={(event) => void handleDrop(event, column.status)}
+              role="region"
+              tabIndex={0}
+            >
               {column.tasks.map((task) => (
-                <TaskCard key={task.id} onMove={handleMove} onSelect={selectTask} selectedId={selected?.task.id} task={task} />
+                <TaskCard
+                  key={task.id}
+                  onDragStart={handleDragStart}
+                  onSelect={selectTask}
+                  selectedId={selected?.task.id}
+                  task={task}
+                />
               ))}
+              {column.tasks.length === 0 ? <p className="empty-column">{shell.emptyColumnText}</p> : null}
             </div>
           </article>
         ))}
       </section>
 
-      <aside className="detail-panel" aria-label="Card detail">
-        {selected ? (
+      {settingsOpen ? (
+        <aside className="settings-drawer" aria-label="Settings drawer">
+          <SettingsPanel config={config} />
+        </aside>
+      ) : null}
+
+      {visibleDetail ? (
+        <aside className="detail-panel" aria-label="Card detail">
+          <div className="detail-panel-header">
+            <span>{visibleDetail.task.status}</span>
+            <button onClick={() => setDetailOpen(false)} type="button">
+              Hide panel
+            </button>
+          </div>
           <CardDetailPanel
-            detail={selected}
+            detail={visibleDetail}
             onCancelRun={handleCancelRun}
             onComment={handleComment}
             onCommentText={setComment}
+            onDelete={handleDeleteTask}
             onRetry={handleRetryRun}
             onRetryCommentText={setRetryComment}
+            liveStreamText={liveStreamText}
             retryError={retryError}
             retryComment={retryComment}
             value={comment}
           />
-        ) : null}
-      </aside>
+        </aside>
+      ) : null}
     </main>
   );
 
   async function selectTask(taskId: string): Promise<void> {
-    setSelected(await loadCardDetail(config, taskId));
+    setSelected(await loadExistingCardDetail(config, taskId));
+    setDetailOpen(true);
   }
-}
 
-interface TaskCardProps {
-  readonly task: Task;
-  readonly selectedId: string | undefined;
-  readonly onSelect: (taskId: string) => Promise<void>;
-  readonly onMove: (task: Task, to: TaskStatus) => Promise<void>;
-}
-
-function TaskCard(props: TaskCardProps): React.JSX.Element {
-  const nextMoves = moveTargets(props.task.status);
-  return (
-    <article className={props.selectedId === props.task.id ? "task-card selected" : "task-card"}>
-      <button className="card-open" onClick={() => void props.onSelect(props.task.id)} type="button">
-        <strong>{props.task.title}</strong>
-        <span>{props.task.body}</span>
-      </button>
-      <div className="card-actions">
-        {nextMoves.map((status) => (
-          <button data-testid={`move-${status}`} key={status} onClick={() => void props.onMove(props.task, status)} type="button">
-            {statusLabel(status)}
-          </button>
-        ))}
-      </div>
-    </article>
-  );
-}
-
-function moveTargets(status: TaskStatus): readonly TaskStatus[] {
-  if (status === "backlog") {
-    return ["triage"];
+  function openCreateForm(target: CreateTarget): void {
+    setCreateTarget(target === "triage" ? "triage" : "backlog");
+    setCreateOpen(true);
   }
-  if (status === "done" || status === "review_needed" || status === "blocked") {
-    return ["todo"];
-  }
-  return [];
-}
-
-function statusLabel(status: TaskStatus): string {
-  return status === "review_needed" ? "Review" : status.charAt(0).toUpperCase() + status.slice(1).replaceAll("_", " ");
 }
 
 const retryableStatuses = new Set<TaskStatus>(["done", "review_needed", "blocked"]);

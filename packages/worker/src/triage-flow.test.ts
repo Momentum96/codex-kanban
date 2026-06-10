@@ -111,6 +111,35 @@ describe("triage-flow", () => {
     ]);
   });
 
+  it("triage-flow includes the task body in generated spec evidence", () => {
+    const board = createInMemoryBoard();
+    applyMigrations(board);
+    const task = createTask(board, { title: "layout fix", body: "keep columns stable and scroll cards internally" });
+    transitionTask(board, { taskId: task.id, to: "triage", actor: "human" });
+    const claim = claimNextTask(board, {
+      owner: "codex-triage",
+      eligibleStatuses: ["triage"],
+      lockTtlMs: 60_000
+    });
+    if (claim === null) {
+      throw new Error("expected triage task to be claimed");
+    }
+
+    runFakeRoleWorker(board, {
+      taskId: task.id,
+      runId: claim.run.id,
+      owner: "codex-triage",
+      role: "triage",
+      fixture: "triage-success"
+    });
+    const updated = getTask(board, task.id);
+
+    expect(updated?.spec_json).toContain("keep columns stable and scroll cards internally");
+    expect(readComments(board, task.id)).toEqual([
+      expect.objectContaining({ body: expect.stringContaining("keep columns stable and scroll cards internally") })
+    ]);
+  });
+
   it("triage-flow executor verification failure routes to review_needed with tests_run evidence", () => {
     const board = createInMemoryBoard();
     applyMigrations(board);

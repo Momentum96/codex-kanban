@@ -1,0 +1,45 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run -- apps/dashboard/src/visual-design.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+ ❯ apps/dashboard/src/visual-design.test.ts (6 tests | 2 failed) 4ms
+     × loads premium polish after base dashboard styles 2ms
+     × rejects high-end design anti-patterns in dashboard CSS 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/dashboard/src/visual-design.test.ts > dashboard visual design contract > loads premium polish after base dashboard styles
+AssertionError: expected -1 to be greater than 102
+ ❯ apps/dashboard/src/visual-design.test.ts:30:70
+     28|     expect(mainSource.indexOf('import "./styles.css";')).toBeGreaterTh…
+     29|     expect(mainSource.indexOf('import "./visual-polish.css";')).toBeGr…
+     30|     expect(mainSource.indexOf('import "./visual-materiality.css";')).t…
+       |                                                                      ^
+     31|       mainSource.indexOf('import "./visual-polish.css";')
+     32|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  apps/dashboard/src/visual-design.test.ts > dashboard visual design contract > rejects high-end design anti-patterns in dashboard CSS
+Error: ENOENT: no such file or directory, open '/Users/gwjeon/mac_work/codex-kanban/apps/dashboard/src/visual-materiality.css'
+ ❯ apps/dashboard/src/visual-design.test.ts:75:64
+     73|
+     74|   it("rejects high-end design anti-patterns in dashboard CSS", () => {
+     75|     const dashboardCssSource = dashboardCssFiles.map((file) => readFil…
+       |                                                                ^
+     76|     const rootManifest = readFileSync(join(packageRoot, "package.json"…
+     77|     const dashboardManifest = readFileSync(join(packageRoot, "apps/das…
+ ❯ apps/dashboard/src/visual-design.test.ts:75:50
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  2 failed | 76 passed (78)
+   Start at  18:04:34
+   Duration  3.96s (transform 647ms, setup 0ms, import 1.11s, tests 5.04s, environment 1ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

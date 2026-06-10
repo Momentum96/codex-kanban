@@ -1,15 +1,19 @@
-PASS dashboard smoke url=http://127.0.0.1:5173/
+PASS dashboard smoke url=http://127.0.0.1:49803
 manual-channel=browser use with Chrome Playwright
+page.click('text=+ New card') PASS
 page.fill('[name="title"]','Update README') PASS
 page.fill('[name="body"]','Clean copy') PASS
 page.click('text=Create') PASS
-page.click('[data-testid="move-triage"]') PASS
-page.click('text=Run dispatch') triage PASS
-page.click('text=Run dispatch') executor PASS
+drag-card-to-column('Update README','Triage') PASS
+auto-triage=move to triage started triage PASS
+page.fill('[name="comment"]', smoke comment) PASS
+page.click('.comment-form button') PASS comment persisted
+auto-executor=triage completion started executor PASS
 desktop=/Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashboard.png
+viewport=/Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashboard-viewport.png
 mobile=/Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashboard-mobile.png
 cleanup=browser closed
-cleanup=vite closed
 cleanup=api closed
-cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-smoke-g7l525
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-smoke-p8kqMX
 cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-injected if present
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-fake-codex-3S9mlo

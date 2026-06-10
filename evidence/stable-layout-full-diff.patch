@@ -1,0 +1,1405 @@
+Tracked stable-layout diff
+diff --git a/apps/dashboard/src/App.tsx b/apps/dashboard/src/App.tsx
+index cacfcaf..a6e5a40 100644
+--- a/apps/dashboard/src/App.tsx
++++ b/apps/dashboard/src/App.tsx
+@@ -12,10 +12,12 @@ import {
+   runtimeConfig,
+   startDashboardDispatch
+ } from "./api-client.js";
++import { BoardControls, type CreateTarget } from "./BoardControls.js";
+ import { CardDetailPanel } from "./CardDetailPanel.js";
+ import { SettingsPanel } from "./SettingsPanel.js";
++import { TaskCard } from "./TaskCard.js";
+ import type { CardDetail, RuntimeConfig } from "./client-types.js";
+-import { DASHBOARD_COLUMNS } from "./ui-state.js";
++import { DASHBOARD_COLUMNS, canCreateInColumn, dashboardShellSummary } from "./ui-state.js";
+ 
+ const config: RuntimeConfig = runtimeConfig();
+ 
+@@ -24,11 +26,16 @@ export function App(): React.JSX.Element {
+   const [selected, setSelected] = useState<CardDetail | null>(null);
+   const [title, setTitle] = useState("");
+   const [body, setBody] = useState("");
++  const [createOpen, setCreateOpen] = useState(false);
++  const [createTarget, setCreateTarget] = useState<CreateTarget>("backlog");
+   const [comment, setComment] = useState("");
+   const [retryComment, setRetryComment] = useState("");
+   const [retryError, setRetryError] = useState("");
+   const [notice, setNotice] = useState("Loading board");
++  const [searchQuery, setSearchQuery] = useState("");
++  const [settingsOpen, setSettingsOpen] = useState(false);
+   const selectedTaskIdRef = useRef<string | null>(null);
++  const shell = dashboardShellSummary();
+ 
+   useEffect(() => {
+     void refreshBoard(null);
+@@ -45,13 +52,21 @@ export function App(): React.JSX.Element {
+     return () => clearInterval(interval);
+   }, []);
+ 
++  const visibleTasks = useMemo(() => {
++    const query = searchQuery.trim().toLowerCase();
++    if (query.length === 0) {
++      return tasks;
++    }
++    return tasks.filter((task) => task.title.toLowerCase().includes(query) || task.body.toLowerCase().includes(query));
++  }, [searchQuery, tasks]);
++
+   const grouped = useMemo(
+     () =>
+       DASHBOARD_COLUMNS.map((column) => ({
+         ...column,
+-        tasks: tasks.filter((task) => task.status === column.status)
++        tasks: visibleTasks.filter((task) => task.status === column.status)
+       })),
+-    [tasks]
++    [visibleTasks]
+   );
+ 
+   async function refreshBoard(selectTaskId: string | null): Promise<void> {
+@@ -69,10 +84,15 @@ export function App(): React.JSX.Element {
+   async function handleCreate(event: FormEvent<HTMLFormElement>): Promise<void> {
+     event.preventDefault();
+     const detail = await createDashboardTask(config, { title, body });
++    const selectedId = detail.task.id;
++    if (createTarget === "triage") {
++      await moveDashboardTask(config, detail.task.id, { to: "triage", message: "dashboard queued for triage" });
++    }
+     setTitle("");
+     setBody("");
+-    await refreshBoard(detail.task.id);
+-    setNotice("Task created");
++    setCreateOpen(false);
++    await refreshBoard(selectedId);
++    setNotice(createTarget === "triage" ? "Task queued for triage" : "Task created");
+   }
+ 
+   async function handleMove(task: Task, to: TaskStatus): Promise<void> {
+@@ -134,48 +154,61 @@ export function App(): React.JSX.Element {
+     <main className="app-shell">
+       <header className="topbar">
+         <div>
+-          <p className="eyebrow">Codex Kanban</p>
+-          <h1>Board</h1>
++          <p className="eyebrow">Codex</p>
++          <h1>{shell.title}</h1>
+         </div>
+-        <button className="primary-button" onClick={handleDispatch} type="button">
+-          Run dispatch
+-        </button>
+       </header>
+ 
+-      <section className="workbench">
+-        <form className="task-form" onSubmit={handleCreate}>
+-          <label>
+-            <span>Title</span>
+-            <input name="title" onChange={(event) => setTitle(event.target.value)} required value={title} />
+-          </label>
+-          <label>
+-            <span>Body</span>
+-            <textarea name="body" onChange={(event) => setBody(event.target.value)} required value={body} />
+-          </label>
+-          <button type="submit">Create</button>
+-        </form>
+-        <p className="notice" role="status">
+-          {notice}
+-        </p>
+-        <SettingsPanel config={config} />
+-      </section>
++      <BoardControls
++        body={body}
++        createOpen={createOpen}
++        createTarget={createTarget}
++        notice={notice}
++        onBodyChange={setBody}
++        onClearFilters={() => setSearchQuery("")}
++        onCreateSubmit={handleCreate}
++        onDispatch={handleDispatch}
++        onOpenCreate={openCreateForm}
++        onRefresh={() => refreshBoard(selectedTaskIdRef.current)}
++        onSearchQueryChange={setSearchQuery}
++        onSettingsToggle={() => setSettingsOpen((current) => !current)}
++        onTargetChange={setCreateTarget}
++        onTitleChange={setTitle}
++        searchQuery={searchQuery}
++        settingsOpen={settingsOpen}
++        title={title}
++      />
+ 
+       <section className="board-grid" aria-label="Kanban board">
+         {grouped.map((column) => (
+           <article className="board-column" key={column.status}>
+             <header>
+               <h2>{column.label}</h2>
+-              <span>{column.tasks.length}</span>
++              <div className="column-tools">
++                <span>{column.tasks.length}</span>
++                {canCreateInColumn(column.status) ? (
++                  <button aria-label={`Create in ${column.label}`} onClick={() => openCreateForm(column.status)} type="button">
++                    +
++                  </button>
++                ) : null}
++              </div>
+             </header>
+-            <div className="card-list">
++            <div aria-label={`${column.label} cards`} className="card-list" role="region" tabIndex={0}>
+               {column.tasks.map((task) => (
+                 <TaskCard key={task.id} onMove={handleMove} onSelect={selectTask} selectedId={selected?.task.id} task={task} />
+               ))}
++              {column.tasks.length === 0 ? <p className="empty-column">{shell.emptyColumnText}</p> : null}
+             </div>
+           </article>
+         ))}
+       </section>
+ 
++      {settingsOpen ? (
++        <aside className="settings-drawer" aria-label="Settings drawer">
++          <SettingsPanel config={config} />
++        </aside>
++      ) : null}
++
+       <aside className="detail-panel" aria-label="Card detail">
+         {selected ? (
+           <CardDetailPanel
+@@ -197,46 +230,11 @@ export function App(): React.JSX.Element {
+   async function selectTask(taskId: string): Promise<void> {
+     setSelected(await loadCardDetail(config, taskId));
+   }
+-}
+-
+-interface TaskCardProps {
+-  readonly task: Task;
+-  readonly selectedId: string | undefined;
+-  readonly onSelect: (taskId: string) => Promise<void>;
+-  readonly onMove: (task: Task, to: TaskStatus) => Promise<void>;
+-}
+ 
+-function TaskCard(props: TaskCardProps): React.JSX.Element {
+-  const nextMoves = moveTargets(props.task.status);
+-  return (
+-    <article className={props.selectedId === props.task.id ? "task-card selected" : "task-card"}>
+-      <button className="card-open" onClick={() => void props.onSelect(props.task.id)} type="button">
+-        <strong>{props.task.title}</strong>
+-        <span>{props.task.body}</span>
+-      </button>
+-      <div className="card-actions">
+-        {nextMoves.map((status) => (
+-          <button data-testid={`move-${status}`} key={status} onClick={() => void props.onMove(props.task, status)} type="button">
+-            {statusLabel(status)}
+-          </button>
+-        ))}
+-      </div>
+-    </article>
+-  );
+-}
+-
+-function moveTargets(status: TaskStatus): readonly TaskStatus[] {
+-  if (status === "backlog") {
+-    return ["triage"];
+-  }
+-  if (status === "done" || status === "review_needed" || status === "blocked") {
+-    return ["todo"];
++  function openCreateForm(target: CreateTarget): void {
++    setCreateTarget(target === "triage" ? "triage" : "backlog");
++    setCreateOpen(true);
+   }
+-  return [];
+-}
+-
+-function statusLabel(status: TaskStatus): string {
+-  return status === "review_needed" ? "Review" : status.charAt(0).toUpperCase() + status.slice(1).replaceAll("_", " ");
+ }
+ 
+ const retryableStatuses = new Set<TaskStatus>(["done", "review_needed", "blocked"]);
+diff --git a/apps/dashboard/src/styles.css b/apps/dashboard/src/styles.css
+index f26402b..a036d73 100644
+--- a/apps/dashboard/src/styles.css
++++ b/apps/dashboard/src/styles.css
+@@ -2,7 +2,7 @@
+   color: #1b1f24;
+   background: #f6f7f4;
+   font-family:
+-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++    Geist, "Cabinet Grotesk", "Plus Jakarta Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+   line-height: 1.45;
+ }
+ 
+@@ -51,7 +51,7 @@ textarea {
+ }
+ 
+ .app-shell {
+-  min-height: 100vh;
++  min-height: 100dvh;
+   padding: 16px;
+ }
+ 
+@@ -80,7 +80,7 @@ textarea {
+ }
+ 
+ .primary-button,
+-.task-form button,
++.quick-create button,
+ .comment-form button,
+ .settings-form button,
+ .workspace-form button {
+@@ -89,20 +89,50 @@ textarea {
+   border-color: #263b2c;
+ }
+ 
+-.workbench {
+-  display: grid;
++.board-toolbar {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
+   gap: 8px;
+-  margin-bottom: 16px;
++  margin-bottom: 12px;
++}
++
++.toolbar-button {
++  min-height: 38px;
++  padding: 7px 10px;
++}
++
++.search-box {
++  min-width: min(260px, 100%);
++}
++
++.search-box span {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  overflow: hidden;
++  clip: rect(0 0 0 0);
++  white-space: nowrap;
++}
++
++.search-box input {
++  min-height: 38px;
++  padding: 8px 10px;
+ }
+ 
+-.task-form {
++.quick-create {
+   display: grid;
+-  grid-template-columns: minmax(0, 1fr);
+-  gap: 10px;
++  grid-template-columns: minmax(160px, 1fr);
++  gap: 8px;
+   align-items: end;
++  margin-bottom: 12px;
++  border: 1px solid #d5d9d0;
++  border-radius: 8px;
++  background: #fbfbf8;
++  padding: 10px;
+ }
+ 
+-.task-form span,
++.quick-create span,
+ .comment-form span,
+ .settings-form span,
+ .workspace-form span {
+@@ -123,12 +153,18 @@ textarea {
+   display: grid;
+   grid-template-columns: repeat(7, minmax(220px, 1fr));
+   gap: 10px;
++  height: clamp(360px, 58dvh, 620px);
++  min-height: 0;
+   overflow-x: auto;
++  overflow-y: hidden;
+   padding-bottom: 12px;
+ }
+ 
+ .board-column {
+-  min-height: 260px;
++  display: grid;
++  grid-template-rows: auto minmax(0, 1fr);
++  height: 100%;
++  min-height: 0;
+   border: 1px solid #d5d9d0;
+   border-radius: 8px;
+   background: #fbfbf8;
+@@ -149,7 +185,13 @@ textarea {
+   font-size: 15px;
+ }
+ 
+-.board-column header span {
++.column-tools {
++  display: flex;
++  align-items: center;
++  gap: 6px;
++}
++
++.column-tools span {
+   min-width: 28px;
+   border-radius: 999px;
+   background: #e6ece4;
+@@ -157,6 +199,20 @@ textarea {
+   text-align: center;
+ }
+ 
++.column-tools button {
++  min-width: 30px;
++  min-height: 30px;
++  padding: 0;
++  font-weight: 700;
++}
++
++.empty-column {
++  margin: 4px 0;
++  color: #858b86;
++  font-size: 13px;
++  text-align: center;
++}
++
+ .card-list,
+ .detail-stack,
+ .run-list {
+@@ -164,6 +220,14 @@ textarea {
+   gap: 10px;
+ }
+ 
++.card-list {
++  min-height: 0;
++  overflow-y: auto;
++  overscroll-behavior: contain;
++  padding-right: 2px;
++  scrollbar-gutter: stable;
++}
++
+ .task-card,
+ .run-card,
+ .spec-box {
+@@ -214,11 +278,25 @@ textarea {
+ }
+ 
+ .detail-panel {
++  height: clamp(320px, 48dvh, 560px);
++  min-height: 0;
++  overflow: hidden;
+   margin-top: 16px;
+   border-top: 2px solid #d5d9d0;
+   padding-top: 16px;
+ }
+ 
++.detail-stack {
++  max-height: 100%;
++  min-height: 0;
++  overflow-y: auto;
++  padding-right: 2px;
++}
++
++.settings-drawer {
++  margin-top: 16px;
++}
++
+ .detail-stack p {
+   margin: 6px 0 0;
+   overflow-wrap: anywhere;
+@@ -349,9 +427,15 @@ textarea {
+   .app-shell {
+     display: grid;
+     grid-template-columns: minmax(0, 1fr) 360px;
++    grid-template-rows: auto auto auto auto minmax(0, 1fr);
++    height: 100dvh;
++    min-height: 0;
++    overflow: hidden;
+     grid-template-areas:
+       "top top"
+-      "tools detail"
++      "toolbar toolbar"
++      "create create"
++      "settings settings"
+       "board detail";
+     gap: 0 18px;
+     padding: 24px;
+@@ -361,23 +445,33 @@ textarea {
+     grid-area: top;
+   }
+ 
+-  .workbench {
+-    grid-area: tools;
++  .board-toolbar {
++    grid-area: toolbar;
++  }
++
++  .quick-create {
++    grid-area: create;
++    grid-template-columns: minmax(180px, 260px) minmax(240px, 1fr) minmax(120px, 160px) 110px;
+   }
+ 
+   .board-grid {
+     grid-area: board;
++    height: 100%;
++    max-height: none;
+   }
+ 
+   .detail-panel {
+     grid-area: detail;
++    height: 100%;
++    max-height: none;
+     margin-top: 0;
+     border-top: 0;
+     border-left: 2px solid #d5d9d0;
+     padding: 0 0 0 18px;
+   }
+ 
+-  .task-form {
+-    grid-template-columns: minmax(180px, 260px) minmax(240px, 1fr) 110px;
++  .settings-drawer {
++    grid-area: settings;
++    margin: 0 0 12px;
+   }
+ }
+diff --git a/package.json b/package.json
+index f09b57e..fbf27de 100644
+--- a/package.json
++++ b/package.json
+@@ -12,7 +12,9 @@
+     "test:e2e": "node scripts/e2e-placeholder.mjs && node scripts/integrated-acceptance.mjs",
+     "ck": "pnpm --filter @codex-kanban/cli ck --",
+     "mcp:smoke": "node scripts/mcp-smoke.mjs",
+-    "dashboard:smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs && node scripts/dashboard-run-controls-smoke.mjs && node scripts/final-dashboard-smoke-summary.mjs",
++    "dashboard:smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs && node scripts/dashboard-run-controls-smoke.mjs && node scripts/dashboard-stable-layout-smoke.mjs && node scripts/final-dashboard-smoke-summary.mjs",
++    "dashboard:materiality-smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-materiality-smoke.mjs",
++    "dashboard:stable-layout-smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-stable-layout-smoke.mjs",
+     "dashboard:run-controls-smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-run-controls-smoke.mjs",
+     "dashboard:settings-smoke": "pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-settings-smoke.mjs",
+     "package:check": "node scripts/package-check.mjs",
+diff --git a/scripts/final-dashboard-smoke-summary.mjs b/scripts/final-dashboard-smoke-summary.mjs
+index df67f65..4bdab77 100644
+--- a/scripts/final-dashboard-smoke-summary.mjs
++++ b/scripts/final-dashboard-smoke-summary.mjs
+@@ -8,6 +8,7 @@ const evidenceDir = join(repoRoot, "evidence");
+ const baseEvidence = join(evidenceDir, "task-13-dashboard-smoke.txt");
+ const baseAdversarial = join(evidenceDir, "task-13-dashboard-adversarial.txt");
+ const runControlsEvidence = join(evidenceDir, "task-14-run-controls.txt");
++const stableLayoutEvidence = join(evidenceDir, "task-3-stable-layout-smoke.txt");
+ const retryScreenshot = join(evidenceDir, "task-14-retry.png");
+ const finalScreenshot = join(evidenceDir, "final-dashboard-smoke.png");
+ const finalEvidence = join(evidenceDir, "final-dashboard-smoke.txt");
+@@ -17,17 +18,24 @@ mkdirSync(evidenceDir, { recursive: true });
+ const base = readRequired(baseEvidence);
+ const adversarial = readRequired(baseAdversarial);
+ const runControls = readRequired(runControlsEvidence);
++const stableLayout = readRequired(stableLayoutEvidence);
+ 
+ requireIncludes(base, "page.click('text=Create') PASS", "base create flow");
+ requireIncludes(base, "page.click('[data-testid=\"move-triage\"]') PASS", "base triage move");
+-requireIncludes(base, "page.click('text=Run dispatch') triage PASS", "base triage dispatch");
+-requireIncludes(base, "page.click('text=Run dispatch') executor PASS", "base executor dispatch");
++requireIncludes(base, "page.click('text=Orchestration: Auto') triage PASS", "base triage dispatch");
++requireIncludes(base, "page.click('.comment-form button') PASS comment persisted", "base comment persistence");
++requireIncludes(base, "page.click('text=Orchestration: Auto') executor PASS", "base executor dispatch");
+ requireIncludes(adversarial, "stale-state=reload preserved triage spec and timeline", "base reload persistence");
++requireIncludes(adversarial, "stale-state=reload preserved user comment timeline", "base comment reload persistence");
++requireIncludes(adversarial, "board-first=board y=", "base board-first viewport");
+ requireIncludes(runControls, "page.click('.warning-button') PASS review_needed", "review-needed cancel flow");
+ requireIncludes(runControls, "page.click('.retry-form button') PASS empty retry validation", "retry validation");
+ requireIncludes(runControls, "page.click('.retry-form button') PASS todo retry", "retry to todo");
+-requireIncludes(runControls, "page.click('text=Run dispatch') PASS executor succeeded", "retry executor done");
++requireIncludes(runControls, "page.click('text=Orchestration: Auto') PASS executor succeeded", "retry executor done");
+ requireIncludes(runControls, "prompt-injection=retry comment shell text stayed inert", "retry prompt-injection probe");
++requireIncludes(stableLayout, "desktopStable=true", "stable desktop board/detail height");
++requireIncludes(stableLayout, "overloadedColumnScrollable=true", "stable card-list overflow");
++requireIncludes(stableLayout, "pageDidNotGrow=true", "stable page height under card overflow");
+ requireFile(retryScreenshot, "retry screenshot");
+ 
+ copyFileSync(retryScreenshot, finalScreenshot);
+@@ -44,6 +52,7 @@ writeFileSync(
+     "coverage=create,triage,todo,done,review_needed,retry",
+     "source=task-13-dashboard-smoke.txt",
+     "source=task-14-run-controls.txt",
++    "source=task-3-stable-layout-smoke.txt",
+     `screenshot=${finalScreenshot} bytes=${String(finalBytes)}`,
+     "create=PASS",
+     "triage=PASS",
+@@ -51,6 +60,7 @@ writeFileSync(
+     "done=PASS",
+     "review_needed=PASS",
+     "retry=PASS",
++    "stable-layout=PASS",
+     "cleanup=delegated to dashboard-smoke and dashboard-run-controls-smoke finally blocks"
+   ].join("\n") + "\n"
+ );
+diff --git a/scripts/verify-all.sh b/scripts/verify-all.sh
+index a396f5d..7fbf6d9 100755
+--- a/scripts/verify-all.sh
++++ b/scripts/verify-all.sh
+@@ -57,6 +57,7 @@ run_check "build" pnpm build
+ run_check "package:check" pnpm package:check
+ run_check "mcp:smoke" pnpm mcp:smoke
+ run_check "dashboard:smoke" pnpm dashboard:smoke
++run_check "dashboard:stable-layout-smoke" pnpm dashboard:stable-layout-smoke
+ 
+ node - "$SUMMARY_LINES" "$SUMMARY_JSON" "$FINAL_CODE_QUALITY_JSON" "$ROOT" <<'NODE'
+ const fs = require("node:fs");
+
+Untracked stable-layout test/script/notepad/plan diff
+diff --git a/apps/dashboard/src/visual-design.test.ts b/apps/dashboard/src/visual-design.test.ts
+new file mode 100644
+index 0000000..c7af7d8
+--- /dev/null
++++ b/apps/dashboard/src/visual-design.test.ts
+@@ -0,0 +1,156 @@
++import { readFileSync } from "node:fs";
++import { dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { describe, expect, it } from "vitest";
++import { dashboardVisualDesign } from "./visual-design.js";
++
++const testDir = dirname(fileURLToPath(import.meta.url));
++const packageRoot = join(testDir, "../../..");
++const dashboardCssFiles = ["styles.css", "visual-polish.css", "visual-materiality.css"] as const;
++
++describe("dashboard visual design contract", () => {
++  it("describes the dashboard-adapted gpt-taste visual contract", () => {
++    const design = dashboardVisualDesign();
++
++    expect(design.aesthetic).toBe("dark agent control room");
++    expect(design.fontStack).toEqual(["Geist", "Cabinet Grotesk", "system-ui"]);
++    expect(design.usesMarketingHero).toBe(false);
++    expect(design.usesGsapDependency).toBe(false);
++    expect(design.motion).toEqual(["restrained hover lift", "focus glow", "soft surface reveal"]);
++    expect(design.surfaces).toEqual(["toolbar", "board columns", "task cards", "detail panel", "settings drawer"]);
++    expect(design.contrast.primaryButton).toBe("dark surface with light text");
++    expect(design.contrast.secondaryButton).toBe("dark raised surface with cyan text");
++  });
++
++  it("loads premium polish after base dashboard styles", () => {
++    const mainSource = readFileSync(join(testDir, "main.tsx"), "utf8");
++
++    expect(mainSource.indexOf('import "./styles.css";')).toBeGreaterThan(-1);
++    expect(mainSource.indexOf('import "./visual-polish.css";')).toBeGreaterThan(mainSource.indexOf('import "./styles.css";'));
++    expect(mainSource.indexOf('import "./visual-materiality.css";')).toBeGreaterThan(
++      mainSource.indexOf('import "./visual-polish.css";')
++    );
++  });
++
++  it("keeps visual polish within lint-safe CSS primitives", () => {
++    const cssSource = readFileSync(join(testDir, "visual-polish.css"), "utf8");
++
++    expect(cssSource).not.toMatch(/linear-gradient|radial-gradient|repeating-linear-gradient/);
++    expect(cssSource).not.toMatch(/rgba\(0,\s*0,\s*0,\s*0\.[3-9]/);
++  });
++
++  it("keeps dashboard polish inside frontend design constraints", () => {
++    const cssSource = readFileSync(join(testDir, "visual-polish.css"), "utf8");
++
++    expect(cssSource).not.toMatch(/font-size:[^;]*vw/);
++    expect(cssSource).not.toMatch(/letter-spacing:\s*-/);
++    expect(cssSource).not.toMatch(/#eee5d4|#fffdf7|#f3efe5|#e8dfcf|#faf6ed/i);
++  });
++
++  it("describes the high-end dashboard materiality contract", () => {
++    const design = dashboardVisualDesign();
++
++    expect(design.dashboardMode).toBe("dense operational dashboard");
++    expect(design.archetype).toEqual({
++      vibe: "AI agent command center",
++      layout: "dark tactical board with luminous status rails"
++    });
++    expect(design.doubleBezel.surfaces).toEqual([
++      "toolbar",
++      "quick create",
++      "board columns",
++      "task cards",
++      "detail panel",
++      "run cards",
++      "settings drawer"
++    ]);
++    expect(design.doubleBezel.method).toBe("outer rim plus inset core");
++    expect(design.motionCurve).toBe("cubic-bezier(0.32, 0.72, 0, 1)");
++    expect(design.scrollPanelBlur).toBe(false);
++    expect(design.operationalDensity).toBe("compact board-first");
++    expect(design.bannedFontFamilies).toEqual(["Inter", "Roboto", "Arial", "Open Sans", "Helvetica"]);
++  });
++
++  it("rejects the previous light sage palette for the dark control-room direction", () => {
++    const dashboardCssSource = dashboardCssFiles.map((file) => readFileSync(join(testDir, file), "utf8")).join("\n");
++
++    expect(dashboardCssSource).toMatch(/--ck-command-bg:\s*#05070a/);
++    expect(dashboardCssSource).toMatch(/--ck-agent-cyan:\s*#8ee8ff/);
++    expect(dashboardCssSource).toMatch(/--ck-agent-green:\s*#7df9c4/);
++    expect(dashboardCssSource).not.toMatch(/#e7ece8|#f8fbf7|#cad6cc|soft structuralism|porcelain|sage/i);
++  });
++
++  it("rejects high-end design anti-patterns in dashboard CSS", () => {
++    const dashboardCssSource = dashboardCssFiles.map((file) => readFileSync(join(testDir, file), "utf8")).join("\n");
++    const rootManifest = readFileSync(join(packageRoot, "package.json"), "utf8");
++    const dashboardManifest = readFileSync(join(packageRoot, "apps/dashboard/package.json"), "utf8");
++
++    expect(dashboardCssSource).not.toMatch(/\b(Inter|Roboto|Arial|Open Sans|Helvetica)\b/);
++    expect(dashboardCssSource).not.toMatch(/backdrop-filter/);
++    expect(dashboardCssSource).not.toMatch(/transition:[^;]*(?:linear|ease-in-out|\bease\b)/);
++    expect(dashboardCssSource).not.toMatch(/font-size:[^;]*vw/);
++    expect(dashboardCssSource).not.toMatch(/letter-spacing:\s*-/);
++    expect(dashboardCssSource).not.toMatch(/orb|bokeh/i);
++    expect(`${rootManifest}\n${dashboardManifest}`).not.toMatch(/gsap|framer-motion|@react-spring|motion\/react|tailwind|shadcn/i);
++  });
++
++  it("keeps material bezels scoped and card radii inside dashboard rules", () => {
++    const materialCssSource = readFileSync(join(testDir, "visual-materiality.css"), "utf8");
++
++    expect(materialCssSource).toMatch(/\.quick-create,[\s\n]*\.settings-panel\s*\{[^}]*position:\s*relative/);
++    expect(materialCssSource).not.toMatch(
++      /\.board-toolbar\s*\{[^}]*border-radius:\s*(?:9|1[0-9]|[2-9][0-9])px/
++    );
++    expect(materialCssSource).not.toMatch(
++      /\.board-column\s*\{[^}]*border-radius:\s*(?:9|1[0-9]|[2-9][0-9])px/
++    );
++    expect(materialCssSource).not.toMatch(
++      /\.detail-panel\s*\{[^}]*border-radius:\s*(?:9|1[0-9]|[2-9][0-9])px/
++    );
++    expect(materialCssSource).not.toMatch(
++      /\.empty-column\s*\{[^}]*border-radius:\s*(?:9|1[0-9]|[2-9][0-9])px/
++    );
++    expect(materialCssSource).not.toMatch(
++      /\.task-card,[\s\n]*\.run-card,[\s\n]*\.spec-box,[\s\n]*\.workspace-row\s*\{[^}]*border-radius:\s*(?:9|1[0-9]|[2-9][0-9])px/
++    );
++  });
++
++  it("keeps board and detail surfaces viewport-stable with internal scrolling", () => {
++    const cssSource = readFileSync(join(testDir, "styles.css"), "utf8");
++
++    expect(cssSource).toMatch(/\.board-grid\s*\{[^}]*height:\s*clamp\(360px,\s*58dvh,\s*620px\)/);
++    expect(cssSource).toMatch(/\.board-grid\s*\{[^}]*min-height:\s*0/);
++    expect(cssSource).toMatch(/\.board-grid\s*\{[^}]*overflow-y:\s*hidden/);
++    expect(cssSource).toMatch(/\.board-column\s*\{[^}]*height:\s*100%/);
++    expect(cssSource).toMatch(/\.board-column\s*\{[^}]*display:\s*grid/);
++    expect(cssSource).toMatch(/\.card-list\s*\{[^}]*overflow-y:\s*auto/);
++    expect(cssSource).toMatch(/\.card-list\s*\{[^}]*overscroll-behavior:\s*contain/);
++    expect(cssSource).toMatch(/\.card-list\s*\{[^}]*scrollbar-gutter:\s*stable/);
++    expect(cssSource).toMatch(/\.detail-panel\s*\{[^}]*height:\s*clamp\(320px,\s*48dvh,\s*560px\)/);
++    expect(cssSource).toMatch(/\.detail-panel\s*\{[^}]*min-height:\s*0/);
++    expect(cssSource).toMatch(/\.detail-stack\s*\{[^}]*overflow-y:\s*auto/);
++    expect(cssSource).toMatch(/grid-template-rows:\s*auto auto auto auto minmax\(0,\s*1fr\)/);
++    expect(cssSource).not.toMatch(/min-height:\s*620px|min-height:\s*260px|--ck-board-height/);
++  });
++
++  it("names card list scroll regions for keyboard users", () => {
++    const appSource = readFileSync(join(testDir, "App.tsx"), "utf8");
++
++    expect(appSource).toMatch(/className="card-list"/);
++    expect(appSource).toMatch(/role="region"/);
++    expect(appSource).toMatch(/tabIndex=\{0\}/);
++    expect(appSource).toMatch(/aria-label=\{`\$\{column\.label\} cards`\}/);
++  });
++
++  it("requires the stable layout smoke to prove lane counts, mobile stability, and detail scrolling", () => {
++    const smokeSource = readFileSync(join(packageRoot, "scripts/dashboard-stable-layout-smoke.mjs"), "utf8");
++
++    expect(smokeSource).toMatch(/\/api\/tasks\/\$\{taskId\}\/move/);
++    expect(smokeSource).toMatch(/emptyMobile/);
++    expect(smokeSource).toMatch(/fullMobile/);
++    expect(smokeSource).toMatch(/mobileStable\s*=\s*stableBox\(emptyMobile\.board,\s*fullMobile\.board\)/);
++    expect(smokeSource).toMatch(/laneCounts/);
++    expect(smokeSource).toMatch(/detailStackScrollable/);
++    expect(smokeSource).toMatch(/detailStackScrolled/);
++  });
++});
+diff --git a/scripts/dashboard-stable-layout-smoke.mjs b/scripts/dashboard-stable-layout-smoke.mjs
+new file mode 100644
+index 0000000..c1bfe01
+--- /dev/null
++++ b/scripts/dashboard-stable-layout-smoke.mjs
+@@ -0,0 +1,333 @@
++import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { chromium } from "playwright";
++import { createServer as createViteServer } from "vite";
++import { createLocalToken } from "@codex-kanban/core/security";
++import { createDashboardApi, listenDashboardApi } from "@codex-kanban/dashboard";
++
++const root = dirname(fileURLToPath(import.meta.url));
++const repoRoot = dirname(root);
++const evidenceDir = join(repoRoot, "evidence");
++const smokeEvidence = join(evidenceDir, "task-3-stable-layout-smoke.txt");
++const desktopScreenshot = join(evidenceDir, "task-3-stable-layout-desktop.png");
++const mobileScreenshot = join(evidenceDir, "task-3-stable-layout-mobile.png");
++
++mkdirSync(evidenceDir, { recursive: true });
++
++const tempHome = mkdtempSync(join(tmpdir(), "ck-stable-layout-smoke-"));
++const issued = createLocalToken();
++const api = createDashboardApi({ home: tempHome, tokenHash: issued.tokenHash });
++let runningApi = null;
++let vite = null;
++let browser = null;
++const receipts = [];
++
++try {
++  runningApi = await listenDashboardApi(api, { port: 0 });
++  process.env.CK_DASHBOARD_API_TARGET = runningApi.url;
++  process.env.VITE_CK_API_TOKEN = issued.token;
++
++  vite = await createViteServer({
++    root: join(repoRoot, "apps/dashboard"),
++    configFile: join(repoRoot, "apps/dashboard/vite.config.ts"),
++    server: { host: "127.0.0.1", port: 0 }
++  });
++  await vite.listen();
++  const dashboardUrl = firstLocalUrl(vite.resolvedUrls);
++
++  browser = await chromium.launch({ headless: true, channel: "chrome" });
++  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
++  await page.goto(dashboardUrl, { waitUntil: "networkidle" });
++  await page.waitForSelector("text=Kanban");
++  const emptyDesktop = await collectLayoutMetrics(page);
++  await page.setViewportSize({ width: 390, height: 844 });
++  const emptyMobile = await collectLayoutMetrics(page);
++
++  await seedCards(runningApi.url, issued.token);
++  const laneCounts = await apiLaneCounts(runningApi.url, issued.token);
++  await addLongDetailFixture(runningApi.url, issued.token, api.db);
++  await page.setViewportSize({ width: 1366, height: 900 });
++  await page.reload({ waitUntil: "networkidle" });
++  await page.waitForSelector("text=Stable backlog 00");
++  const fullDesktop = await collectLayoutMetrics(page);
++  await page.screenshot({ path: desktopScreenshot, fullPage: true });
++
++  await page.setViewportSize({ width: 390, height: 844 });
++  await page.waitForSelector("text=Stable backlog 00");
++  const fullMobile = await collectLayoutMetrics(page);
++  await page.screenshot({ path: mobileScreenshot, fullPage: true });
++
++  const desktopBytes = statSync(desktopScreenshot).size;
++  const mobileBytes = statSync(mobileScreenshot).size;
++  const desktopStable = stableBox(emptyDesktop.board, fullDesktop.board) && stableBox(emptyDesktop.detail, fullDesktop.detail);
++  const overloadedColumnScrollable = fullDesktop.cardLists.some((list) => list.scrollable && list.scrolled);
++  const pageDidNotGrow = fullDesktop.documentScrollHeight <= emptyDesktop.documentScrollHeight + 1;
++  const mobileStable = stableBox(emptyMobile.board, fullMobile.board) && stableBox(emptyMobile.detail, fullMobile.detail);
++  const detailStackScrollable = fullDesktop.detailStack.scrollable;
++  const detailStackScrolled = fullDesktop.detailStack.scrolled;
++  const pass =
++    desktopStable &&
++    overloadedColumnScrollable &&
++    pageDidNotGrow &&
++    mobileStable &&
++    detailStackScrollable &&
++    detailStackScrolled &&
++    laneCounts.backlog === 42 &&
++    laneCounts.triage === 14 &&
++    laneCounts.todo === 7 &&
++    desktopBytes > 10000 &&
++    mobileBytes > 10000;
++
++  writeFileSync(
++    smokeEvidence,
++    [
++      `PASS stable-layout-smoke=${String(pass)}`,
++      `url=${dashboardUrl}`,
++      "manual-channel=browser use with Chrome Playwright",
++      `page.goto('${dashboardUrl}') PASS`,
++      "seed=42 backlog via POST /api/tasks, 14 triage via POST /api/tasks/:id/move, 7 todo via triage dispatch PASS",
++      `laneCounts=${JSON.stringify(laneCounts)}`,
++      `desktopStable=${String(desktopStable)}`,
++      `mobileStable=${String(mobileStable)}`,
++      `overloadedColumnScrollable=${String(overloadedColumnScrollable)}`,
++      `detailStackScrollable=${String(detailStackScrollable)}`,
++      `detailStackScrolled=${String(detailStackScrolled)}`,
++      `pageDidNotGrow=${String(pageDidNotGrow)}`,
++      `emptyBoardHeight=${String(emptyDesktop.board.height)}`,
++      `fullBoardHeight=${String(fullDesktop.board.height)}`,
++      `emptyDetailHeight=${String(emptyDesktop.detail.height)}`,
++      `fullDetailHeight=${String(fullDesktop.detail.height)}`,
++      `emptyMobileBoardHeight=${String(emptyMobile.board.height)}`,
++      `fullMobileBoardHeight=${String(fullMobile.board.height)}`,
++      `emptyMobileDetailHeight=${String(emptyMobile.detail.height)}`,
++      `fullMobileDetailHeight=${String(fullMobile.detail.height)}`,
++      `emptyDocumentScrollHeight=${String(emptyDesktop.documentScrollHeight)}`,
++      `fullDocumentScrollHeight=${String(fullDesktop.documentScrollHeight)}`,
++      `desktop=${desktopScreenshot} bytes=${String(desktopBytes)}`,
++      `mobile=${mobileScreenshot} bytes=${String(mobileBytes)}`
++    ].join("\n") + "\n"
++  );
++  if (!pass) {
++    throw new Error(`CK_STABLE_LAYOUT_SMOKE_FAILED ${smokeEvidence}`);
++  }
++  console.log(`dashboard:stable-layout-smoke PASS ${smokeEvidence}`);
++} finally {
++  if (browser) {
++    await browser.close();
++    receipts.push("browser closed");
++  }
++  if (vite) {
++    await vite.close();
++    receipts.push("vite closed");
++  }
++  if (runningApi) {
++    await runningApi.close();
++    receipts.push("api closed");
++  } else {
++    api.db.close();
++    receipts.push("api db closed before listen");
++  }
++  rmSync(tempHome, { recursive: true, force: true });
++  receipts.push(`removed ${tempHome}`);
++  writeFileSync(smokeEvidence, receipts.map((receipt) => `cleanup=${receipt}`).join("\n") + "\n", { flag: "a" });
++}
++
++function firstLocalUrl(resolvedUrls) {
++  const local = resolvedUrls?.local?.[0];
++  if (!local) {
++    throw new Error("CK_STABLE_LAYOUT_VITE_URL_MISSING");
++  }
++  return local;
++}
++
++async function seedCards(baseUrl, token) {
++  for (let index = 0; index < 42; index += 1) {
++    await createTask(baseUrl, token, `Stable backlog ${String(index).padStart(2, "0")}`, "Overflow card");
++  }
++  for (let index = 0; index < 7; index += 1) {
++    const taskId = await createTask(baseUrl, token, `Stable todo ${String(index).padStart(2, "0")}`, "Overflow card");
++    await moveTask(baseUrl, token, taskId, "triage");
++  }
++  await dispatchTriageToTodo(baseUrl, token);
++  for (let index = 0; index < 7; index += 1) {
++    const taskId = await createTask(baseUrl, token, `Stable triage ${String(index).padStart(2, "0")}`, "Overflow card");
++    await moveTask(baseUrl, token, taskId, "triage");
++  }
++  for (let index = 7; index < 14; index += 1) {
++    const taskId = await createTask(baseUrl, token, `Stable triage ${String(index).padStart(2, "0")}`, "Overflow card");
++    await moveTask(baseUrl, token, taskId, "triage");
++  }
++}
++
++async function createTask(baseUrl, token, title, body) {
++  const response = await fetch(`${baseUrl}/api/tasks`, {
++    method: "POST",
++    headers: {
++      Authorization: `Bearer ${token}`,
++      "Content-Type": "application/json"
++    },
++    body: JSON.stringify({ title, body })
++  });
++  if (!response.ok) {
++    throw new Error(`CK_STABLE_LAYOUT_CREATE_FAILED: ${response.status}`);
++  }
++  const task = await response.json();
++  return task.id;
++}
++
++async function moveTask(baseUrl, token, taskId, to) {
++  const response = await fetch(`${baseUrl}/api/tasks/${taskId}/move`, {
++    method: "POST",
++    headers: {
++      Authorization: `Bearer ${token}`,
++      "Content-Type": "application/json"
++    },
++    body: JSON.stringify({ to, message: `stable layout seed to ${to}` })
++  });
++  if (!response.ok) {
++    throw new Error(`CK_STABLE_LAYOUT_MOVE_FAILED: ${response.status}`);
++  }
++}
++
++async function dispatchTriageToTodo(baseUrl, token) {
++  const response = await fetch(`${baseUrl}/api/dispatch/once`, {
++    method: "POST",
++    headers: {
++      Authorization: `Bearer ${token}`,
++      "Content-Type": "application/json"
++    },
++    body: JSON.stringify({ fakeCodex: true, max: 7 })
++  });
++  if (!response.ok) {
++    throw new Error(`CK_STABLE_LAYOUT_DISPATCH_FAILED: ${response.status}`);
++  }
++}
++
++async function apiLaneCounts(baseUrl, token) {
++  const response = await fetch(`${baseUrl}/api/tasks`, {
++    headers: {
++      Authorization: `Bearer ${token}`
++    }
++  });
++  if (!response.ok) {
++    throw new Error(`CK_STABLE_LAYOUT_LIST_FAILED: ${response.status}`);
++  }
++  const body = await response.json();
++  return body.tasks.reduce(
++    (counts, task) => ({
++      ...counts,
++      [task.status]: (counts[task.status] ?? 0) + 1
++    }),
++    { backlog: 0, triage: 0, todo: 0 }
++  );
++}
++
++async function addLongDetailFixture(baseUrl, token, db) {
++  const response = await fetch(`${baseUrl}/api/tasks`, {
++    headers: {
++      Authorization: `Bearer ${token}`
++    }
++  });
++  if (!response.ok) {
++    throw new Error(`CK_STABLE_LAYOUT_DETAIL_LIST_FAILED: ${response.status}`);
++  }
++  const body = await response.json();
++  const task = body.tasks.find((entry) => entry.title === "Stable backlog 00");
++  if (!task) {
++    throw new Error("CK_STABLE_LAYOUT_DETAIL_TASK_MISSING");
++  }
++  for (let index = 0; index < 36; index += 1) {
++    const commentResponse = await fetch(`${baseUrl}/api/tasks/${task.id}/comments`, {
++      method: "POST",
++      headers: {
++        Authorization: `Bearer ${token}`,
++        "Content-Type": "application/json"
++      },
++      body: JSON.stringify({ body: `Stable detail comment ${String(index).padStart(2, "0")}` })
++    });
++    if (!commentResponse.ok) {
++      throw new Error(`CK_STABLE_LAYOUT_COMMENT_FAILED: ${commentResponse.status}`);
++    }
++  }
++  for (let index = 0; index < 18; index += 1) {
++    const now = `2026-06-08T00:${String(index).padStart(2, "0")}:00.000Z`;
++    db.prepare(
++      "INSERT INTO task_runs (id, task_id, role, status, started_at, heartbeat_at, finished_at, metadata_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
++    ).run(
++      `r_stable_${String(index).padStart(2, "0")}`,
++      task.id,
++      index % 2 === 0 ? "triage" : "executor",
++      "succeeded",
++      now,
++      now,
++      now,
++      JSON.stringify({ commands_run: ["pnpm test"], tests_run: ["layout smoke"], findings: [`run ${index}`] })
++    );
++  }
++}
++
++async function collectLayoutMetrics(page) {
++  return page.evaluate(() => {
++    const board = document.querySelector(".board-grid");
++    const detail = document.querySelector(".detail-panel");
++    const detailStack = document.querySelector(".detail-stack");
++    if (!(board instanceof HTMLElement) || !(detail instanceof HTMLElement)) {
++      throw new Error("stable layout nodes missing");
++    }
++    if (detailStack instanceof HTMLElement) {
++      detailStack.scrollTop = detailStack.scrollHeight;
++    }
++    const rectMetrics = (element) => {
++      const box = element.getBoundingClientRect();
++      return {
++        y: box.y,
++        height: box.height
++      };
++    };
++    for (const list of document.querySelectorAll(".card-list")) {
++      if (list instanceof HTMLElement) {
++        list.scrollTop = list.scrollHeight;
++      }
++    }
++    return {
++      board: rectMetrics(board),
++      detail: rectMetrics(detail),
++      detailStack:
++        detailStack instanceof HTMLElement
++          ? {
++              clientHeight: detailStack.clientHeight,
++              scrollHeight: detailStack.scrollHeight,
++              scrollTop: detailStack.scrollTop,
++              scrollable: detailStack.scrollHeight > detailStack.clientHeight + 1,
++              scrolled: detailStack.scrollTop > 0
++            }
++          : {
++              clientHeight: 0,
++              scrollHeight: 0,
++              scrollTop: 0,
++              scrollable: false,
++              scrolled: false
++            },
++      documentScrollHeight: document.documentElement.scrollHeight,
++      viewportHeight: window.innerHeight,
++      cardLists: Array.from(document.querySelectorAll(".card-list")).map((list) => {
++        if (!(list instanceof HTMLElement)) {
++          throw new Error("card list node missing");
++        }
++        return {
++          clientHeight: list.clientHeight,
++          scrollHeight: list.scrollHeight,
++          scrollTop: list.scrollTop,
++          scrollable: list.scrollHeight > list.clientHeight + 1,
++          scrolled: list.scrollTop > 0
++        };
++      })
++    };
++  });
++}
++
++function stableBox(before, after) {
++  return Math.abs(before.y - after.y) <= 1 && Math.abs(before.height - after.height) <= 1;
++}
+diff --git a/.ulw/stable-board-viewport-layout-notepad.md b/.ulw/stable-board-viewport-layout-notepad.md
+new file mode 100644
+index 0000000..0bcfad8
+--- /dev/null
++++ b/.ulw/stable-board-viewport-layout-notepad.md
+@@ -0,0 +1,65 @@
++# Stable Board Viewport Layout Notepad
++
++## Goal
++
++Prevent card count from changing the dashboard's vertical alignment or component sizes. Board columns and detail surfaces should keep viewport-relative stable heights; overflowing cards scroll inside their own surfaces.
++
++## Skills
++
++- omo:frontend-ui-ux: board usability and visual stability.
++- Frontend Responsive Design Standards: viewport-relative layout and scroll containment.
++- omo:programming: TypeScript/CSS strict workflow.
++- test-driven-development: RED before production layout changes.
++- verification-before-completion: fresh evidence before completion.
++
++## Binding QA Scenarios
++
++1. Empty board stability: empty board keeps fixed viewport-height surfaces.
++   - Automated test: apps/dashboard/src/visual-design.test.ts / keeps board surfaces viewport-stable and internally scrollable
++   - Manual QA: Chrome Playwright against real dashboard, empty DB, screenshot + computed heights.
++2. Multi-card overflow: many cards do not grow the page columns; card list scrolls internally.
++   - Automated test: apps/dashboard/src/visual-design.test.ts / keeps board surfaces viewport-stable and internally scrollable
++   - Manual QA: Chrome Playwright against real dashboard, seeded many cards, screenshot + scroll metrics.
++3. Adjacent detail regression: detail panel keeps same viewport-stable height and internal scroll when timeline/runs are long.
++   - Automated test: apps/dashboard/src/visual-design.test.ts / keeps detail panel viewport-stable and internally scrollable
++   - Manual QA: Chrome Playwright with selected card, screenshot + detail scroll metrics.
++
++## Findings
++
++- Initial Chrome QA reproduced the user's concern on mobile detail layout:
++  empty detail height was 18px while populated detail height was 405.109375px.
++- The stable layout fix keeps `.board-grid` and `.detail-panel` at viewport-relative
++  heights, then confines overflow to `.card-list` and `.detail-stack`.
++- The smoke seed uses API moves instead of ignored create-time status fields:
++  42 backlog tasks, 14 triage tasks via `/api/tasks/:id/move`, and 7 todo tasks
++  via triage dispatch.
++- Reviewer rejection fixes added mobile empty/full height checks, API lane-count
++  receipts, long detail content scrolling, and a complete scope/evidence receipt.
++
++## Evidence
++
++- RED: evidence/stable-layout-contract-red.txt
++- GREEN: evidence/stable-layout-contract-green.txt
++- Refined RED: evidence/stable-layout-refined-contract-red.txt
++- Refined GREEN: evidence/stable-layout-refined-contract-green.txt
++- Smoke contract RED: evidence/stable-layout-smoke-contract-red.txt
++- Smoke contract GREEN: evidence/stable-layout-smoke-contract-green.txt
++- Detail height contract GREEN: evidence/stable-layout-height-contract-green.txt
++- Reviewer fix smoke: evidence/stable-layout-smoke-review-fix.txt
++- Chrome QA: evidence/task-3-stable-layout-smoke.txt
++- Desktop screenshot: evidence/task-3-stable-layout-desktop.png
++- Mobile screenshot: evidence/task-3-stable-layout-mobile.png
++- Live board receipt: evidence/stable-layout-live-board-after-smoke.json
++- Focused tests: evidence/stable-layout-final-focused-tests.txt
++- Typecheck: evidence/stable-layout-final-typecheck.txt
++- Dashboard smoke: evidence/stable-layout-final-dashboard-smoke.txt
++- Verify all: evidence/stable-layout-verify-all.txt
++- Diff check: evidence/stable-layout-diff-check.txt
++- Scoped diff: evidence/stable-layout-scoped-diff.patch
++- Full diff with untracked files: evidence/stable-layout-full-diff.patch
++- Scope receipt: evidence/stable-layout-scope-receipt.txt
++
++## Cleanup Receipts
++
++- Chrome stable layout smoke recorded browser/vite/api/temp cleanup in evidence/task-3-stable-layout-smoke.txt.
++- Live board was not seeded by this pass; live_task_count remained 0 after verification.
+diff --git a/plans/stable-board-viewport-layout.md b/plans/stable-board-viewport-layout.md
+new file mode 100644
+index 0000000..b7ca9cd
+--- /dev/null
++++ b/plans/stable-board-viewport-layout.md
+@@ -0,0 +1,287 @@
++# Stable Board Viewport Layout Plan
++
++## TL;DR
++> Summary:      Fix the dashboard layout so card count never changes board/detail component height or vertical alignment. Columns keep stable viewport-relative sizes, and excess cards scroll inside their lane.
++> Deliverables:
++> - RED->GREEN Vitest contract for stable board/detail sizing.
++> - Minimal CSS and, only if needed, non-behavioral accessibility attributes for scroll regions.
++> - Real Chrome Playwright smoke for empty, normal, and overloaded columns.
++> - `verify:all` integration plus cleanup receipts in evidence logs.
++> Effort:       Short
++> Risk:         Medium - the checkout is already dirty and includes preliminary layout changes, so the executor must preserve unrelated work and re-establish RED evidence carefully.
++
++## Scope
++### Must have
++- Target repo: `/Users/gwjeon/mac_work/codex-kanban`.
++- Follow TDD RED->GREEN for each source/script change: write or tighten the failing guard first, capture RED evidence, then make the smallest implementation change and capture GREEN evidence.
++- Keep board and detail component sizes stable when columns have zero cards, one card, or many cards.
++- Use viewport-relative sizing, not content-driven page growth, for the board/detail work area.
++- Make `.card-list` the vertical scroll container for overflowing cards inside each `.board-column`.
++- Preserve current dashboard workflow behavior: create, move, dispatch, comment, cancel, retry, settings, API, worker, MCP, CLI, and persisted task state.
++- Use real Chrome QA through Playwright with `channel: "chrome"`, not only bundled Chromium.
++- Evidence paths must be deterministic and include cleanup receipts.
++
++### Must NOT have (guardrails, anti-slop, scope boundaries)
++- Do not redesign the dashboard, change visual direction, or add new UI surfaces.
++- Do not change task statuses, lane labels, polling cadence, API routes, auth/token handling, worker behavior, or settings persistence.
++- Do not add dependencies, design systems, browser test frameworks, or animation libraries.
++- Do not solve this by hiding cards, truncating card count, virtualizing cards, changing data shape, or limiting how many cards the app can display.
++- Do not rely on full-page scrolling as the overflow solution for cards.
++- Do not delete, overwrite, or "clean up" unrelated dirty work or existing evidence.
++- Do not commit unrelated modified files already present in the working tree.
++
++## Verification strategy
++> Zero human intervention - all verification is agent-executed.
++- Test decision: TDD + Vitest static CSS/markup contract, Playwright real Chrome smoke, existing shell verification
++- QA policy: every task has agent-executed scenarios
++- Evidence: `evidence/task-<N>-<slug>.<ext>`
++
++## Execution strategy
++### Parallel execution waves
++> Target 5-8 tasks per wave. <3 per wave (except final) = under-splitting.
++> Extract shared dependencies as Wave-1 tasks to maximize parallelism.
++
++Wave 1 (no dependencies):
++- Task 1: Add and satisfy the stable viewport CSS contract
++- Task 2: Add scroll-region semantics without workflow changes
++- Task 3: Add the real Chrome stable-layout smoke harness
++
++Wave 2 (after Wave 1):
++- Task 4: depends [1, 3] - Wire stable-layout smoke into verification
++- Task 5: depends [1, 2, 3, 4] - Capture regression and cleanup receipts
++
++Critical path: Task 1 -> Task 3 -> Task 4 -> Task 5
++
++### Dependency matrix
++| Task | Depends on | Blocks | Can parallelize with |
++|------|------------|--------|----------------------|
++| 1    | none       | 4, 5   | 2, 3                 |
++| 2    | none       | 5      | 1, 3                 |
++| 3    | none       | 4, 5   | 1, 2                 |
++| 4    | 1, 3       | 5      | none                 |
++| 5    | 1, 2, 3, 4 | Final verification | none        |
++
++## Todos
++> Implementation + Test = ONE task. Never separate.
++> Every task MUST have: References + Acceptance Criteria + QA Scenarios + Commit.
++
++- [ ] 1. Add and satisfy the stable viewport CSS contract
++
++  What to do: In `apps/dashboard/src/visual-design.test.ts`, add or tighten a test named `keeps board and detail surfaces viewport-stable with internal scrolling`. First make it fail against the pre-fix CSS. Then update only layout-related CSS in `apps/dashboard/src/styles.css` so the work area is viewport-sized and card overflow is isolated inside `.card-list`. Use this exact approach: base/mobile `.board-grid` gets `height: clamp(360px, 58dvh, 620px)`, `min-height: 0`, `overflow-x: auto`, `overflow-y: hidden`; `.board-column` gets `display: grid`, `grid-template-rows: auto minmax(0, 1fr)`, `height: 100%`, `min-height: 0`, `overflow: hidden`; `.card-list` gets `min-height: 0`, `overflow-y: auto`, `overscroll-behavior: contain`, and `scrollbar-gutter: stable`; `.detail-panel` gets `max-height: clamp(320px, 48dvh, 560px)`, `min-height: 0`, `overflow: hidden`; `.detail-stack` gets `max-height: 100%`, `min-height: 0`, `overflow-y: auto`. In the `@media (min-width: 820px)` block, make `.app-shell` `height: 100dvh`, `min-height: 0`, `overflow: hidden`, and `grid-template-rows: auto auto auto auto minmax(0, 1fr)`; make `.board-grid` and `.detail-panel` fill that final row with `height: 100%` and `max-height: none`. If current dirty CSS already contains a partial `--ck-board-height: calc(...)` implementation, replace it with the row/fill approach above so opened create/settings rows do not make the detail panel inaccessible.
++  Must NOT do: Do not edit React behavior, API code, task grouping, lane ordering, or visual materiality colors/shadows. Do not keep an `.app-shell` `min-height` that can exceed a short viewport, such as `min-height: 620px`.
++
++  Parallelization: Can parallel: YES | Wave 1 | Blocks: [4, 5] | Blocked by: []
++
++  References (executor has NO interview context - be exhaustive):
++  - Pattern:  `apps/dashboard/src/styles.css:53` - current `.app-shell` is where viewport sizing belongs; current dirty version uses `height: 100dvh`, `min-height: 620px`, and `overflow: hidden`.
++  - Pattern:  `apps/dashboard/src/styles.css:155` - `.board-grid` is the horizontal lane grid and current place for board height/overflow rules.
++  - Pattern:  `apps/dashboard/src/styles.css:166` - `.board-column` is the per-lane surface that must stop growing with card count.
++  - Pattern:  `apps/dashboard/src/styles.css:219` - `.card-list` is the inner list that must become the vertical scroll container.
++  - Pattern:  `apps/dashboard/src/styles.css:281` - `.detail-panel` needs stable height/overflow to avoid reflow beside the board.
++  - Pattern:  `apps/dashboard/src/styles.css:290` - `.detail-stack` is the inner detail scroll surface.
++  - Pattern:  `apps/dashboard/src/styles.css:427` - desktop grid media query controls board/detail placement and should use `minmax(0, 1fr)` for the work row.
++  - Test:     `apps/dashboard/src/visual-design.test.ts:118` - current dirty test already names the stable viewport contract; keep or refine this test instead of creating a duplicate.
++  - External: `https://developer.mozilla.org/en-US/docs/Web/CSS/overflow` - overflow only creates useful scroll behavior when the box has a constrained height/block size.
++  - External: `https://developer.mozilla.org/en-US/docs/Web/CSS/height` - `height` defines the element box and should not be overridden by larger `min-height`.
++
++  Acceptance criteria (agent-executable only):
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && test -s evidence/task-1-stable-layout-red.txt`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm test -- apps/dashboard/src/visual-design.test.ts -t "viewport-stable"`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && rg -n "height:\\s*clamp\\(360px, 58dvh, 620px\\)|grid-template-rows:\\s*auto minmax\\(0, 1fr\\)|overflow-y:\\s*auto|overscroll-behavior:\\s*contain|scrollbar-gutter:\\s*stable" apps/dashboard/src/styles.css`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && (rg -n "min-height:\\s*620px|min-height:\\s*260px" apps/dashboard/src/styles.css > evidence/task-1-stable-layout-forbidden.txt; test $? -eq 1)`
++
++  QA scenarios (MANDATORY - task incomplete without these):
++  ```
++  Scenario: Static layout contract starts RED
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && (pnpm test -- apps/dashboard/src/visual-design.test.ts -t "viewport-stable" > evidence/task-1-stable-layout-red.txt 2>&1; test $? -ne 0)
++    Expected: Command exits 0 because the wrapped test fails before the CSS implementation; evidence mentions a missing stable layout rule.
++    Evidence: evidence/task-1-stable-layout-red.txt
++
++  Scenario: Static layout contract turns GREEN
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm test -- apps/dashboard/src/visual-design.test.ts -t "viewport-stable" | tee evidence/task-1-stable-layout-green.txt'
++    Expected: Command exits 0 and output reports `visual-design.test.ts` passed for the viewport-stable test.
++    Evidence: evidence/task-1-stable-layout-green.txt
++  ```
++
++  Commit: YES | Message: `fix(dashboard): stabilize board viewport layout` | Files: [`apps/dashboard/src/styles.css`, `apps/dashboard/src/visual-design.test.ts`, `evidence/task-1-stable-layout-red.txt`, `evidence/task-1-stable-layout-green.txt`, `evidence/task-1-stable-layout-forbidden.txt`]
++
++- [ ] 2. Add scroll-region semantics without workflow changes
++
++  What to do: Add non-behavioral accessibility attributes to the existing `.card-list` wrapper in `apps/dashboard/src/App.tsx`: `role="region"`, `tabIndex={0}`, and `aria-label={`${column.label} cards`}`. Add a static assertion in `apps/dashboard/src/visual-design.test.ts` that reads `App.tsx` and verifies those attributes are present on the `.card-list` element. This gives keyboard users a named scroll target without changing card creation, selection, movement, grouping, or polling.
++  Must NOT do: Do not change `grouped`, `visibleTasks`, `refreshBoard`, selection behavior, button labels, or any API/client calls.
++
++  Parallelization: Can parallel: YES | Wave 1 | Blocks: [5] | Blocked by: []
++
++  References (executor has NO interview context - be exhaustive):
++  - Pattern:  `apps/dashboard/src/App.tsx:182` - board section maps all columns.
++  - Pattern:  `apps/dashboard/src/App.tsx:184` - each lane is rendered as `.board-column`.
++  - Pattern:  `apps/dashboard/src/App.tsx:196` - current `.card-list` wrapper is the exact element to annotate.
++  - Pattern:  `apps/dashboard/src/App.tsx:197` - card rendering must remain unchanged.
++  - Pattern:  `apps/dashboard/src/App.tsx:200` - empty-column rendering must remain unchanged.
++  - Test:     `apps/dashboard/src/visual-design.test.ts:1` - this suite already uses `readFileSync` for static source contracts.
++  - Test:     `apps/dashboard/src/ui.test.ts:87` - existing shell test protects board-first placement and visible toolbar/lane labels.
++  - External: `https://developer.mozilla.org/en-US/docs/Web/CSS/overflow` - scroll containers need accessible keyboard/context treatment when introduced.
++
++  Acceptance criteria (agent-executable only):
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && test -s evidence/task-2-scroll-region-red.txt`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm test -- apps/dashboard/src/visual-design.test.ts -t "scroll-region"`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm test -- apps/dashboard/src/ui.test.ts`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && rg -n 'className="card-list"|role="region"|tabIndex=\{0\}|aria-label=.*column.*label.*cards' apps/dashboard/src/App.tsx`
++
++  QA scenarios (MANDATORY - task incomplete without these):
++  ```
++  Scenario: Scroll-region contract starts RED
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && (pnpm test -- apps/dashboard/src/visual-design.test.ts -t "scroll-region" > evidence/task-2-scroll-region-red.txt 2>&1; test $? -ne 0)
++    Expected: Command exits 0 because the wrapped static test fails before `.card-list` has the required role, label, and tab index.
++    Evidence: evidence/task-2-scroll-region-red.txt
++
++  Scenario: Workflow model remains unchanged
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm test -- apps/dashboard/src/ui.test.ts | tee evidence/task-2-ui-behavior-green.txt'
++    Expected: Command exits 0; output reports the dashboard UI workflow model tests passed.
++    Evidence: evidence/task-2-ui-behavior-green.txt
++  ```
++
++  Commit: YES | Message: `fix(dashboard): name card scroll regions` | Files: [`apps/dashboard/src/App.tsx`, `apps/dashboard/src/visual-design.test.ts`, `evidence/task-2-scroll-region-red.txt`, `evidence/task-2-ui-behavior-green.txt`]
++
++- [ ] 3. Add the real Chrome stable-layout smoke harness
++
++  What to do: Add `scripts/dashboard-stable-layout-smoke.mjs`. Register `dashboard:stable-layout-smoke` in root `package.json`. The script must follow existing smoke style: create temp home, create local token, start dashboard API on a random port, start Vite for `apps/dashboard`, launch Playwright with `chromium.launch({ headless: true, channel: "chrome" })`, and always close browser/Vite/API plus remove temp home in `finally`. Seed cards through the API, not repeated UI clicks: create 42 backlog cards with `POST /api/tasks`, move 14 to `triage`, 7 to `todo`, and leave at least one empty column. Capture metrics before and after overload at desktop `1366x900` and mobile `390x844`: board bounding box y/height, column heights, per-column `.card-list` `clientHeight`, `scrollHeight`, `scrollTop` after setting it, document scroll height, viewport height, and screenshot byte counts. Fail if board/detail y or height changes by more than 1px between empty and overloaded states, if any overloaded `.card-list` is not scrollable, or if `document.documentElement.scrollHeight` grows because of card count on desktop.
++  Must NOT do: Do not start a real worker, use live Codex, use human Chrome state, or mutate repo data. Do not use bundled Chromium as the only QA path.
++
++  Parallelization: Can parallel: YES | Wave 1 | Blocks: [4, 5] | Blocked by: []
++
++  References (executor has NO interview context - be exhaustive):
++  - Pattern:  `scripts/dashboard-smoke.mjs:1` - existing smoke imports filesystem/temp helpers.
++  - Pattern:  `scripts/dashboard-smoke.mjs:22` - current smoke uses a temp home.
++  - Pattern:  `scripts/dashboard-smoke.mjs:32` - current smoke starts the dashboard API.
++  - Pattern:  `scripts/dashboard-smoke.mjs:36` - current smoke starts Vite for the dashboard app.
++  - Pattern:  `scripts/dashboard-smoke.mjs:44` - current smoke launches Playwright with `channel: "chrome"`.
++  - Pattern:  `scripts/dashboard-smoke.mjs:138` - current smoke cleanup pattern closes resources in `finally`.
++  - API/Type: `apps/dashboard/src/api-http.ts:55` - `GET /api/tasks` route.
++  - API/Type: `apps/dashboard/src/api-http.ts:59` - `POST /api/tasks` route.
++  - API/Type: `apps/dashboard/src/api-http.ts:101` - `POST /api/tasks/:id/move` route.
++  - Pattern:  `package.json:15` - root dashboard smoke scripts are registered here.
++  - External: `https://playwright.dev/docs/browsers` - official docs for branded Chrome channel support.
++
++  Acceptance criteria (agent-executable only):
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && test -s evidence/task-3-stable-layout-smoke-red.txt`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && rg -n "dashboard:stable-layout-smoke" package.json`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && rg -n "channel: \"chrome\"|POST|/api/tasks|scrollHeight|clientHeight|getBoundingClientRect|cleanup=" scripts/dashboard-stable-layout-smoke.mjs`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm dashboard:stable-layout-smoke`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && test -s evidence/task-3-stable-layout-smoke.txt && test -s evidence/task-3-stable-layout-desktop.png && test -s evidence/task-3-stable-layout-mobile.png`
++
++  QA scenarios (MANDATORY - task incomplete without these):
++  ```
++  Scenario: Chrome overloaded-column layout stays stable
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm dashboard:stable-layout-smoke | tee evidence/task-3-stable-layout-console.txt'
++    Expected: Command exits 0; evidence contains `manual-channel=browser use with Chrome Playwright`, `desktopStable=true`, `mobileStable=true`, `overloadedColumnScrollable=true`, and nonzero screenshot bytes.
++    Evidence: evidence/task-3-stable-layout-smoke.txt
++
++  Scenario: Smoke cleanup receipts are present
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && rg -n "cleanup=browser closed|cleanup=vite closed|cleanup=api closed|cleanup=removed" evidence/task-3-stable-layout-smoke.txt
++    Expected: Command exits 0 and proves the script closed browser/server resources and removed the temp home.
++    Evidence: evidence/task-3-stable-layout-smoke.txt
++  ```
++
++  Commit: YES | Message: `test(dashboard): add stable layout chrome smoke` | Files: [`scripts/dashboard-stable-layout-smoke.mjs`, `package.json`, `evidence/task-3-stable-layout-smoke-red.txt`, `evidence/task-3-stable-layout-console.txt`, `evidence/task-3-stable-layout-smoke.txt`, `evidence/task-3-stable-layout-desktop.png`, `evidence/task-3-stable-layout-mobile.png`]
++
++- [ ] 4. Wire stable-layout smoke into verification
++
++  What to do: Add `pnpm dashboard:stable-layout-smoke` to `scripts/verify-all.sh` after the existing `dashboard:smoke` check. If `scripts/final-dashboard-smoke-summary.mjs` remains the final dashboard evidence aggregator, extend it to require `evidence/task-3-stable-layout-smoke.txt` and include a line such as `source=task-3-stable-layout-smoke.txt` plus `stable-layout=PASS`. First capture RED evidence that verification does not yet mention stable layout, then update the scripts and capture GREEN evidence.
++  Must NOT do: Do not remove existing checks from `verify-all.sh`. Do not rename existing evidence consumed by other scripts. Do not make stable-layout smoke replace workflow smoke.
++
++  Parallelization: Can parallel: NO | Wave 2 | Blocks: [5] | Blocked by: [1, 3]
++
++  References (executor has NO interview context - be exhaustive):
++  - Pattern:  `scripts/verify-all.sh:52` - verify-all starts lint/typecheck/test checks.
++  - Pattern:  `scripts/verify-all.sh:59` - existing dashboard smoke check location.
++  - Pattern:  `scripts/final-dashboard-smoke-summary.mjs:17` - final summary currently reads required smoke evidence.
++  - Pattern:  `scripts/final-dashboard-smoke-summary.mjs:42` - final summary writes `final-dashboard-smoke.txt`.
++  - Pattern:  `package.json:20` - root `verify:all` delegates to `scripts/verify-all.sh`.
++  - Test:     `scripts/dashboard-stable-layout-smoke.mjs` - new stable layout smoke from Task 3.
++
++  Acceptance criteria (agent-executable only):
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && test -s evidence/task-4-verify-wire-red.txt`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && rg -n "dashboard:stable-layout-smoke" scripts/verify-all.sh package.json`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && rg -n "task-3-stable-layout-smoke|stable-layout=PASS" scripts/final-dashboard-smoke-summary.mjs`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && bash -n scripts/verify-all.sh`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm dashboard:stable-layout-smoke`
++
++  QA scenarios (MANDATORY - task incomplete without these):
++  ```
++  Scenario: Verification wiring starts RED
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && (rg -n "dashboard:stable-layout-smoke|task-3-stable-layout-smoke" scripts/verify-all.sh scripts/final-dashboard-smoke-summary.mjs > evidence/task-4-verify-wire-red.txt; test $? -ne 0)
++    Expected: Command exits 0 because the wrapped search fails before verification wiring exists.
++    Evidence: evidence/task-4-verify-wire-red.txt
++
++  Scenario: Stable layout is part of verification
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'rg -n "dashboard:stable-layout-smoke|task-3-stable-layout-smoke|stable-layout=PASS" scripts/verify-all.sh scripts/final-dashboard-smoke-summary.mjs package.json | tee evidence/task-4-verify-wire-green.txt'
++    Expected: Command exits 0 and output shows stable-layout smoke is registered and summarized.
++    Evidence: evidence/task-4-verify-wire-green.txt
++  ```
++
++  Commit: YES | Message: `test(dashboard): verify stable layout smoke` | Files: [`scripts/verify-all.sh`, `scripts/final-dashboard-smoke-summary.mjs`, `package.json`, `evidence/task-4-verify-wire-red.txt`, `evidence/task-4-verify-wire-green.txt`]
++
++- [ ] 5. Capture regression and cleanup receipts
++
++  What to do: Run the focused dashboard verification set after Tasks 1-4 and capture a compact receipt proving the change stayed layout-only. Required checks: static contract, UI model, typecheck, stable layout smoke, existing dashboard smoke, and a diff scope audit. The scope audit must show changed source files are limited to `apps/dashboard/src/styles.css`, `apps/dashboard/src/App.tsx`, `apps/dashboard/src/visual-design.test.ts`, `scripts/dashboard-stable-layout-smoke.mjs`, `scripts/verify-all.sh`, `scripts/final-dashboard-smoke-summary.mjs`, and `package.json`, plus evidence and this plan. If the executor discovers current dirty files outside this set, they must not revert them; they should list them as pre-existing in the evidence.
++  Must NOT do: Do not commit a "cleanup" change that reformats unrelated files. Do not delete existing evidence. Do not claim `verify:all` passed unless it actually passed in the current checkout.
++
++  Parallelization: Can parallel: NO | Wave 2 | Blocks: [Final verification] | Blocked by: [1, 2, 3, 4]
++
++  References (executor has NO interview context - be exhaustive):
++  - Pattern:  `package.json:10` - `pnpm typecheck` includes lint and TypeScript build.
++  - Pattern:  `package.json:11` - root test command is Vitest.
++  - Pattern:  `package.json:15` - existing dashboard smoke must keep passing.
++  - Pattern:  `package.json:20` - `pnpm verify:all` is the final all-up gate.
++  - Pattern:  `scripts/verify-all.sh:61` - verify-all writes JSON summaries to evidence.
++  - Test:     `apps/dashboard/src/ui.test.ts:87` - behavior guard for board-first shell and lane labels.
++  - Test:     `apps/dashboard/src/visual-design.test.ts:118` - layout contract guard.
++
++  Acceptance criteria (agent-executable only):
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm test -- apps/dashboard/src/visual-design.test.ts apps/dashboard/src/ui.test.ts | tee evidence/task-5-stable-layout-tests.txt'`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm typecheck | tee evidence/task-5-stable-layout-typecheck.txt'`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm dashboard:stable-layout-smoke | tee evidence/task-5-stable-layout-smoke-rerun.txt'`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm dashboard:smoke | tee evidence/task-5-dashboard-smoke-regression.txt'`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'git status --short && git diff --name-only' > evidence/task-5-stable-layout-scope.txt`
++
++  QA scenarios (MANDATORY - task incomplete without these):
++  ```
++  Scenario: Focused regression suite passes
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm test -- apps/dashboard/src/visual-design.test.ts apps/dashboard/src/ui.test.ts && pnpm typecheck && pnpm dashboard:stable-layout-smoke && pnpm dashboard:smoke' > evidence/task-5-stable-layout-regression.txt 2>&1
++    Expected: Command exits 0; evidence includes Vitest pass output, typecheck completion, stable-layout smoke PASS, and dashboard smoke PASS.
++    Evidence: evidence/task-5-stable-layout-regression.txt
++
++  Scenario: Cleanup and scope receipt exists
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'rg -n "cleanup=browser closed|cleanup=vite closed|cleanup=api closed|cleanup=removed" evidence/task-3-stable-layout-smoke.txt evidence/task-5-stable-layout-smoke-rerun.txt && git diff --name-only' > evidence/task-5-cleanup-scope-receipt.txt 2>&1
++    Expected: Command exits 0; cleanup lines are present and changed source paths are limited to the task files or explicitly documented as pre-existing dirty work.
++    Evidence: evidence/task-5-cleanup-scope-receipt.txt
++  ```
++
++  Commit: NO | Message: `test(dashboard): record stable layout regression evidence` | Files: [`evidence/task-5-stable-layout-tests.txt`, `evidence/task-5-stable-layout-typecheck.txt`, `evidence/task-5-stable-layout-smoke-rerun.txt`, `evidence/task-5-dashboard-smoke-regression.txt`, `evidence/task-5-stable-layout-scope.txt`, `evidence/task-5-stable-layout-regression.txt`, `evidence/task-5-cleanup-scope-receipt.txt`]
++
++## Final verification wave (MANDATORY - after all implementation tasks)
++> Runs in PARALLEL. ALL must APPROVE. Surface results to the caller and wait for an explicit "okay" before declaring complete.
++- [ ] F1. Plan compliance audit - every task done, every acceptance criterion met
++- [ ] F2. Code quality review - diagnostics clean, idioms match, no dead code
++- [ ] F3. Real manual QA - every QA scenario executed with evidence captured
++- [ ] F4. Scope fidelity - nothing extra shipped beyond Must-Have, nothing Must-NOT-Have introduced
++
++## Commit strategy
++- One logical change per commit. Conventional Commits (`<type>(<scope>): <subject>` body + footer).
++- Atomic: every commit builds and passes tests on its own.
++- No "WIP" / "fix typo squash later" commits on the final branch - clean up before merge.
++- Reference the plan file path in the final commit footer: `Plan: plans/stable-board-viewport-layout.md`.
++
++## Success criteria
++- All Must-Have shipped; all QA scenarios pass with captured evidence; F1-F4 approved; commit history clean.

@@ -40,23 +40,23 @@ export interface DashboardSummary {
   };
 }
 
-export interface SettingsWorkspace {
-  readonly id: string;
-  readonly path: string;
+export interface DashboardShellSummary {
+  readonly title: string;
+  readonly boardFirst: boolean;
+  readonly createPlacement: "compact-toolbar";
+  readonly settingsPlacement: "drawer";
+  readonly emptyColumnText: string;
+  readonly toolbarActions: readonly string[];
+  readonly columns: readonly DashboardColumn[];
 }
 
 export interface SettingsSafetyInput {
-  readonly liveModeEnabled: boolean;
-  readonly liveMutationAcknowledged: boolean;
-  readonly liveExecutorWorkspaceId: string;
-  readonly workspaces: readonly SettingsWorkspace[];
+  readonly workspacePath: string;
 }
 
 export interface SettingsSafetySummary {
   readonly canSave: boolean;
   readonly error: string | null;
-  readonly modeLabel: string;
-  readonly executorWorkspaceOptions: readonly string[];
 }
 
 export interface SelectedTaskSummary extends DashboardTask {
@@ -65,37 +65,24 @@ export interface SelectedTaskSummary extends DashboardTask {
 }
 
 export function settingsSafetySummary(input: SettingsSafetyInput): SettingsSafetySummary {
-  const selectedWorkspace = input.workspaces.find((workspace) => workspace.id === input.liveExecutorWorkspaceId) ?? null;
-  if (!input.liveModeEnabled) {
-    return {
-      canSave: true,
-      error: null,
-      modeLabel: "Fake worker mode",
-      executorWorkspaceOptions: input.workspaces.map((workspace) => workspace.path)
-    };
+  if (input.workspacePath.trim().length === 0) {
+    return { canSave: false, error: "Workspace path is required." };
   }
-  if (!selectedWorkspace) {
-    return blockedSettingsSummary(input, "Add an allowlisted workspace before enabling live executor.");
-  }
-  if (!input.liveMutationAcknowledged) {
-    return blockedSettingsSummary(input, "Confirm live executor mutation risk before saving.");
-  }
-  return {
-    canSave: true,
-    error: null,
-    modeLabel: "Live executor enabled",
-    executorWorkspaceOptions: input.workspaces.map((workspace) => workspace.path)
-  };
+  return { canSave: true, error: null };
 }
 
-function blockedSettingsSummary(input: SettingsSafetyInput, error: string): SettingsSafetySummary {
-  return {
-    canSave: false,
-    error,
-    modeLabel: "Live executor blocked",
-    executorWorkspaceOptions: input.workspaces.map((workspace) => workspace.path)
-  };
+export function settingsErrorMessage(errorCode: string): string {
+  return (
+    settingsErrorMessages[errorCode] ??
+    (errorCode.startsWith("CK_") ? "Settings could not be saved." : errorCode)
+  );
 }
+
+const settingsErrorMessages: Readonly<Record<string, string>> = {
+  CK_WORKSPACE_DIRECTORY_MISSING: "Workspace directory does not exist.",
+  CK_WORKSPACE_DIRECTORY_REQUIRED: "Workspace path must be a directory.",
+  CK_SETTINGS_WORKSPACE_PATH_REQUIRED: "Workspace path is required."
+};
 
 type DashboardAction =
   | { readonly type: "create-task"; readonly title: string; readonly body: string }
@@ -113,11 +100,43 @@ export const DASHBOARD_COLUMNS: readonly DashboardColumn[] = [
   { status: "backlog", label: "Backlog" },
   { status: "triage", label: "Triage" },
   { status: "todo", label: "Todo" },
-  { status: "running", label: "Running" },
-  { status: "done", label: "Done" },
-  { status: "review_needed", label: "Review Needed" },
-  { status: "blocked", label: "Blocked" }
+  { status: "running", label: "In Progress" },
+  { status: "blocked", label: "Blocked" },
+  { status: "review_needed", label: "Review" },
+  { status: "done", label: "Done" }
 ];
+
+export function dashboardShellSummary(): DashboardShellSummary {
+  return {
+    title: "Kanban",
+    boardFirst: true,
+    createPlacement: "compact-toolbar",
+    settingsPlacement: "drawer",
+    emptyColumnText: "-- no tasks --",
+    toolbarActions: ["+ New card", "Settings", "Search", "Refresh", "Clear filters"],
+    columns: DASHBOARD_COLUMNS
+  };
+}
+
+export function canCreateInColumn(status: DashboardColumn["status"]): boolean {
+  return status === "backlog" || status === "triage";
+}
+
+export function dashboardStatusLabel(status: TaskStatus): string {
+  if (status === "backlog") {
+    return "Backlog";
+  }
+  if (status === "triage") {
+    return "Triage";
+  }
+  if (status === "running") {
+    return "In Progress";
+  }
+  if (status === "review_needed") {
+    return "Review";
+  }
+  return status.charAt(0).toUpperCase() + status.slice(1).replaceAll("_", " ");
+}
 
 export function createEmptyDashboardState(): DashboardState {
   return {
@@ -186,7 +205,7 @@ export function dashboardSummary(state: DashboardState): DashboardSummary {
       : null,
     mobile: {
       cards: state.tasks,
-      primaryActions: ["Create", "Move", "Run dispatch", "Comment"]
+      primaryActions: ["+ New card", "Drag card", "Comment"]
     }
   };
 }

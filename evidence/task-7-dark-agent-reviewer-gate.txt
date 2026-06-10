@@ -1,0 +1,11 @@
+PASS task-7-dark-agent-reviewer-gate=true
+full_surface_diff=evidence/dark-agent-full-surface-diff.patch
+full_surface_diff_lines=2318
+full_surface_diff_bytes=106902
+includes_main_imports=true
+includes_untracked_visual_files=true
+diff_check=evidence/dark-agent-diff-check.txt
+scope_audit=evidence/dark-agent-scope-audit.txt
+final_tests=evidence/dark-agent-final-full-test.txt
+final_typecheck=evidence/dark-agent-final-typecheck.txt
+final_verify_all=evidence/dark-agent-final-verify-all.txt

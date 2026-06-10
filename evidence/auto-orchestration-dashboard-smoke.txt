@@ -1,0 +1,15 @@
+
+> codex-kanban@0.1.0 dashboard:smoke /Users/gwjeon/mac_work/codex-kanban
+> pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs && node scripts/dashboard-run-controls-smoke.mjs && node scripts/dashboard-stable-layout-smoke.mjs && node scripts/final-dashboard-smoke-summary.mjs
+
+
+> @codex-kanban/dashboard@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> tsc -b
+
+Port 5173 is in use, trying another one...
+dashboard:smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashboard-smoke.txt
+Port 5173 is in use, trying another one...
+dashboard:run-controls-smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-14-run-controls.txt
+Port 5173 is in use, trying another one...
+dashboard:stable-layout-smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-3-stable-layout-smoke.txt
+final dashboard smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/final-dashboard-smoke.txt

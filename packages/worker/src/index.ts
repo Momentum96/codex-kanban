@@ -6,7 +6,15 @@ import { corePackageName } from "@codex-kanban/core";
 
 export const workerPackageName = "@codex-kanban/worker";
 
+export { buildWorkerPrompt } from "./prompt.js";
+export { createCodexSdkEventSource, runCodexWorkerSdk } from "./codex-sdk-source.js";
 export { buildCodexExecInvocation, runCodexWorker } from "./runtime.js";
+export { runCodexWorkerFromEventSource } from "./event-source-runtime.js";
+export { listRunLogs } from "./run-artifacts.js";
+export { runCodexWorkerStreaming } from "./streaming.js";
+export type { CodexSdkClient } from "./codex-sdk-source.js";
+export type { CodexEventSource, CodexEventSourceChunk } from "./event-source-runtime.js";
+export type { BuildWorkerPromptInput } from "./prompt.js";
 export { runFakeRoleWorker } from "./roles.js";
 export type {
   CodexExecInvocation,
@@ -20,7 +28,14 @@ export function describeWorker(): string {
   return `${workerPackageName} scaffold linked to ${corePackageName}`;
 }
 
-export type FakeCodexFixture = "success" | "review-needed" | "timeout" | "malformed-json" | "non-zero";
+export type FakeCodexFixture =
+  | "success"
+  | "review-needed"
+  | "timeout"
+  | "malformed-json"
+  | "non-zero"
+  | "modern-success"
+  | "slow-modern-success";
 
 export interface IsolatedHarness {
   root: string;
@@ -141,8 +156,16 @@ function mkdtempCompat(prefix: string): string {
 
 function fakeCodexScript(fixture: FakeCodexFixture): string {
   return `#!/usr/bin/env node
+import { writeFileSync } from "node:fs";
 const fixture = ${JSON.stringify(fixture)};
+const outputIndex = process.argv.findIndex((arg) => arg === "-o" || arg === "--output-last-message");
+const finalMessagePath = outputIndex >= 0 ? process.argv[outputIndex + 1] : "";
 const write = (frame) => console.log(JSON.stringify(frame));
+const writeFinal = (message) => {
+  if (finalMessagePath) {
+    writeFileSync(finalMessagePath, message, "utf8");
+  }
+};
 
 if (fixture === "malformed-json") {
   write({ type: "session.started", fixture });
@@ -156,7 +179,27 @@ if (fixture === "non-zero") {
   process.exit(17);
 }
 
-if (fixture === "timeout") {
+if (fixture === "modern-success") {
+  write({ type: "thread.started", thread_id: "thread_fake" });
+  write({ type: "turn.started" });
+  write({ type: "item.started", item: { type: "command_execution", command: "/bin/zsh -lc pwd" } });
+  write({
+    type: "item.completed",
+    item: { type: "command_execution", command: "/bin/zsh -lc pwd", aggregated_output: "/tmp/workspace\\n", exit_code: 0 }
+  });
+  write({ type: "item.completed", item: { type: "agent_message", text: "Workspace inspected." } });
+  write({ type: "turn.completed", usage: { input_tokens: 1, output_tokens: 1 } });
+  writeFinal("Workspace inspected.");
+} else if (fixture === "slow-modern-success") {
+  write({ type: "thread.started", thread_id: "thread_fake" });
+  setTimeout(() => write({ type: "turn.started" }), 500);
+  setTimeout(() => write({ type: "item.started", item: { type: "command_execution", command: "/bin/zsh -lc pwd" } }), 1_000);
+  setTimeout(() => write({ type: "item.completed", item: { type: "agent_message", text: "Slow workspace inspected." } }), 3_000);
+  setTimeout(() => {
+    write({ type: "turn.completed", usage: { input_tokens: 1, output_tokens: 1 } });
+    writeFinal("Slow workspace inspected.");
+  }, 4_000);
+} else if (fixture === "timeout") {
   write({ type: "session.started", fixture });
   setTimeout(() => write({ type: "assistant.final", outcome: "timeout-fixture" }), 10_000);
 } else {
@@ -165,9 +208,24 @@ if (fixture === "timeout") {
   write({ type: "agent.progress", message: "parsed card" });
   write({ type: "agent.progress", message: "prepared result" });
   write({
+    type: "item.completed",
+    item: {
+      type: "agent_message",
+      text:
+        fixture === "review-needed"
+          ? "Fake Codex final response: review is needed."
+          : "Fake Codex final response: completed the card."
+    }
+  });
+  write({
     type: "assistant.final",
     outcome: fixture === "review-needed" ? "review_needed" : "success"
   });
+  writeFinal(
+    fixture === "review-needed"
+      ? "Fake Codex final response: review is needed."
+      : "Fake Codex final response: completed the card."
+  );
 }
 `;
 }

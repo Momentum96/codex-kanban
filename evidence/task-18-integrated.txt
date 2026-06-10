@@ -1,21 +1,21 @@
 PASS integrated CLI/MCP/dashboard acceptance
 manual-channel=browser use with Chrome Playwright
 page.goto(dashboardUrl) PASS
-page.click('[data-testid="move-triage"]') PASS
-page.click('text=Run dispatch') triage PASS
-page.click('text=Run dispatch') executor PASS
-home=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-integrated-kUn5EA
-task_id=t_a63eca2ae8a3
+drag-card-to-column('Integrated shared board','Triage') PASS
+auto-triage=move to triage PASS
+auto-executor=triage completion PASS
+home=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-integrated-gkCESy
+task_id=t_302280a94f00
 final_status=done
 runs_count=2
-events_count=9
+events_count=20
 diagnostics_task_count=1
 mcp_comment=visible-in-cli-events
-screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/task-18-integrated.png bytes=278871
+screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/task-18-integrated.png bytes=126052
 prompt_injection=inert
 live_mode=not-required
 cleanup=browser closed
-cleanup=vite closed
 cleanup=api closed
-cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-integrated-kUn5EA
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-integrated-gkCESy
 cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-task18-injected if present
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-fake-codex-tRgAjd

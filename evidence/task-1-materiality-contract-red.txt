@@ -1,0 +1,809 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run -- apps/dashboard/src/visual-design.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+ ❯ apps/dashboard/src/visual-design.test.ts (6 tests | 2 failed) 8ms
+     × describes the high-end dashboard materiality contract 3ms
+     × rejects high-end design anti-patterns in dashboard CSS 1ms
+ ❯ packages/cli/src/index.test.ts (11 tests | 1 failed) 4649ms
+     × still reports the scaffold version banner on --version 63ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/cli/src/index.test.ts > cli baseline > still reports the scaffold version banner on --version
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ packages/cli/src/index.test.ts:41:27
+     39|   it("still reports the scaffold version banner on --version", () => {
+     40|     const result = runCli(["--version"]);
+     41|     expect(result.status).toBe(0);
+       |                           ^
+     42|     expect(result.stdout.trim()).toBe("0.1.0");
+     43|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  apps/dashboard/src/visual-design.test.ts > dashboard visual design contract > describes the high-end dashboard materiality contract
+AssertionError: expected undefined to be 'dense operational dashboard' // Object.is equality
+
+- Expected:
+"dense operational dashboard"
+
++ Received:
+undefined
+
+ ❯ apps/dashboard/src/visual-design.test.ts:48:34
+     46|     const design = dashboardVisualDesign();
+     47|
+     48|     expect(design.dashboardMode).toBe("dense operational dashboard");
+       |                                  ^
+     49|     expect(design.archetype).toEqual({
+     50|       vibe: "soft structuralism",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  apps/dashboard/src/visual-design.test.ts > dashboard visual design contract > rejects high-end design anti-patterns in dashboard CSS
+AssertionError: expected ':root {\n  color: #1b1f24;\n  backgro…' not to match /\b(Inter|Roboto|Arial|Open Sans|Helve…/
+
+- Expected:
+/\b(Inter|Roboto|Arial|Open Sans|Helvetica)\b/
+
++ Received:
+":root {
+  color: #1b1f24;
+  background: #f6f7f4;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+  border: 1px solid #b7bcb4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1b1f24;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: #476650;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid #b7bcb4;
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: #ffffff;
+  color: #1b1f24;
+}
+
+textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.topbar h1,
+.detail-stack h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #5b625c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.primary-button,
+.quick-create button,
+.comment-form button,
+.settings-form button,
+.workspace-form button {
+  background: #263b2c;
+  color: #ffffff;
+  border-color: #263b2c;
+}
+
+.board-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.toolbar-button {
+  min-height: 38px;
+  padding: 7px 10px;
+}
+
+.search-box {
+  min-width: min(260px, 100%);
+}
+
+.search-box span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.search-box input {
+  min-height: 38px;
+  padding: 8px 10px;
+}
+
+.quick-create {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr);
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 12px;
+  border: 1px solid #d5d9d0;
+  border-radius: 8px;
+  background: #fbfbf8;
+  padding: 10px;
+}
+
+.quick-create span,
+.comment-form span,
+.settings-form span,
+.workspace-form span {
+  display: block;
+  margin-bottom: 4px;
+  color: #4a514b;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.notice {
+  margin: 0;
+  color: #4a514b;
+  font-size: 14px;
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(220px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.board-column {
+  min-height: 260px;
+  border: 1px solid #d5d9d0;
+  border-radius: 8px;
+  background: #fbfbf8;
+  padding: 10px;
+}
+
+.board-column header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.board-column h2,
+.detail-stack h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.column-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.column-tools span {
+  min-width: 28px;
+  border-radius: 999px;
+  background: #e6ece4;
+  padding: 3px 8px;
+  text-align: center;
+}
+
+.column-tools button {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.empty-column {
+  margin: 4px 0;
+  color: #858b86;
+  font-size: 13px;
+  text-align: center;
+}
+
+.card-list,
+.detail-stack,
+.run-list {
+  display: grid;
+  gap: 10px;
+}
+
+.task-card,
+.run-card,
+.spec-box {
+  border: 1px solid #d7dbd2;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 10px;
+}
+
+.task-card.selected {
+  border-color: #476650;
+}
+
+.card-open {
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.card-open strong,
+.card-open span,
+.run-card span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.card-open span,
+.muted,
+.run-card span,
+.timeline span {
+  color: #606962;
+  font-size: 13px;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.card-actions button {
+  min-height: 36px;
+  padding: 6px 10px;
+}
+
+.detail-panel {
+  margin-top: 16px;
+  border-top: 2px solid #d5d9d0;
+  padding-top: 16px;
+}
+
+.settings-drawer {
+  margin-top: 16px;
+}
+
+.detail-stack p {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.mini-list strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.mini-list ul,
+.timeline {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.mini-list li,
+.timeline li {
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.comment-form,
+.retry-form,
+.run-controls,
+.settings-form,
+.workspace-form,
+.workspace-list {
+  display: grid;
+  gap: 10px;
+}
+
+.warning-button {
+  border-color: #9a4e3d;
+  background: #7f3528;
+  color: #ffffff;
+}
+
+.error-text {
+  margin: 0;
+  color: #8c2f24;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.run-metadata {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.run-tail-card {
+  background: #f8faf6;
+}
+
+.settings-panel {
+  display: grid;
+  gap: 12px;
+  border: 1px solid #d5d9d0;
+  border-radius: 8px;
+  background: #fbfbf8;
+  padding: 12px;
+}
+
+.settings-header,
+.workspace-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.settings-header span {
+  border-radius: 999px;
+  background: #e6ece4;
+  padding: 4px 8px;
+  color: #334438;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.settings-facts div {
+  min-width: 0;
+}
+
+.settings-facts dt {
+  color: #606962;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.settings-facts dd,
+.workspace-row span {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox-row input {
+  width: auto;
+}
+
+.workspace-row {
+  border: 1px solid #d7dbd2;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 8px;
+}
+
+@media (min-width: 820px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-areas:
+      \"top top\"
+      \"toolbar toolbar\"
+      \"create create\"
+      \"settings settings\"
+      \"board detail\";
+    gap: 0 18px;
+    padding: 24px;
+  }
+
+  .topbar {
+    grid-area: top;
+  }
+
+  .board-toolbar {
+    grid-area: toolbar;
+  }
+
+  .quick-create {
+    grid-area: create;
+    grid-template-columns: minmax(180px, 260px) minmax(240px, 1fr) minmax(120px, 160px) 110px;
+  }
+
+  .board-grid {
+    grid-area: board;
+  }
+
+  .detail-panel {
+    grid-area: detail;
+    margin-top: 0;
+    border-top: 0;
+    border-left: 2px solid #d5d9d0;
+    padding: 0 0 0 18px;
+  }
+
+  .settings-drawer {
+    grid-area: settings;
+    margin: 0 0 12px;
+  }
+}
+
+:root {
+  --ck-ink: #171614;
+  --ck-ink-soft: #27302b;
+  --ck-paper: #e7ece8;
+  --ck-porcelain: #f8fbf7;
+  --ck-mist: #cad6cc;
+  --ck-line: rgba(39, 48, 43, 0.18);
+  --ck-copper: #b8653b;
+  --ck-moss: #526b4f;
+  --ck-signal: #d9a441;
+
+  color: var(--ck-ink);
+  background: #e7ece8;
+  font-family:
+    Geist, \"Cabinet Grotesk\", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background-color: #e7ece8;
+  background-size: 28px 28px;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: \"\";
+  background-color: rgba(23, 22, 20, 0.035);
+  mix-blend-mode: multiply;
+}
+
+button,
+input,
+select,
+textarea {
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease,
+    background 180ms ease;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(217, 164, 65, 0.72);
+  outline-offset: 3px;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+input,
+select,
+textarea {
+  border-color: rgba(39, 48, 43, 0.2);
+  background: rgba(248, 251, 247, 0.84);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: rgba(184, 101, 59, 0.68);
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  color: var(--ck-ink);
+}
+
+.topbar {
+  position: relative;
+  align-items: end;
+  min-height: 74px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(39, 48, 43, 0.14);
+}
+
+.topbar::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  width: min(42vw, 420px);
+  height: 1px;
+  content: \"\";
+  background-color: var(--ck-copper);
+}
+
+.topbar h1 {
+  font-size: 46px;
+  font-weight: 760;
+  letter-spacing: 0;
+}
+
+.eyebrow {
+  color: rgba(39, 48, 43, 0.68);
+  font-size: 11px;
+  font-weight: 760;
+}
+
+.board-toolbar,
+.quick-create,
+.settings-panel {
+  border: 1px solid rgba(248, 251, 247, 0.62);
+  background-color: rgba(248, 251, 247, 0.84);
+  backdrop-filter: blur(18px);
+}
+
+.board-toolbar {
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.primary-button,
+.quick-create button,
+.comment-form button,
+.settings-form button,
+.workspace-form button {
+  border-color: rgba(23, 22, 20, 0.92);
+  background-color: var(--ck-ink);
+  color: #f8fbf7;
+  font-weight: 740;
+}
+
+.toolbar-button {
+  border-color: rgba(39, 48, 43, 0.2);
+  background: rgba(248, 251, 247, 0.72);
+  color: var(--ck-ink-soft);
+  font-weight: 680;
+}
+
+.notice {
+  color: rgba(39, 48, 43, 0.68);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.board-grid {
+  gap: 12px;
+  padding: 4px 2px 18px;
+}
+
+.board-column {
+  position: relative;
+  min-height: 286px;
+  border: 1px solid rgba(248, 251, 247, 0.68);
+  background-color: rgba(248, 251, 247, 0.72);
+  outline: 1px solid rgba(39, 48, 43, 0.08);
+}
+
+.board-column::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: \"\";
+  border-radius: inherit;
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.board-column header {
+  position: relative;
+}
+
+.board-column h2 {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.column-tools span {
+  background: rgba(23, 22, 20, 0.08);
+  color: rgba(23, 22, 20, 0.72);
+  font-size: 12px;
+  font-weight: 760;
+}
+
+.column-tools button {
+  border-color: rgba(184, 101, 59, 0.28);
+  background: rgba(248, 251, 247, 0.74);
+  color: var(--ck-copper);
+}
+
+.task-card,
+.run-card,
+.spec-box,
+.workspace-row {
+  border-color: rgba(56, 48, 36, 0.14);
+  background-color: var(--ck-porcelain);
+  outline: 1px solid rgba(248, 251, 247, 0.58);
+}
+
+.task-card {
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.task-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(184, 101, 59, 0.42);
+  outline-color: rgba(184, 101, 59, 0.34);
+}
+
+.task-card.selected {
+  border-color: rgba(184, 101, 59, 0.76);
+  outline: 2px solid rgba(184, 101, 59, 0.24);
+}
+
+.card-open strong {
+  color: var(--ck-ink);
+  font-weight: 780;
+  letter-spacing: 0;
+}
+
+.card-actions button {
+  border-color: rgba(82, 107, 79, 0.24);
+  background: rgba(82, 107, 79, 0.1);
+  color: #2c4c32;
+  font-weight: 720;
+}
+
+.detail-panel {
+  border-color: rgba(39, 48, 43, 0.18);
+}
+
+.detail-stack h2 {
+  font-size: 26px;
+  font-weight: 780;
+  letter-spacing: 0;
+}
+
+.run-tail-card {
+  background-color: var(--ck-ink);
+  color: #f8fbf7;
+}
+
+.run-tail-card .muted,
+.run-tail-card span,
+.run-tail-card p {
+  color: rgba(248, 251, 247, 0.72);
+}
+
+.warning-button {
+  border-color: rgba(127, 53, 40, 0.82);
+  background-color: #7f3528;
+  color: #f8fbf7;
+}
+
+.empty-column {
+  border: 1px dashed rgba(39, 48, 43, 0.2);
+  border-radius: 8px;
+  padding: 18px 10px;
+  background: rgba(248, 251, 247, 0.35);
+}
+
+@media (max-width: 640px) {
+  .topbar h1 {
+    font-size: 34px;
+  }
+
+  .detail-stack h2 {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  input,
+  select,
+  textarea,
+  .task-card {
+    transition: none;
+  }
+
+  button:hover,
+  .task-card:hover {
+    transform: none;
+  }
+}
+"
+
+ ❯ apps/dashboard/src/visual-design.test.ts:76:36
+     74|     const dashboardManifest = readFileSync(join(packageRoot, "apps/das…
+     75|
+     76|     expect(dashboardCssSource).not.toMatch(/\b(Inter|Roboto|Arial|Open…
+       |                                    ^
+     77|     expect(polishCssSource).not.toMatch(/backdrop-filter/);
+     78|     expect(polishCssSource).not.toMatch(/transition:[^;]*(?:linear|eas…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 15 passed (17)
+      Tests  3 failed | 75 passed (78)
+   Start at  17:47:31
+   Duration  4.94s (transform 1.20s, setup 0ms, import 2.41s, tests 6.54s, environment 2ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

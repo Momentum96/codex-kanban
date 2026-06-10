@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-06-02T09:29:28.905Z",
+  "generatedAt": "2026-06-09T08:26:38.093Z",
   "repoRoot": "/Users/gwjeon/mac_work/codex-kanban",
   "mode": "local-fake-required",
   "liveCodex": "not-requested",
@@ -9,53 +9,59 @@
       "name": "lint",
       "command": "pnpm lint",
       "exitCode": 0,
-      "outputTail": "\n> codex-kanban@0.1.0 lint /Users/gwjeon/mac_work/codex-kanban\n> node scripts/lint.mjs\n\nlint scaffold checks passed\n"
+      "outputTail": "\n> @codex-kanban/repo@0.1.0 lint /Users/gwjeon/mac_work/codex-kanban\n> node scripts/lint.mjs\n\nlint scaffold checks passed\n"
     },
     {
       "name": "typecheck",
       "command": "pnpm typecheck",
       "exitCode": 0,
-      "outputTail": "\n> codex-kanban@0.1.0 typecheck /Users/gwjeon/mac_work/codex-kanban\n> node scripts/lint.mjs && tsc -b --pretty false\n\nlint scaffold checks passed\n"
+      "outputTail": "\n> @codex-kanban/repo@0.1.0 typecheck /Users/gwjeon/mac_work/codex-kanban\n> node scripts/lint.mjs && tsc -b --pretty false\n\nlint scaffold checks passed\n"
     },
     {
       "name": "test",
       "command": "pnpm test",
       "exitCode": 0,
-      "outputTail": "\n> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban\n> vitest run\n\n\n RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban\n\n\n Test Files  16 passed (16)\n      Tests  70 passed (70)\n   Start at  18:29:04\n   Duration  3.67s (transform 521ms, setup 0ms, import 891ms, tests 4.62s, environment 1ms)\n\n"
+      "outputTail": "\n> @codex-kanban/repo@0.1.0 test /Users/gwjeon/mac_work/codex-kanban\n> vitest run\n\n\n RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban\n\n\n Test Files  22 passed (22)\n      Tests  119 passed (119)\n   Start at  17:25:29\n   Duration  39.79s (transform 672ms, setup 0ms, import 1.26s, tests 55.34s, environment 2ms)\n\n"
     },
     {
       "name": "test:e2e",
       "command": "pnpm test:e2e",
       "exitCode": 0,
-      "outputTail": "\n> codex-kanban@0.1.0 test:e2e /Users/gwjeon/mac_work/codex-kanban\n> node scripts/e2e-placeholder.mjs && node scripts/integrated-acceptance.mjs\n\nPASS CLI fake-worker demo\nmanual-channel=tmux send-keys equivalent CLI command sequence executed by bash\nhome=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-demo-cli-4ATu7n\ntask_id=t_ed3d3b7bc9b9\nfinal_status=done\nruns_count=2\nevents_count=6\nmode=fake\nlive_mode=not-required\nprompt_injection=inert\ntest:e2e PASS CLI fake-worker board flow\n\n> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban\n> tsc -b\n\nintegrated acceptance PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-18-integrated.txt\n"
+      "outputTail": "\n> @codex-kanban/repo@0.1.0 test:e2e /Users/gwjeon/mac_work/codex-kanban\n> node scripts/e2e-placeholder.mjs && node scripts/integrated-acceptance.mjs\n\nPASS CLI fake-worker demo\nmanual-channel=tmux send-keys equivalent CLI command sequence executed by bash\nhome=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-demo-cli-KiKp97\ntask_id=t_e3f7708bfbca\nfinal_status=done\nruns_count=2\nevents_count=6\nmode=fake\nlive_mode=not-required\nprompt_injection=inert\ntest:e2e PASS CLI fake-worker board flow\n\n> @codex-kanban/repo@0.1.0 build /Users/gwjeon/mac_work/codex-kanban\n> tsc -b\n\n\n> @codex-kanban/dashboard@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/apps/dashboard\n> tsc -b && vite build\n\nvite v8.0.16 building client environment for production...\n\u001b[2K\rtransforming...✓ 28 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/client/index.html                   0.39 kB │ gzip:  0.26 kB\ndist/client/assets/index-Bvg3W4oo.css   12.79 kB │ gzip:  3.44 kB\ndist/client/assets/index-Cs5Zn2sb.js   212.92 kB │ gzip: 66.05 kB\n\n✓ built in 48ms\nintegrated acceptance PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-18-integrated.txt\n"
     },
     {
       "name": "build",
       "command": "pnpm build",
       "exitCode": 0,
-      "outputTail": "\n> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban\n> tsc -b\n\n"
+      "outputTail": "\n> @codex-kanban/repo@0.1.0 build /Users/gwjeon/mac_work/codex-kanban\n> tsc -b\n\n"
     },
     {
       "name": "package:check",
       "command": "pnpm package:check",
       "exitCode": 0,
-      "outputTail": "\n> codex-kanban@0.1.0 package:check /Users/gwjeon/mac_work/codex-kanban\n> node scripts/package-check.mjs\n\npackage:check PASS 6 package manifests and build outputs verified\n"
+      "outputTail": "\n> @codex-kanban/repo@0.1.0 package:check /Users/gwjeon/mac_work/codex-kanban\n> node scripts/package-check.mjs\n\npackage:check PASS 6 package manifests and build outputs verified\n"
     },
     {
       "name": "mcp:smoke",
       "command": "pnpm mcp:smoke",
       "exitCode": 0,
-      "outputTail": "\n> codex-kanban@0.1.0 mcp:smoke /Users/gwjeon/mac_work/codex-kanban\n> node scripts/mcp-smoke.mjs\n\n\n> @codex-kanban/mcp@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/packages/mcp\n> tsc -b\n\nmcp:smoke listed 9 tools\nkanban_block\nkanban_comment\nkanban_complete\nkanban_heartbeat\nkanban_list_allowed\nkanban_list_runs\nkanban_list_tasks\nkanban_read_event_log\nkanban_show\n"
+      "outputTail": "\n> @codex-kanban/repo@0.1.0 mcp:smoke /Users/gwjeon/mac_work/codex-kanban\n> node scripts/mcp-smoke.mjs\n\n\n> @codex-kanban/mcp@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/packages/mcp\n> tsc -b\n\nmcp:smoke listed 9 tools\nkanban_block\nkanban_comment\nkanban_complete\nkanban_heartbeat\nkanban_list_allowed\nkanban_list_runs\nkanban_list_tasks\nkanban_read_event_log\nkanban_show\n"
     },
     {
       "name": "dashboard:smoke",
       "command": "pnpm dashboard:smoke",
       "exitCode": 0,
-      "outputTail": "\n> codex-kanban@0.1.0 dashboard:smoke /Users/gwjeon/mac_work/codex-kanban\n> pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs && node scripts/dashboard-run-controls-smoke.mjs && node scripts/final-dashboard-smoke-summary.mjs\n\n\n> @codex-kanban/dashboard@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/apps/dashboard\n> tsc -b\n\ndashboard:smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashboard-smoke.txt\ndashboard:run-controls-smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-14-run-controls.txt\nfinal dashboard smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/final-dashboard-smoke.txt\n"
+      "outputTail": "\n> @codex-kanban/repo@0.1.0 dashboard:smoke /Users/gwjeon/mac_work/codex-kanban\n> pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-smoke.mjs && node scripts/dashboard-run-controls-smoke.mjs && node scripts/dashboard-stable-layout-smoke.mjs && node scripts/final-dashboard-smoke-summary.mjs\n\n\n> @codex-kanban/dashboard@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/apps/dashboard\n> tsc -b && vite build\n\nvite v8.0.16 building client environment for production...\n\u001b[2K\rtransforming...✓ 28 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/client/index.html                   0.39 kB │ gzip:  0.26 kB\ndist/client/assets/index-Bvg3W4oo.css   12.79 kB │ gzip:  3.44 kB\ndist/client/assets/index-Cs5Zn2sb.js   212.92 kB │ gzip: 66.05 kB\n\n✓ built in 48ms\ndashboard:smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-13-dashboard-smoke.txt\nPort 5173 is in use, trying another one...\n5:26:30 PM [vite] (client) [console.error] TypeError: network error\ndashboard:run-controls-smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-14-run-controls.txt\ndashboard:stable-layout-smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-3-stable-layout-smoke.txt\nfinal dashboard smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/final-dashboard-smoke.txt\n"
+    },
+    {
+      "name": "dashboard:stable-layout-smoke",
+      "command": "pnpm dashboard:stable-layout-smoke",
+      "exitCode": 0,
+      "outputTail": "\n> @codex-kanban/repo@0.1.0 dashboard:stable-layout-smoke /Users/gwjeon/mac_work/codex-kanban\n> pnpm --filter @codex-kanban/dashboard build && node scripts/dashboard-stable-layout-smoke.mjs\n\n\n> @codex-kanban/dashboard@0.1.0 build /Users/gwjeon/mac_work/codex-kanban/apps/dashboard\n> tsc -b && vite build\n\nvite v8.0.16 building client environment for production...\n\u001b[2K\rtransforming...✓ 28 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/client/index.html                   0.39 kB │ gzip:  0.26 kB\ndist/client/assets/index-Bvg3W4oo.css   12.79 kB │ gzip:  3.44 kB\ndist/client/assets/index-Cs5Zn2sb.js   212.92 kB │ gzip: 66.05 kB\n\n✓ built in 48ms\ndashboard:stable-layout-smoke PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-3-stable-layout-smoke.txt\n"
     }
   ],
   "overallExitCode": 0,
   "cleanup": [
-    "removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-verify-all-48iP02"
+    "removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-verify-all-mcxNId"
   ]
 }

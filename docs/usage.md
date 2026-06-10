@@ -6,6 +6,23 @@ Codex Kanban ships in three staged modes that share the same SQLite board model.
 
 Use the CLI for deterministic setup, smoke tests, and scripted board operations.
 
+Local development can install the CLI command without publishing:
+
+```bash
+cd packages/cli
+pnpm link --global
+codex-kanban --help
+codex-kanban --version
+```
+
+Remove the local global link with:
+
+```bash
+pnpm remove --global codex-kanban
+```
+
+The `ck` binary remains a compatibility alias, but `codex-kanban` is the release command.
+
 ```bash
 pnpm ck -- board init --home /tmp/ck-demo --json
 pnpm ck -- task create --home /tmp/ck-demo --title "Add README badge" --body "Add a build status badge" --json
@@ -13,6 +30,16 @@ pnpm ck -- task move --home /tmp/ck-demo --id <task-id> --to triage --json
 pnpm ck -- dispatch --home /tmp/ck-demo --fake-codex --once --max 1 --json
 pnpm ck -- dispatch --home /tmp/ck-demo --fake-codex --once --max 1 --json
 ```
+
+For installed CLI use, omit `pnpm ck --`:
+
+```bash
+codex-kanban board init --json
+codex-kanban task list --json
+codex-kanban serve --port 5173
+```
+
+`bun install -g <local codex-kanban tarball>` is not the right pre-publish smoke for this monorepo package yet. The CLI tarball depends on `@codex-kanban/core` and `@codex-kanban/dashboard`; Bun resolves those package dependencies from a registry. Use `pnpm link --global` for local installation until the runtime packages are published or provided by an internal registry.
 
 The default demo is fake-worker only:
 

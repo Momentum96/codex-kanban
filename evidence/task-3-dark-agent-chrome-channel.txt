@@ -1,0 +1,1 @@
+45:  browser = await chromium.launch({ headless: true, channel: "chrome" });

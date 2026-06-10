@@ -1,0 +1,5 @@
+
+> codex-kanban@0.1.0 typecheck /Users/gwjeon/mac_work/codex-kanban
+> node scripts/lint.mjs && tsc -b --pretty false
+
+lint scaffold checks passed

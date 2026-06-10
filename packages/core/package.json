@@ -1,8 +1,20 @@
 {
   "name": "@codex-kanban/core",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "files": [
+    "dist/index.d.ts",
+    "dist/index.d.ts.map",
+    "dist/index.js",
+    "dist/index.js.map",
+    "dist/security.d.ts",
+    "dist/security.d.ts.map",
+    "dist/security.js",
+    "dist/security.js.map"
+  ],
   "exports": {
     ".": "./dist/index.js",
     "./security": "./dist/security.js"

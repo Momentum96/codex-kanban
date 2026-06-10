@@ -1,0 +1,272 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run -- apps/dashboard/src/visual-design.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+ ❯ apps/dashboard/src/visual-design.test.ts (7 tests | 1 failed) 6ms
+     × keeps material bezels scoped and card radii inside dashboard rules 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/dashboard/src/visual-design.test.ts > dashboard visual design contract > keeps material bezels scoped and card radii inside dashboard rules
+AssertionError: expected '.board-toolbar,\n.quick-create,\n.set…' to match /\.quick-create,[\s\n]*\.settings-pane…/
+
+- Expected:
+/\.quick-create,[\s\n]*\.settings-panel\s*\{[^}]*position:\s*relative/
+
++ Received:
+".board-toolbar,
+.quick-create,
+.settings-panel {
+  border: 1px solid var(--ck-rim);
+  background-color: rgba(248, 251, 247, 0.86);
+  box-shadow: var(--ck-ambient), var(--ck-inset);
+}
+
+.board-toolbar {
+  position: relative;
+  padding: 8px;
+  border-radius: 18px;
+  transition:
+    transform 300ms var(--ck-motion-material),
+    box-shadow 300ms var(--ck-motion-material),
+    border-color 240ms var(--ck-motion-material);
+}
+
+.board-toolbar::before,
+.quick-create::before,
+.settings-panel::before,
+.board-column::before,
+.task-card::before,
+.detail-panel::before,
+.run-card::before,
+.spec-box::before,
+.workspace-row::before {
+  position: absolute;
+  inset: 3px;
+  z-index: 0;
+  pointer-events: none;
+  content: \"\";
+  border: 1px solid var(--ck-inner-rim);
+  border-radius: inherit;
+}
+
+.board-toolbar > *,
+.quick-create > *,
+.settings-panel > *,
+.board-column > *,
+.task-card > *,
+.detail-panel > *,
+.run-card > *,
+.spec-box > *,
+.workspace-row > * {
+  position: relative;
+  z-index: 1;
+}
+
+.primary-button,
+.quick-create button,
+.comment-form button,
+.settings-form button,
+.workspace-form button {
+  border-color: rgba(23, 22, 20, 0.92);
+  border-radius: 999px;
+  padding-inline: 18px;
+  background-color: var(--ck-ink);
+  color: #f8fbf7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 18px rgba(23, 22, 20, 0.18);
+  font-weight: 740;
+}
+
+.primary-button:hover,
+.quick-create button:hover,
+.comment-form button:hover,
+.settings-form button:hover,
+.workspace-form button:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 12px 26px rgba(23, 22, 20, 0.2);
+}
+
+.toolbar-button {
+  border-color: rgba(39, 48, 43, 0.2);
+  border-radius: 999px;
+  background: rgba(248, 251, 247, 0.72);
+  box-shadow: var(--ck-inset);
+  color: var(--ck-ink-soft);
+  font-weight: 680;
+}
+
+.notice {
+  color: rgba(39, 48, 43, 0.68);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.board-grid {
+  gap: 12px;
+  padding: 12px 2px 18px;
+}
+
+.board-column {
+  position: relative;
+  min-height: 286px;
+  overflow: hidden;
+  border: 1px solid var(--ck-rim);
+  border-radius: 18px;
+  background-color: rgba(248, 251, 247, 0.74);
+  box-shadow: var(--ck-raised), var(--ck-inset);
+  outline: 1px solid rgba(39, 48, 43, 0.08);
+}
+
+.board-column::before {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.board-column header {
+  position: relative;
+}
+
+.board-column h2 {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.column-tools span {
+  background: rgba(23, 22, 20, 0.08);
+  color: rgba(23, 22, 20, 0.72);
+  font-size: 12px;
+  font-weight: 760;
+}
+
+.column-tools button {
+  border-color: rgba(184, 101, 59, 0.28);
+  border-radius: 999px;
+  background: rgba(248, 251, 247, 0.74);
+  color: var(--ck-copper);
+}
+
+.task-card,
+.run-card,
+.spec-box,
+.workspace-row {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(39, 48, 43, 0.13);
+  border-radius: 16px;
+  background-color: var(--ck-porcelain);
+  box-shadow: var(--ck-inset), 0 8px 20px rgba(39, 48, 43, 0.07);
+  outline: 1px solid rgba(248, 251, 247, 0.58);
+}
+
+.task-card {
+  transition:
+    border-color 240ms var(--ck-motion-material),
+    transform 300ms var(--ck-motion-material),
+    box-shadow 300ms var(--ck-motion-material),
+    outline-color 240ms var(--ck-motion-material);
+}
+
+.task-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(184, 101, 59, 0.42);
+  box-shadow: var(--ck-inset), 0 14px 30px rgba(39, 48, 43, 0.11);
+  outline-color: rgba(184, 101, 59, 0.34);
+}
+
+.task-card.selected {
+  border-color: rgba(184, 101, 59, 0.76);
+  outline: 2px solid rgba(184, 101, 59, 0.24);
+}
+
+.card-open strong {
+  color: var(--ck-ink);
+  font-weight: 780;
+  letter-spacing: 0;
+}
+
+.card-actions button {
+  border-color: rgba(82, 107, 79, 0.24);
+  border-radius: 999px;
+  background: rgba(82, 107, 79, 0.1);
+  color: #2c4c32;
+  box-shadow: var(--ck-inset);
+  font-weight: 720;
+}
+
+.detail-panel {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(39, 48, 43, 0.18);
+  border-radius: 20px;
+  background-color: rgba(248, 251, 247, 0.5);
+  box-shadow: var(--ck-ambient), var(--ck-inset);
+}
+
+.detail-stack h2 {
+  font-size: 26px;
+  font-weight: 780;
+  letter-spacing: 0;
+}
+
+.run-tail-card {
+  background-color: var(--ck-ink);
+  color: #f8fbf7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 32px rgba(23, 22, 20, 0.18);
+}
+
+.run-tail-card .muted,
+.run-tail-card span,
+.run-tail-card p {
+  color: rgba(248, 251, 247, 0.72);
+}
+
+.warning-button {
+  border-color: rgba(127, 53, 40, 0.82);
+  border-radius: 999px;
+  background-color: #7f3528;
+  color: #f8fbf7;
+}
+
+.empty-column {
+  border: 1px dashed rgba(39, 48, 43, 0.2);
+  border-radius: 14px;
+  padding: 18px 10px;
+  background: rgba(248, 251, 247, 0.35);
+}
+
+@media (max-width: 640px) {
+  .detail-stack h2 {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-card {
+    transition: none;
+  }
+
+  .task-card:hover {
+    transform: none;
+  }
+}
+"
+
+ ❯ apps/dashboard/src/visual-design.test.ts:91:31
+     89|     const materialCssSource = readFileSync(join(testDir, "visual-mater…
+     90|
+     91|     expect(materialCssSource).toMatch(/\.quick-create,[\s\n]*\.setting…
+       |                               ^
+     92|     expect(materialCssSource).not.toMatch(/\.task-card,[\s\S]*?border-…
+     93|     expect(materialCssSource).not.toMatch(/\.run-card,[\s\S]*?border-r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  1 failed | 78 passed (79)
+   Start at  18:15:12
+   Duration  3.66s (transform 544ms, setup 0ms, import 952ms, tests 4.61s, environment 1ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

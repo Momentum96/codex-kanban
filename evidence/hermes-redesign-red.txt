@@ -1,0 +1,33 @@
+
+> @codex-kanban/dashboard@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> vitest run -- apps/dashboard/src/ui.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+
+ ❯ src/ui.test.ts (5 tests | 1 failed) 5ms
+     × describes a Hermes-like board-first shell with hidden settings 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/ui.test.ts > dashboard-ui workflow model > describes a Hermes-like board-first shell with hidden settings
+TypeError: dashboardShellSummary is not a function
+ ❯ src/ui.test.ts:86:19
+     84|
+     85|   it("describes a Hermes-like board-first shell with hidden settings",…
+     86|     const shell = dashboardShellSummary();
+       |                   ^
+     87|
+     88|     expect(shell.title).toBe("Kanban");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 19 passed (20)
+   Start at  16:27:08
+   Duration  454ms (transform 162ms, setup 0ms, import 295ms, tests 374ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/apps/dashboard:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/dashboard@0.1.0 test: `vitest run -- apps/dashboard/src/ui.test.ts`
+Exit status 1

@@ -1,0 +1,16 @@
+{
+  "pass": true,
+  "openMetrics": {
+    "boardWidth": 718.171875,
+    "detailWidth": 567.828125,
+    "shellClass": "app-shell detail-visible",
+    "hasHideButton": true
+  },
+  "hiddenMetrics": {
+    "boardWidth": 1304,
+    "detailWidth": 0,
+    "shellClass": "app-shell detail-hidden",
+    "hasDetailPanel": false
+  },
+  "screenshotPath": "/Users/gwjeon/mac_work/codex-kanban/evidence/detail-panel-width-hide-smoke.png"
+}

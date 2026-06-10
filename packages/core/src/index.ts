@@ -80,6 +80,14 @@ export interface ClaimNextTaskInput {
   notUpdatedAfter?: Date;
 }
 
+export interface ClaimTaskInput {
+  taskId: string;
+  owner: string;
+  eligibleStatuses: TaskStatus[];
+  lockTtlMs: number;
+  now?: Date;
+}
+
 export interface ClaimResult {
   task: Task;
   run: TaskRun;
@@ -344,6 +352,74 @@ export function claimNextTask(db: DatabaseSync, input: ClaimNextTaskInput): Clai
     db.prepare(
       "UPDATE tasks SET status = ?, updated_at = ? WHERE id = ?"
     ).run("running", claimedAt, previous.id);
+    db.prepare(
+      "INSERT INTO task_runs (id, task_id, role, status, started_at, heartbeat_at) VALUES (?, ?, ?, ?, ?, ?)"
+    ).run(runId, previous.id, role, "running", claimedAt, claimedAt);
+    db.prepare(
+      "INSERT INTO task_locks (task_id, run_id, owner, claimed_at, expires_at, previous_status) VALUES (?, ?, ?, ?, ?, ?)"
+    ).run(previous.id, runId, input.owner, claimedAt, expiresAt, previous.status);
+    insertEvent(db, {
+      taskId: previous.id,
+      type: "task_claimed",
+      actor: input.owner,
+      fromStatus: previous.status,
+      toStatus: "running",
+      message: `claimed by ${input.owner}`,
+      data: { runId, role, expiresAt }
+    });
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+
+  const updatedTask = getTask(db, task.id);
+  const run = getRun(db, runId);
+  const lock = getLock(db, task.id);
+  if (!updatedTask || !run || !lock) {
+    throw new Error(`CK_CLAIM_INCONSISTENT_STATE: ${task.id}`);
+  }
+
+  return { task: updatedTask, run, lock };
+}
+
+export function claimTask(db: DatabaseSync, input: ClaimTaskInput): ClaimResult | null {
+  if (input.eligibleStatuses.length === 0) {
+    throw new Error("CK_CLAIM_NO_ELIGIBLE_STATUSES");
+  }
+  for (const status of input.eligibleStatuses) {
+    assertStatus(status);
+  }
+
+  const now = input.now ?? new Date();
+  const claimedAt = iso(now);
+  const expiresAt = iso(new Date(now.getTime() + input.lockTtlMs));
+  const placeholders = input.eligibleStatuses.map(() => "?").join(", ");
+  const values = [input.taskId, ...input.eligibleStatuses];
+  const taskRow = db
+    .prepare(`SELECT * FROM tasks WHERE id = ? AND status IN (${placeholders}) LIMIT 1`)
+    .get(...values);
+
+  if (!taskRow) {
+    return null;
+  }
+
+  const task = rowToTask(taskRow as Record<string, unknown>);
+  const role = task.status === "triage" ? "triage" : "executor";
+  const runId = `r_${randomId()}`;
+
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const stillEligible = db
+      .prepare(`SELECT * FROM tasks WHERE id = ? AND status IN (${placeholders}) LIMIT 1`)
+      .get(...values);
+    if (!stillEligible) {
+      db.exec("COMMIT");
+      return null;
+    }
+    const previous = rowToTask(stillEligible as Record<string, unknown>);
+
+    db.prepare("UPDATE tasks SET status = ?, updated_at = ? WHERE id = ?").run("running", claimedAt, previous.id);
     db.prepare(
       "INSERT INTO task_runs (id, task_id, role, status, started_at, heartbeat_at) VALUES (?, ?, ?, ?, ?, ?)"
     ).run(runId, previous.id, role, "running", claimedAt, claimedAt);

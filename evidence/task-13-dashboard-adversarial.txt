@@ -1,11 +1,14 @@
-stale-state=reload preserved triage spec and timeline
+comment=comment form submitted and body appeared in the timeline
+board-first=board y=177.125 stayed in the first viewport with detail visible
+stale-state=reload preserved user comment timeline
+stale-state=reload preserved live Codex timeline
 malformed-input=empty create blocked by browser required validation
 prompt-injection=prompt-like title/body stayed inert and /tmp/ck-dashboard-injected was absent
-misleading-success=screenshot bytes desktop=199475 mobile=123172
+misleading-success=screenshot bytes desktop=102888 viewport=132398 mobile=84467
 cancel-resume=not-applicable: dashboard base smoke does not exercise Task 14 controls
 hung-long-commands=playwright actions used explicit waits and completed before script timeout
 cleanup=browser closed
-cleanup=vite closed
 cleanup=api closed
-cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-smoke-g7l525
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-smoke-p8kqMX
 cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-dashboard-injected if present
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-fake-codex-3S9mlo

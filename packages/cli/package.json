@@ -1,9 +1,22 @@
 {
-  "name": "@codex-kanban/cli",
+  "name": "codex-kanban",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "files": [
+    "dist/index.d.ts",
+    "dist/index.d.ts.map",
+    "dist/index.js",
+    "dist/index.js.map",
+    "dist/help.d.ts",
+    "dist/help.d.ts.map",
+    "dist/help.js",
+    "dist/help.js.map"
+  ],
   "bin": {
+    "codex-kanban": "./dist/index.js",
     "ck": "./dist/index.js"
   },
   "exports": {
@@ -16,6 +29,7 @@
     "ck": "node dist/index.js"
   },
   "dependencies": {
-    "@codex-kanban/core": "workspace:*"
+    "@codex-kanban/core": "workspace:*",
+    "@codex-kanban/dashboard": "workspace:*"
   }
 }

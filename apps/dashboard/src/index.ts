@@ -1,8 +1,15 @@
 import { corePackageName } from "@codex-kanban/core";
-export { createDashboardApi, dashboardApiDefaults, listenDashboardApi } from "./api.js";
+export {
+  createDashboardApi,
+  dashboardApiDefaults,
+  defaultDashboardHome,
+  listenDashboardApi,
+  listenDashboardApp
+} from "./api.js";
 export type {
   DashboardApi,
   CreateDashboardApiInput,
+  ListenDashboardAppInput,
   ListenDashboardApiInput,
   RunningDashboardApi
 } from "./api.js";

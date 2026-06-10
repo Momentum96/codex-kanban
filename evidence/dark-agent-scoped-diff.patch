@@ -1,0 +1,1268 @@
+diff --git a/apps/dashboard/src/visual-design.ts b/apps/dashboard/src/visual-design.ts
+new file mode 100644
+index 0000000..e283a8c
+--- /dev/null
++++ b/apps/dashboard/src/visual-design.ts
+@@ -0,0 +1,53 @@
++export interface DashboardVisualDesign {
++  readonly aesthetic: string;
++  readonly fontStack: readonly string[];
++  readonly usesMarketingHero: boolean;
++  readonly usesGsapDependency: boolean;
++  readonly motion: readonly string[];
++  readonly surfaces: readonly string[];
++  readonly dashboardMode: string;
++  readonly archetype: {
++    readonly vibe: string;
++    readonly layout: string;
++  };
++  readonly doubleBezel: {
++    readonly method: string;
++    readonly surfaces: readonly string[];
++  };
++  readonly motionCurve: string;
++  readonly scrollPanelBlur: boolean;
++  readonly operationalDensity: string;
++  readonly bannedFontFamilies: readonly string[];
++  readonly contrast: {
++    readonly primaryButton: string;
++    readonly secondaryButton: string;
++  };
++}
++
++export function dashboardVisualDesign(): DashboardVisualDesign {
++  return {
++    aesthetic: "dark agent control room",
++    fontStack: ["Geist", "Cabinet Grotesk", "system-ui"],
++    usesMarketingHero: false,
++    usesGsapDependency: false,
++    motion: ["restrained hover lift", "focus glow", "soft surface reveal"],
++    surfaces: ["toolbar", "board columns", "task cards", "detail panel", "settings drawer"],
++    dashboardMode: "dense operational dashboard",
++    archetype: {
++      vibe: "AI agent command center",
++      layout: "dark tactical board with luminous status rails"
++    },
++    doubleBezel: {
++      method: "outer rim plus inset core",
++      surfaces: ["toolbar", "quick create", "board columns", "task cards", "detail panel", "run cards", "settings drawer"]
++    },
++    motionCurve: "cubic-bezier(0.32, 0.72, 0, 1)",
++    scrollPanelBlur: false,
++    operationalDensity: "compact board-first",
++    bannedFontFamilies: ["Inter", "Roboto", "Arial", "Open Sans", "Helvetica"],
++    contrast: {
++      primaryButton: "dark surface with light text",
++      secondaryButton: "dark raised surface with cyan text"
++    }
++  };
++}
+diff --git a/apps/dashboard/src/visual-design.test.ts b/apps/dashboard/src/visual-design.test.ts
+new file mode 100644
+index 0000000..d467ff2
+--- /dev/null
++++ b/apps/dashboard/src/visual-design.test.ts
+@@ -0,0 +1,117 @@
++import { readFileSync } from "node:fs";
++import { dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { describe, expect, it } from "vitest";
++import { dashboardVisualDesign } from "./visual-design.js";
++
++const testDir = dirname(fileURLToPath(import.meta.url));
++const packageRoot = join(testDir, "../../..");
++const dashboardCssFiles = ["styles.css", "visual-polish.css", "visual-materiality.css"] as const;
++
++describe("dashboard visual design contract", () => {
++  it("describes the dashboard-adapted gpt-taste visual contract", () => {
++    const design = dashboardVisualDesign();
++
++    expect(design.aesthetic).toBe("dark agent control room");
++    expect(design.fontStack).toEqual(["Geist", "Cabinet Grotesk", "system-ui"]);
++    expect(design.usesMarketingHero).toBe(false);
++    expect(design.usesGsapDependency).toBe(false);
++    expect(design.motion).toEqual(["restrained hover lift", "focus glow", "soft surface reveal"]);
++    expect(design.surfaces).toEqual(["toolbar", "board columns", "task cards", "detail panel", "settings drawer"]);
++    expect(design.contrast.primaryButton).toBe("dark surface with light text");
++    expect(design.contrast.secondaryButton).toBe("dark raised surface with cyan text");
++  });
++
++  it("loads premium polish after base dashboard styles", () => {
++    const mainSource = readFileSync(join(testDir, "main.tsx"), "utf8");
++
++    expect(mainSource.indexOf('import "./styles.css";')).toBeGreaterThan(-1);
++    expect(mainSource.indexOf('import "./visual-polish.css";')).toBeGreaterThan(mainSource.indexOf('import "./styles.css";'));
++    expect(mainSource.indexOf('import "./visual-materiality.css";')).toBeGreaterThan(
++      mainSource.indexOf('import "./visual-polish.css";')
++    );
++  });
++
++  it("keeps visual polish within lint-safe CSS primitives", () => {
++    const cssSource = readFileSync(join(testDir, "visual-polish.css"), "utf8");
++
++    expect(cssSource).not.toMatch(/linear-gradient|radial-gradient|repeating-linear-gradient/);
++    expect(cssSource).not.toMatch(/rgba\(0,\s*0,\s*0,\s*0\.[3-9]/);
++  });
++
++  it("keeps dashboard polish inside frontend design constraints", () => {
++    const cssSource = readFileSync(join(testDir, "visual-polish.css"), "utf8");
++
++    expect(cssSource).not.toMatch(/font-size:[^;]*vw/);
++    expect(cssSource).not.toMatch(/letter-spacing:\s*-/);
++    expect(cssSource).not.toMatch(/#eee5d4|#fffdf7|#f3efe5|#e8dfcf|#faf6ed/i);
++  });
++
++  it("describes the high-end dashboard materiality contract", () => {
++    const design = dashboardVisualDesign();
++
++    expect(design.dashboardMode).toBe("dense operational dashboard");
++    expect(design.archetype).toEqual({
++      vibe: "AI agent command center",
++      layout: "dark tactical board with luminous status rails"
++    });
++    expect(design.doubleBezel.surfaces).toEqual([
++      "toolbar",
++      "quick create",
++      "board columns",
++      "task cards",
++      "detail panel",
++      "run cards",
++      "settings drawer"
++    ]);
++    expect(design.doubleBezel.method).toBe("outer rim plus inset core");
++    expect(design.motionCurve).toBe("cubic-bezier(0.32, 0.72, 0, 1)");
++    expect(design.scrollPanelBlur).toBe(false);
++    expect(design.operationalDensity).toBe("compact board-first");
++    expect(design.bannedFontFamilies).toEqual(["Inter", "Roboto", "Arial", "Open Sans", "Helvetica"]);
++  });
++
++  it("rejects the previous light sage palette for the dark control-room direction", () => {
++    const dashboardCssSource = dashboardCssFiles.map((file) => readFileSync(join(testDir, file), "utf8")).join("\n");
++
++    expect(dashboardCssSource).toMatch(/--ck-command-bg:\s*#05070a/);
++    expect(dashboardCssSource).toMatch(/--ck-agent-cyan:\s*#8ee8ff/);
++    expect(dashboardCssSource).toMatch(/--ck-agent-green:\s*#7df9c4/);
++    expect(dashboardCssSource).not.toMatch(/#e7ece8|#f8fbf7|#cad6cc|soft structuralism|porcelain|sage/i);
++  });
++
++  it("rejects high-end design anti-patterns in dashboard CSS", () => {
++    const dashboardCssSource = dashboardCssFiles.map((file) => readFileSync(join(testDir, file), "utf8")).join("\n");
++    const rootManifest = readFileSync(join(packageRoot, "package.json"), "utf8");
++    const dashboardManifest = readFileSync(join(packageRoot, "apps/dashboard/package.json"), "utf8");
++
++    expect(dashboardCssSource).not.toMatch(/\b(Inter|Roboto|Arial|Open Sans|Helvetica)\b/);
++    expect(dashboardCssSource).not.toMatch(/backdrop-filter/);
++    expect(dashboardCssSource).not.toMatch(/transition:[^;]*(?:linear|ease-in-out|\bease\b)/);
++    expect(dashboardCssSource).not.toMatch(/font-size:[^;]*vw/);
++    expect(dashboardCssSource).not.toMatch(/letter-spacing:\s*-/);
++    expect(dashboardCssSource).not.toMatch(/orb|bokeh/i);
++    expect(`${rootManifest}\n${dashboardManifest}`).not.toMatch(/gsap|framer-motion|@react-spring|motion\/react|tailwind|shadcn/i);
++  });
++
++  it("keeps material bezels scoped and card radii inside dashboard rules", () => {
++    const materialCssSource = readFileSync(join(testDir, "visual-materiality.css"), "utf8");
++
++    expect(materialCssSource).toMatch(/\.quick-create,[\s\n]*\.settings-panel\s*\{[^}]*position:\s*relative/);
++    expect(materialCssSource).not.toMatch(
++      /\.board-toolbar\s*\{[^}]*border-radius:\s*(?:9|1[0-9]|[2-9][0-9])px/
++    );
++    expect(materialCssSource).not.toMatch(
++      /\.board-column\s*\{[^}]*border-radius:\s*(?:9|1[0-9]|[2-9][0-9])px/
++    );
++    expect(materialCssSource).not.toMatch(
++      /\.detail-panel\s*\{[^}]*border-radius:\s*(?:9|1[0-9]|[2-9][0-9])px/
++    );
++    expect(materialCssSource).not.toMatch(
++      /\.empty-column\s*\{[^}]*border-radius:\s*(?:9|1[0-9]|[2-9][0-9])px/
++    );
++    expect(materialCssSource).not.toMatch(
++      /\.task-card,[\s\n]*\.run-card,[\s\n]*\.spec-box,[\s\n]*\.workspace-row\s*\{[^}]*border-radius:\s*(?:9|1[0-9]|[2-9][0-9])px/
++    );
++  });
++});
+diff --git a/apps/dashboard/src/visual-polish.css b/apps/dashboard/src/visual-polish.css
+new file mode 100644
+index 0000000..a935e00
+--- /dev/null
++++ b/apps/dashboard/src/visual-polish.css
+@@ -0,0 +1,140 @@
++:root {
++  --ck-command-bg: #05070a;
++  --ck-ink: #f2f7fb;
++  --ck-ink-soft: #b5c4ce;
++  --ck-panel: #0a0f16;
++  --ck-panel-raised: #101821;
++  --ck-panel-core: #141f2a;
++  --ck-line: rgba(142, 232, 255, 0.2);
++  --ck-rim: rgba(125, 249, 196, 0.26);
++  --ck-inner-rim: rgba(142, 232, 255, 0.18);
++  --ck-ambient: 0 22px 54px rgba(1, 5, 12, 0.56), 0 0 42px rgba(142, 232, 255, 0.07);
++  --ck-raised: 0 14px 34px rgba(1, 5, 12, 0.5), 0 0 24px rgba(125, 249, 196, 0.06);
++  --ck-inset: inset 0 1px 0 rgba(242, 247, 251, 0.1);
++  --ck-motion-material: cubic-bezier(0.32, 0.72, 0, 1);
++  --ck-agent-cyan: #8ee8ff;
++  --ck-agent-green: #7df9c4;
++  --ck-agent-amber: #f6b84a;
++  --ck-danger: #ff7a66;
++
++  color: var(--ck-ink);
++  background: var(--ck-command-bg);
++  font-family:
++    Geist, "Cabinet Grotesk", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++}
++
++body {
++  min-height: 100vh;
++  background-color: var(--ck-command-bg);
++  background-size: 28px 28px;
++}
++
++body::before {
++  position: fixed;
++  inset: 0;
++  z-index: -1;
++  pointer-events: none;
++  content: "";
++  background-color: rgba(142, 232, 255, 0.035);
++  mix-blend-mode: screen;
++}
++
++button,
++input,
++select,
++textarea {
++  transition:
++    border-color 220ms var(--ck-motion-material),
++    transform 260ms var(--ck-motion-material),
++    background-color 260ms var(--ck-motion-material),
++    box-shadow 260ms var(--ck-motion-material);
++}
++
++button:focus-visible,
++input:focus-visible,
++select:focus-visible,
++textarea:focus-visible {
++  outline: 2px solid rgba(125, 249, 196, 0.78);
++  outline-offset: 3px;
++}
++
++button:hover {
++  transform: translateY(-1px);
++}
++
++button:active {
++  transform: translateY(0) scale(0.985);
++}
++
++input,
++select,
++textarea {
++  border-color: rgba(142, 232, 255, 0.2);
++  background: rgba(10, 15, 22, 0.92);
++  box-shadow: var(--ck-inset), 0 1px 0 rgba(125, 249, 196, 0.06);
++  color: var(--ck-ink);
++}
++
++input:focus,
++select:focus,
++textarea:focus {
++  border-color: rgba(125, 249, 196, 0.72);
++}
++
++.app-shell {
++  width: 100%;
++  max-width: 100%;
++  overflow-x: hidden;
++  color: var(--ck-ink);
++}
++
++.topbar {
++  position: relative;
++  align-items: end;
++  min-height: 58px;
++  margin-bottom: 12px;
++  border-bottom: 1px solid rgba(142, 232, 255, 0.16);
++}
++
++.topbar::after {
++  position: absolute;
++  right: 0;
++  bottom: -1px;
++  width: min(42vw, 420px);
++  height: 1px;
++  content: "";
++  background-color: var(--ck-agent-cyan);
++  box-shadow: 0 0 18px rgba(142, 232, 255, 0.46);
++}
++
++.topbar h1 {
++  font-size: 42px;
++  font-weight: 760;
++  letter-spacing: 0;
++}
++
++.eyebrow {
++  color: rgba(142, 232, 255, 0.72);
++  font-size: 11px;
++  font-weight: 760;
++}
++
++@media (max-width: 640px) {
++  .topbar h1 {
++    font-size: 34px;
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  button,
++  input,
++  select,
++  textarea,
++  textarea {
++    transition: none;
++  }
++
++  button:hover {
++    transform: none;
++  }
++}
+diff --git a/apps/dashboard/src/visual-materiality.css b/apps/dashboard/src/visual-materiality.css
+new file mode 100644
+index 0000000..1a700e3
+--- /dev/null
++++ b/apps/dashboard/src/visual-materiality.css
+@@ -0,0 +1,243 @@
++.board-toolbar,
++.quick-create,
++.settings-panel {
++  border: 1px solid var(--ck-rim);
++  background-color: rgba(10, 15, 22, 0.92);
++  box-shadow: var(--ck-ambient), var(--ck-inset);
++}
++
++.board-toolbar {
++  position: relative;
++  padding: 8px;
++  border-radius: 8px;
++  transition:
++    transform 300ms var(--ck-motion-material),
++    box-shadow 300ms var(--ck-motion-material),
++    border-color 240ms var(--ck-motion-material);
++}
++
++.quick-create,
++.settings-panel {
++  position: relative;
++  overflow: hidden;
++}
++
++.board-toolbar::before,
++.quick-create::before,
++.settings-panel::before,
++.board-column::before,
++.task-card::before,
++.detail-panel::before,
++.run-card::before,
++.spec-box::before,
++.workspace-row::before {
++  position: absolute;
++  inset: 3px;
++  z-index: 0;
++  pointer-events: none;
++  content: "";
++  border: 1px solid var(--ck-inner-rim);
++  border-radius: inherit;
++}
++
++.board-toolbar > *,
++.quick-create > *,
++.settings-panel > *,
++.board-column > *,
++.task-card > *,
++.detail-panel > *,
++.run-card > *,
++.spec-box > *,
++.workspace-row > * {
++  position: relative;
++  z-index: 1;
++}
++
++.primary-button,
++.quick-create button,
++.comment-form button,
++.retry-form button,
++.settings-form button,
++.workspace-form button {
++  border-color: rgba(125, 249, 196, 0.56);
++  border-radius: 999px;
++  padding-inline: 18px;
++  background-color: #111b24;
++  color: #eefcff;
++  box-shadow: inset 0 1px 0 rgba(242, 247, 251, 0.12), 0 10px 24px rgba(1, 5, 12, 0.5), 0 0 18px rgba(125, 249, 196, 0.13);
++  font-weight: 740;
++}
++
++.primary-button:hover,
++.quick-create button:hover,
++.comment-form button:hover,
++.retry-form button:hover,
++.settings-form button:hover,
++.workspace-form button:hover {
++  border-color: rgba(142, 232, 255, 0.78);
++  box-shadow: inset 0 1px 0 rgba(242, 247, 251, 0.16), 0 16px 34px rgba(1, 5, 12, 0.58), 0 0 24px rgba(142, 232, 255, 0.18);
++}
++
++.toolbar-button {
++  border-color: rgba(142, 232, 255, 0.2);
++  border-radius: 999px;
++  background: rgba(16, 24, 33, 0.78);
++  box-shadow: var(--ck-inset);
++  color: var(--ck-agent-cyan);
++  font-weight: 680;
++}
++
++.notice {
++  color: rgba(181, 196, 206, 0.78);
++  font-size: 12px;
++  font-weight: 650;
++}
++
++.board-grid {
++  gap: 12px;
++  padding: 12px 2px 18px;
++}
++
++.board-column {
++  position: relative;
++  min-height: 286px;
++  overflow: hidden;
++  border: 1px solid var(--ck-rim);
++  border-radius: 8px;
++  background-color: rgba(13, 19, 28, 0.9);
++  box-shadow: var(--ck-raised), var(--ck-inset);
++  outline: 1px solid rgba(142, 232, 255, 0.08);
++}
++
++.board-column::before {
++  background-color: rgba(142, 232, 255, 0.025);
++}
++
++.board-column header {
++  position: relative;
++}
++
++.board-column h2 {
++  font-size: 13px;
++  font-weight: 800;
++  letter-spacing: 0;
++}
++
++.column-tools span {
++  background: rgba(125, 249, 196, 0.1);
++  color: rgba(125, 249, 196, 0.9);
++  font-size: 12px;
++  font-weight: 760;
++}
++
++.column-tools button {
++  border-color: rgba(142, 232, 255, 0.26);
++  border-radius: 999px;
++  background: rgba(16, 24, 33, 0.82);
++  color: var(--ck-agent-cyan);
++}
++
++.task-card,
++.run-card,
++.spec-box,
++.workspace-row {
++  position: relative;
++  overflow: hidden;
++  border-color: rgba(142, 232, 255, 0.16);
++  border-radius: 8px;
++  background-color: var(--ck-panel-raised);
++  box-shadow: var(--ck-inset), 0 10px 24px rgba(1, 5, 12, 0.42);
++  outline: 1px solid rgba(125, 249, 196, 0.08);
++}
++
++.task-card {
++  transition:
++    border-color 240ms var(--ck-motion-material),
++    transform 300ms var(--ck-motion-material),
++    box-shadow 300ms var(--ck-motion-material),
++    outline-color 240ms var(--ck-motion-material);
++}
++
++.task-card:hover {
++  transform: translateY(-2px);
++  border-color: rgba(142, 232, 255, 0.48);
++  box-shadow: var(--ck-inset), 0 16px 34px rgba(1, 5, 12, 0.52), 0 0 22px rgba(142, 232, 255, 0.12);
++  outline-color: rgba(142, 232, 255, 0.28);
++}
++
++.task-card.selected {
++  border-color: rgba(125, 249, 196, 0.78);
++  outline: 2px solid rgba(125, 249, 196, 0.22);
++}
++
++.card-open strong {
++  color: var(--ck-ink);
++  font-weight: 780;
++  letter-spacing: 0;
++}
++
++.card-actions button {
++  border-color: rgba(125, 249, 196, 0.24);
++  border-radius: 999px;
++  background: rgba(125, 249, 196, 0.09);
++  color: var(--ck-agent-green);
++  box-shadow: var(--ck-inset);
++  font-weight: 720;
++}
++
++.detail-panel {
++  position: relative;
++  overflow: hidden;
++  border-color: rgba(142, 232, 255, 0.2);
++  border-radius: 8px;
++  background-color: rgba(8, 12, 18, 0.92);
++  box-shadow: var(--ck-ambient), var(--ck-inset);
++}
++
++.detail-stack h2 {
++  font-size: 26px;
++  font-weight: 780;
++  letter-spacing: 0;
++}
++
++.run-tail-card {
++  background-color: #06090d;
++  color: #eefcff;
++  box-shadow: inset 0 1px 0 rgba(242, 247, 251, 0.12), 0 18px 38px rgba(1, 5, 12, 0.56), 0 0 24px rgba(125, 249, 196, 0.08);
++}
++
++.run-tail-card .muted,
++.run-tail-card span,
++.run-tail-card p {
++  color: rgba(181, 196, 206, 0.82);
++}
++
++.warning-button {
++  border-color: rgba(127, 53, 40, 0.82);
++  border-radius: 999px;
++  background-color: #7f3528;
++  color: #fff4ef;
++}
++
++.empty-column {
++  border: 1px dashed rgba(142, 232, 255, 0.2);
++  border-radius: 8px;
++  padding: 18px 10px;
++  background: rgba(10, 15, 22, 0.54);
++}
++
++@media (max-width: 640px) {
++  .detail-stack h2 {
++    font-size: 23px;
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .task-card {
++    transition: none;
++  }
++
++  .task-card:hover {
++    transform: none;
++  }
++}
+diff --git a/scripts/dashboard-materiality-smoke.mjs b/scripts/dashboard-materiality-smoke.mjs
+new file mode 100644
+index 0000000..ed3bb55
+--- /dev/null
++++ b/scripts/dashboard-materiality-smoke.mjs
+@@ -0,0 +1,253 @@
++import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { chromium } from "playwright";
++import { createServer as createViteServer } from "vite";
++import { createLocalToken } from "@codex-kanban/core/security";
++import { createDashboardApi, listenDashboardApi } from "@codex-kanban/dashboard";
++
++const root = dirname(fileURLToPath(import.meta.url));
++const repoRoot = dirname(root);
++const evidenceDir = join(repoRoot, "evidence");
++const smokeEvidence = join(evidenceDir, "task-3-materiality-smoke.txt");
++const createScreenshot = join(evidenceDir, "task-3-materiality-create.png");
++const desktopScreenshot = join(evidenceDir, "task-3-materiality-desktop.png");
++const mobileScreenshot = join(evidenceDir, "task-3-materiality-mobile.png");
++
++mkdirSync(evidenceDir, { recursive: true });
++
++const tempHome = mkdtempSync(join(tmpdir(), "ck-materiality-smoke-"));
++const issued = createLocalToken();
++const api = createDashboardApi({ home: tempHome, tokenHash: issued.tokenHash });
++let runningApi = null;
++let vite = null;
++let browser = null;
++const receipts = [];
++
++try {
++  runningApi = await listenDashboardApi(api, { port: 0 });
++  process.env.CK_DASHBOARD_API_TARGET = runningApi.url;
++  process.env.VITE_CK_API_TOKEN = issued.token;
++
++  vite = await createViteServer({
++    root: join(repoRoot, "apps/dashboard"),
++    configFile: join(repoRoot, "apps/dashboard/vite.config.ts"),
++    server: { host: "127.0.0.1", port: 0 }
++  });
++  await vite.listen();
++  const serverAddress = vite.httpServer?.address();
++  if (!serverAddress || typeof serverAddress === "string") {
++    throw new Error("CK_MATERIALITY_SMOKE_SERVER_ADDRESS_MISSING");
++  }
++  const dashboardUrl = `http://127.0.0.1:${serverAddress.port}/`;
++
++  browser = await chromium.launch({ headless: true, channel: "chrome" });
++  const page = await browser.newPage({ viewport: { width: 1440, height: 980 } });
++  await page.goto(dashboardUrl, { waitUntil: "networkidle" });
++  await page.waitForSelector("text=Kanban");
++  await page.waitForSelector("text=Triage");
++
++  const title = `Materiality smoke ${Date.now()}`;
++  await page.click("text=+ New card");
++  await page.waitForSelector("form.quick-create");
++  const quickCreateStyles = await collectQuickCreateStyles(page);
++  await page.screenshot({ path: createScreenshot, fullPage: true });
++  await page.locator("form.quick-create").locator('[name="title"]').fill(title);
++  await page.locator("form.quick-create").locator('[name="body"]').fill("Chrome materiality smoke card");
++  await page.getByRole("button", { name: "Create", exact: true }).click();
++  await page.waitForSelector(`text=${title}`);
++  await page.locator('[data-testid="move-triage"]').click();
++  await page.click("text=Orchestration: Auto");
++  await page.waitForSelector("text=triage prepared a concrete plan");
++  await page.waitForSelector("text=Review current");
++  await page.evaluate(() => window.scrollTo(0, 0));
++  const boardYBeforeSettings = await page.locator(".board-grid").evaluate((element) => element.getBoundingClientRect().y);
++  await page.click("text=Settings");
++  await page.waitForSelector("text=Local settings");
++  await page.evaluate(() => window.scrollTo(0, 0));
++
++  const desktopStyles = await collectStyles(page);
++  await page.screenshot({ path: desktopScreenshot, fullPage: true });
++  await page.setViewportSize({ width: 390, height: 844 });
++  await page.waitForSelector(`text=${title}`);
++  const mobileStyles = await collectStyles(page);
++  await page.screenshot({ path: mobileScreenshot, fullPage: true });
++
++  const createBytes = statSync(createScreenshot).size;
++  const desktopBytes = statSync(desktopScreenshot).size;
++  const mobileBytes = statSync(mobileScreenshot).size;
++  const pass =
++    desktopStyles.url === dashboardUrl &&
++    desktopStyles.fontOk &&
++    desktopStyles.motionOk &&
++    desktopStyles.noContentBlur &&
++    desktopStyles.toolbarMaterial &&
++    desktopStyles.columnMaterial &&
++    desktopStyles.cardMaterial &&
++    desktopStyles.detailMaterial &&
++    desktopStyles.darkSurfaceOk &&
++    quickCreateStyles.quickCreateMaterial &&
++    desktopStyles.settingsMaterial &&
++    desktopStyles.specMaterial &&
++    desktopStyles.runMaterial &&
++    desktopStyles.cardRadiusOk &&
++    desktopStyles.runRadiusOk &&
++    desktopStyles.specRadiusOk &&
++    boardYBeforeSettings <= 380 &&
++    mobileStyles.mobileUsable &&
++    createBytes > 10000 &&
++    desktopBytes > 10000 &&
++    mobileBytes > 10000;
++
++  writeFileSync(
++    smokeEvidence,
++    [
++      `PASS materiality smoke=${String(pass)}`,
++      `url=${dashboardUrl}`,
++      "manual-channel=browser use with Chrome Playwright",
++      `page.goto('${dashboardUrl}') PASS`,
++      "page.click('text=+ New card') PASS",
++      `page.fill('form.quick-create [name=\"title\"]','${title}') PASS`,
++      "page.fill('form.quick-create [name=\"body\"]','Chrome materiality smoke card') PASS",
++      "page.click('button[name=Create exact]') PASS",
++      `createdCardVisible=${String(await page.locator(`text=${title}`).first().isVisible())}`,
++      `fontFamily=${desktopStyles.fontFamily}`,
++      `bodyBackground=${desktopStyles.bodyBackground}`,
++      `cardBackground=${desktopStyles.cardBackground}`,
++      `darkSurfaceOk=${String(desktopStyles.darkSurfaceOk)}`,
++      `toolbarTransition=${desktopStyles.toolbarTransition}`,
++      `toolbarBoxShadow=${desktopStyles.toolbarBoxShadow}`,
++      `toolbarRadius=${desktopStyles.toolbarRadius}`,
++      `quickCreatePosition=${quickCreateStyles.quickCreatePosition}`,
++      `quickCreateBoxShadow=${quickCreateStyles.quickCreateBoxShadow}`,
++      `settingsPosition=${desktopStyles.settingsPosition}`,
++      `settingsBoxShadow=${desktopStyles.settingsBoxShadow}`,
++      `columnBoxShadow=${desktopStyles.columnBoxShadow}`,
++      `columnRadius=${desktopStyles.columnRadius}`,
++      `cardBoxShadow=${desktopStyles.cardBoxShadow}`,
++      `cardRadius=${desktopStyles.cardRadius}`,
++      `detailBoxShadow=${desktopStyles.detailBoxShadow}`,
++      `specBoxShadow=${desktopStyles.specBoxShadow}`,
++      `specRadius=${desktopStyles.specRadius}`,
++      `runBoxShadow=${desktopStyles.runBoxShadow}`,
++      `runRadius=${desktopStyles.runRadius}`,
++      `boardYBeforeSettings=${String(boardYBeforeSettings)}`,
++      `boardYWithSettings=${String(desktopStyles.boardY)}`,
++      `mobileBoardY=${String(mobileStyles.boardY)}`,
++      `create=${createScreenshot} bytes=${String(createBytes)}`,
++      `desktop=${desktopScreenshot} bytes=${String(desktopBytes)}`,
++      `mobile=${mobileScreenshot} bytes=${String(mobileBytes)}`
++    ].join("\n") + "\n"
++  );
++  if (!pass) {
++    throw new Error(`CK_MATERIALITY_SMOKE_FAILED ${smokeEvidence}`);
++  }
++  console.log(`dashboard:materiality-smoke PASS ${smokeEvidence}`);
++} finally {
++  if (browser) {
++    await browser.close();
++    receipts.push("browser closed");
++  }
++  if (vite) {
++    await vite.close();
++    receipts.push("vite closed");
++  }
++  if (runningApi) {
++    await runningApi.close();
++    receipts.push("api closed");
++  } else {
++    api.db.close();
++    receipts.push("api db closed before listen");
++  }
++  rmSync(tempHome, { recursive: true, force: true });
++  receipts.push(`removed ${tempHome}`);
++  writeFileSync(smokeEvidence, receipts.map((receipt) => `cleanup=${receipt}`).join("\n") + "\n", { flag: "a" });
++}
++
++async function collectStyles(page) {
++  return page.evaluate(() => {
++    const bodyStyle = getComputedStyle(document.body);
++    const toolbar = document.querySelector(".board-toolbar");
++    const column = document.querySelector(".board-column");
++    const card = document.querySelector(".task-card");
++    const detail = document.querySelector(".detail-panel");
++    const settings = document.querySelector(".settings-panel");
++    const spec = document.querySelector(".spec-box");
++    const run = document.querySelector(".run-card");
++    const board = document.querySelector(".board-grid");
++    if (
++      !(toolbar instanceof HTMLElement) ||
++      !(column instanceof HTMLElement) ||
++      !(card instanceof HTMLElement) ||
++      !(detail instanceof HTMLElement) ||
++      !(settings instanceof HTMLElement) ||
++      !(spec instanceof HTMLElement) ||
++      !(run instanceof HTMLElement) ||
++      !(board instanceof HTMLElement)
++    ) {
++      throw new Error("required materiality nodes missing");
++    }
++    const toolbarStyle = getComputedStyle(toolbar);
++    const columnStyle = getComputedStyle(column);
++    const cardStyle = getComputedStyle(card);
++    const detailStyle = getComputedStyle(detail);
++    const settingsStyle = getComputedStyle(settings);
++    const specStyle = getComputedStyle(spec);
++    const runStyle = getComputedStyle(run);
++    const boardBox = board.getBoundingClientRect();
++    const fontFamily = bodyStyle.fontFamily;
++    return {
++      url: window.location.href,
++      fontFamily,
++      bodyBackground: bodyStyle.backgroundColor,
++      cardBackground: cardStyle.backgroundColor,
++      fontOk: !/(Inter|Roboto|Arial|Open Sans|Helvetica)/.test(fontFamily),
++      toolbarTransition: toolbarStyle.transitionTimingFunction,
++      motionOk: toolbarStyle.transitionTimingFunction.includes("cubic-bezier"),
++      noContentBlur: toolbarStyle.backdropFilter === "none" && columnStyle.backdropFilter === "none",
++      toolbarBoxShadow: toolbarStyle.boxShadow,
++      toolbarRadius: toolbarStyle.borderRadius,
++      settingsPosition: settingsStyle.position,
++      settingsBoxShadow: settingsStyle.boxShadow,
++      columnBoxShadow: columnStyle.boxShadow,
++      columnRadius: columnStyle.borderRadius,
++      cardBoxShadow: cardStyle.boxShadow,
++      detailBoxShadow: detailStyle.boxShadow,
++      specBoxShadow: specStyle.boxShadow,
++      runBoxShadow: runStyle.boxShadow,
++      cardRadius: cardStyle.borderRadius,
++      specRadius: specStyle.borderRadius,
++      runRadius: runStyle.borderRadius,
++      toolbarMaterial: toolbarStyle.boxShadow !== "none" && Number.parseFloat(toolbarStyle.borderRadius) <= 8,
++      columnMaterial: columnStyle.boxShadow !== "none" && Number.parseFloat(columnStyle.borderRadius) <= 8,
++      cardMaterial: cardStyle.boxShadow !== "none",
++      darkSurfaceOk: bodyStyle.backgroundColor === "rgb(5, 7, 10)" && cardStyle.backgroundColor === "rgb(16, 24, 33)",
++      detailMaterial: detailStyle.boxShadow !== "none",
++      settingsMaterial: settingsStyle.position === "relative" && settingsStyle.boxShadow !== "none",
++      specMaterial: specStyle.boxShadow !== "none",
++      runMaterial: runStyle.boxShadow !== "none",
++      cardRadiusOk: Number.parseFloat(cardStyle.borderRadius) <= 8,
++      specRadiusOk: Number.parseFloat(specStyle.borderRadius) <= 8,
++      runRadiusOk: Number.parseFloat(runStyle.borderRadius) <= 8,
++      boardY: boardBox.y,
++      boardFirst: boardBox.y <= 380,
++      mobileUsable: window.innerWidth < 768 ? boardBox.y <= 420 : true
++    };
++  });
++}
++
++async function collectQuickCreateStyles(page) {
++  return page.evaluate(() => {
++    const quickCreate = document.querySelector(".quick-create");
++    if (!(quickCreate instanceof HTMLElement)) {
++      throw new Error("quick create missing");
++    }
++    const quickCreateStyle = getComputedStyle(quickCreate);
++    return {
++      quickCreatePosition: quickCreateStyle.position,
++      quickCreateBoxShadow: quickCreateStyle.boxShadow,
++      quickCreateMaterial: quickCreateStyle.position === "relative" && quickCreateStyle.boxShadow !== "none"
++    };
++  });
++}
+diff --git a/.ulw/dark-agent-control-room-notepad.md b/.ulw/dark-agent-control-room-notepad.md
+new file mode 100644
+index 0000000..e11abfd
+--- /dev/null
++++ b/.ulw/dark-agent-control-room-notepad.md
+@@ -0,0 +1,28 @@
++# Dark Agent Control Room Notepad
++
++## Goal
++
++Redesign the existing Kanban dashboard into a darker, sharper AI agent command-center surface while preserving the board-first workflow and current application behavior.
++
++## Assumptions
++
++- Option A means a dark operational control room, not a marketing landing page.
++- The board, cards, detail panel, settings, and run tail stay in the same product structure.
++- Existing uncommitted changes are intentional prior work; do not revert them.
++
++## Skills
++
++- omo:frontend-ui-ux
++- design-taste-frontend
++- redesign-existing-projects
++- high-end-visual-design
++- omo:programming
++- test-driven-development
++- verification-before-completion
++
++## QA Contract
++
++- RED: visual design tests must fail before production CSS/TS changes.
++- GREEN: unit tests, typecheck, dashboard smokes, materiality smoke, verify-all.
++- SURFACE: Chrome/Playwright browser artifact must show a dark command-center board on desktop and mobile.
++- REVIEW: codex-ultrawork-reviewer must approve unconditionally before completion.
+diff --git a/plans/dark-agent-control-room.md b/plans/dark-agent-control-room.md
+new file mode 100644
+index 0000000..f981320
+--- /dev/null
++++ b/plans/dark-agent-control-room.md
+@@ -0,0 +1,392 @@
++# Dark Agent Control Room Visual Redesign Plan
++
++## TL;DR
++> Summary:      Preserve the existing Kanban dashboard workflow while moving only the visual contract, CSS layer, smoke checks, and evidence into Option A: a dark, sharp AI agent command-center surface. Execute in RED->GREEN->SURFACE order so visual intent fails first, CSS turns it green, and real Chrome/Playwright evidence proves the board still works.
++> Deliverables:
++> - Option A visual contract and static CSS guardrails.
++> - Dark command-center CSS for shell, toolbar, columns, cards, detail, run/review, settings, and forms.
++> - Real Chrome Playwright smoke checks with desktop/mobile screenshots and text receipts.
++> - Final reviewer gate evidence and dirty-worktree scope audit.
++> Effort:       Short
++> Risk:         Medium - current worktree is already dirty, with tracked dashboard changes and untracked visual files that must be preserved, not reverted.
++
++## Scope
++### Must have
++- Target repo: `/Users/gwjeon/mac_work/codex-kanban`.
++- Assumption: the dirty worktree belongs to prior/user work. Before editing, capture full status to `evidence/task-1-dark-agent-baseline.txt` and scoped behavior-file status to `evidence/task-1-dark-agent-behavior-baseline.txt`; do not revert or reformat unrelated changes.
++- Assumption: Option A means dark command-center materiality using near-black panels, sharp luminous cyan/green status accents, low-radius operational surfaces, restrained motion, and board-first density.
++- Assumption: current behavior is already defined by `App.tsx`, `BoardControls.tsx`, `TaskCard.tsx`, `ui-state.ts`, and existing smoke scripts; this pass must not change that behavior.
++- Likely touched files only:
++  - `apps/dashboard/src/visual-design.ts`
++  - `apps/dashboard/src/visual-design.test.ts`
++  - `apps/dashboard/src/styles.css`
++  - `apps/dashboard/src/visual-polish.css`
++  - `apps/dashboard/src/visual-materiality.css`
++  - `scripts/dashboard-materiality-smoke.mjs`
++  - `evidence/task-*-dark-agent-*`
++  - `evidence/final-dark-agent-*`
++- Keep `apps/dashboard/src/main.tsx` import order intact: base `styles.css`, then `visual-polish.css`, then `visual-materiality.css`.
++- Preserve existing Kanban operations: create card, search, refresh, settings drawer, move to Ready/Todo, dispatch, comment, cancel, retry, mobile long-title usability.
++- Use existing local fake API/workers for QA; do not require live Codex execution.
++- Follow RED->GREEN->SURFACE:
++  - RED: failing visual contract/static guard/smoke expectation with evidence.
++  - GREEN: minimal CSS and contract changes to pass.
++  - SURFACE: Chrome/Playwright screenshots, full regression, reviewer gate.
++
++### Must NOT have (guardrails, anti-slop, scope boundaries)
++- Do not edit API, core task state, worker, MCP, CLI, persistence, auth/token, or live executor safety code.
++- Do not change JSX/React behavior files unless a test proves an existing class hook is missing; based on exploration, no JSX edit is expected.
++- Do not add dependencies, icon libraries, Tailwind, shadcn, GSAP, Framer Motion, remote fonts, or external assets.
++- Do not introduce a landing page, hero, marketing copy, illustration, gradient orb, bokeh, blurred glass panel, or decorative-only layout.
++- Do not use the old bright sage/porcelain palette as visible materiality: reject `#e7ece8`, `#f8fbf7`, `#cad6cc`, `porcelain`, `sage`, and `soft structuralism` in dashboard visual CSS/tests.
++- Do not weaken existing smoke coverage or remove prior RED/GREEN evidence.
++- Do not commit unrelated dirty files or generated evidence from other plans.
++
++## Verification strategy
++> Zero human intervention - all verification is agent-executed.
++- Test decision: TDD + Vitest visual/static contract, plus Playwright real Chrome smoke scripts.
++- QA policy: every task has agent-executed scenarios
++- Evidence: `evidence/task-<N>-dark-agent-<slug>.<ext>`
++
++## Execution strategy
++### Parallel execution waves
++> Target 5-8 tasks per wave. <3 per wave (except final) = under-splitting.
++> Extract shared dependencies as Wave-1 tasks to maximize parallelism.
++
++Wave 1 (no dependencies):
++- Task 1: RED - lock dirty baseline and Option A visual contract
++- Task 2: RED - add static CSS/scope guardrails
++- Task 3: RED - extend Chrome materiality smoke expectations
++
++Wave 2 (after Wave 1):
++- Task 4: depends [1, 2] - GREEN dark tokens and base shell
++- Task 5: depends [1, 2, 4] - GREEN toolbar, board, column, and card surfaces
++- Task 6: depends [1, 2, 4] - GREEN detail, run/review, settings, and form surfaces
++
++Wave 3 (after Wave 2):
++- Task 7: depends [3, 4, 5, 6] - SURFACE Chrome QA, full gates, reviewer approval
++
++Critical path: Task 1 -> Task 2 -> Task 4 -> Task 5 -> Task 7
++
++### Dependency matrix
++| Task | Depends on | Blocks | Can parallelize with |
++|------|------------|--------|----------------------|
++| 1    | none       | 4, 5, 6, 7 | 2, 3 |
++| 2    | none       | 4, 5, 6, 7 | 1, 3 |
++| 3    | none       | 7 | 1, 2 |
++| 4    | 1, 2       | 5, 6, 7 | none |
++| 5    | 1, 2, 4    | 7 | 6 |
++| 6    | 1, 2, 4    | 7 | 5 |
++| 7    | 3, 4, 5, 6 | Final verification | none |
++
++## Todos
++> Implementation + Test = ONE task. Never separate.
++> Every task MUST have: References + Acceptance Criteria + QA Scenarios + Commit.
++
++- [ ] 1. RED - lock dirty baseline and Option A visual contract
++
++  What to do: Capture current dirty status first. Then tighten `dashboardVisualDesign()` and its tests so Option A is explicit: `dark agent control room`, command-center panels, cyan/green accents, no marketing hero, no new motion dependency, compact board-first density, no blur, and the exact touched surface list. Record failing RED evidence before satisfying typed contract fields.
++  Must NOT do: Do not edit CSS in this task. Do not touch behavior files. Do not hide the dirty-worktree baseline.
++
++  Parallelization: Can parallel: YES | Wave 1 | Blocks: [4, 5, 6, 7] | Blocked by: []
++
++  References (executor has NO interview context - be exhaustive):
++  - Pattern:  `apps/dashboard/src/visual-design.ts:1` - typed visual contract interface.
++  - Pattern:  `apps/dashboard/src/visual-design.ts:27` - current `dashboardVisualDesign()` return object already names dark agent control room but may need tighter fields.
++  - Test:     `apps/dashboard/src/visual-design.test.ts:11` - existing visual contract suite.
++  - Test:     `apps/dashboard/src/visual-design.test.ts:15` - aesthetic assertion.
++  - Pattern:  `apps/dashboard/src/main.tsx:3` - CSS base import order starts with `styles.css`.
++  - Pattern:  `apps/dashboard/src/main.tsx:4` - `visual-polish.css` must stay after base CSS.
++  - Pattern:  `apps/dashboard/src/main.tsx:5` - `visual-materiality.css` must stay last.
++  - Test:     `apps/dashboard/vitest.config.ts:5` - Vitest runs dashboard tests in Node.
++
++  Acceptance criteria (agent-executable only):
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && test -f evidence/task-1-dark-agent-baseline.txt`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && test -f evidence/task-1-dark-agent-behavior-baseline.txt`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && test -s evidence/task-1-dark-agent-contract-red.txt`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm test -- apps/dashboard/src/visual-design.test.ts -t "dark agent control room"`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && rg -n "dark agent control room|AI agent command center|compact board-first|scrollPanelBlur|bannedFontFamilies" apps/dashboard/src/visual-design.ts apps/dashboard/src/visual-design.test.ts`
++
++  QA scenarios (MANDATORY - task incomplete without these):
++  ```
++  Scenario: RED contract proves the old contract is insufficient
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && git status --short > evidence/task-1-dark-agent-baseline.txt && git status --short -- apps/dashboard/src/App.tsx apps/dashboard/src/BoardControls.tsx apps/dashboard/src/TaskCard.tsx apps/dashboard/src/ui-state.ts > evidence/task-1-dark-agent-behavior-baseline.txt && (pnpm test -- apps/dashboard/src/visual-design.test.ts -t "dark agent control room" > evidence/task-1-dark-agent-contract-red.txt 2>&1; test $? -ne 0)
++    Expected: Command exits 0 because the wrapped test fails before contract fields/expectations are completed; both baseline status files exist.
++    Evidence: evidence/task-1-dark-agent-contract-red.txt
++
++  Scenario: Typed visual contract turns GREEN
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm test -- apps/dashboard/src/visual-design.test.ts -t "dark agent control room" | tee evidence/task-1-dark-agent-contract-green.txt'
++    Expected: Command exits 0 and output reports the dark agent control room contract test passed.
++    Evidence: evidence/task-1-dark-agent-contract-green.txt
++  ```
++
++  Commit: NO | Message: `test(dashboard): codify dark agent visual contract` | Files: [`apps/dashboard/src/visual-design.ts`, `apps/dashboard/src/visual-design.test.ts`, `evidence/task-1-dark-agent-baseline.txt`, `evidence/task-1-dark-agent-behavior-baseline.txt`, `evidence/task-1-dark-agent-contract-red.txt`, `evidence/task-1-dark-agent-contract-green.txt`]
++
++- [ ] 2. RED - add static CSS and scope guardrails
++
++  What to do: Extend `visual-design.test.ts` with static CSS assertions that reject the old sage/porcelain palette, reject blur/orbs/marketing patterns, enforce custom timing, enforce low card radii, and prove behavior files are not part of this redesign. Capture RED before CSS is corrected.
++  Must NOT do: Do not implement CSS fixes here. Do not assert fragile pixel-perfect screenshots in Vitest.
++
++  Parallelization: Can parallel: YES | Wave 1 | Blocks: [4, 5, 6, 7] | Blocked by: []
++
++  References (executor has NO interview context - be exhaustive):
++  - Test:     `apps/dashboard/src/visual-design.test.ts:74` - existing test already rejects previous light sage palette.
++  - Test:     `apps/dashboard/src/visual-design.test.ts:83` - existing anti-pattern test scans dashboard CSS and manifests.
++  - Pattern:  `apps/dashboard/src/styles.css:1` - base CSS currently defines bright root colors.
++  - Pattern:  `apps/dashboard/src/visual-polish.css:1` - visual token layer owns dark command variables.
++  - Pattern:  `apps/dashboard/src/visual-materiality.css:1` - material surface layer currently still contains bright surface values.
++  - Pattern:  `apps/dashboard/src/App.tsx:153` - dashboard layout/behavior surface to preserve, not redesign in JSX.
++  - Pattern:  `apps/dashboard/src/BoardControls.tsx:26` - toolbar/create/search controls to preserve.
++  - Pattern:  `apps/dashboard/src/TaskCard.tsx:11` - card workflow controls to preserve.
++
++  Acceptance criteria (agent-executable only):
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && test -s evidence/task-2-dark-agent-css-red.txt`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm test -- apps/dashboard/src/visual-design.test.ts -t "rejects the previous light sage palette|anti-patterns|material bezels"`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && (rg -n "#e7ece8|#f8fbf7|#cad6cc|porcelain|sage|soft structuralism" apps/dashboard/src/styles.css apps/dashboard/src/visual-polish.css apps/dashboard/src/visual-materiality.css > evidence/task-2-dark-agent-forbidden-light.txt; test $? -ne 0)`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && git status --short -- apps/dashboard/src/App.tsx apps/dashboard/src/BoardControls.tsx apps/dashboard/src/TaskCard.tsx apps/dashboard/src/ui-state.ts > /tmp/ck-dark-agent-behavior-current.txt && diff -u evidence/task-1-dark-agent-behavior-baseline.txt /tmp/ck-dark-agent-behavior-current.txt > evidence/task-2-dark-agent-behavior-scope.txt`
++
++  QA scenarios (MANDATORY - task incomplete without these):
++  ```
++  Scenario: CSS guard starts RED
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && (pnpm test -- apps/dashboard/src/visual-design.test.ts -t "rejects the previous light sage palette|anti-patterns|material bezels" > evidence/task-2-dark-agent-css-red.txt 2>&1; test $? -ne 0)
++    Expected: Command exits 0 because the wrapped tests fail while bright material CSS remains.
++    Evidence: evidence/task-2-dark-agent-css-red.txt
++
++  Scenario: Behavior scope stays untouched
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && git status --short -- apps/dashboard/src/App.tsx apps/dashboard/src/BoardControls.tsx apps/dashboard/src/TaskCard.tsx apps/dashboard/src/ui-state.ts > /tmp/ck-dark-agent-behavior-current.txt && diff -u evidence/task-1-dark-agent-behavior-baseline.txt /tmp/ck-dark-agent-behavior-current.txt > evidence/task-2-dark-agent-behavior-scope.txt
++    Expected: Command exits 0, proving scoped behavior-file dirty status matches the baseline captured before visual work.
++    Evidence: evidence/task-2-dark-agent-behavior-scope.txt
++  ```
++
++  Commit: NO | Message: `test(dashboard): guard dark control room css scope` | Files: [`apps/dashboard/src/visual-design.test.ts`, `evidence/task-2-dark-agent-css-red.txt`, `evidence/task-2-dark-agent-forbidden-light.txt`, `evidence/task-2-dark-agent-behavior-scope.txt`]
++
++- [ ] 3. RED - extend Chrome materiality smoke expectations
++
++  What to do: Update `scripts/dashboard-materiality-smoke.mjs` to assert dark computed styles, Chrome channel usage, desktop/mobile screenshots, non-overlap basics, and card workflow survival. It should fail before the material CSS is fixed and write plan-specific evidence names.
++  Must NOT do: Do not replace existing dashboard smoke scripts. Do not remove create/move/dispatch/settings checks. Do not require human browser inspection.
++
++  Parallelization: Can parallel: YES | Wave 1 | Blocks: [7] | Blocked by: []
++
++  References (executor has NO interview context - be exhaustive):
++  - Pattern:  `scripts/dashboard-materiality-smoke.mjs:41` - existing smoke launches Playwright Chromium with `channel: "chrome"`.
++  - Pattern:  `scripts/dashboard-materiality-smoke.mjs:47` - smoke exercises quick create.
++  - Pattern:  `scripts/dashboard-materiality-smoke.mjs:56` - smoke exercises card move to triage.
++  - Pattern:  `scripts/dashboard-materiality-smoke.mjs:62` - smoke opens settings.
++  - Pattern:  `scripts/dashboard-materiality-smoke.mjs:66` - smoke collects computed styles.
++  - Pattern:  `scripts/dashboard-materiality-smoke.mjs:67` - smoke writes desktop screenshot.
++  - Pattern:  `package.json:16` - existing `dashboard:materiality-smoke` script.
++  - External: `https://playwright.dev/docs/browsers` - official docs support branded Chrome via `channel: "chrome"` and warn Chrome may be affected by enterprise policy.
++  - External: `https://playwright.dev/docs/screenshots` - official docs for `page.screenshot({ path, fullPage: true })`.
++
++  Acceptance criteria (agent-executable only):
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && test -s evidence/task-3-dark-agent-smoke-red.txt`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && rg -n "channel: \"chrome\"|--ck-command-bg|task-3-dark-agent" scripts/dashboard-materiality-smoke.mjs`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm dashboard:materiality-smoke`
++
++  QA scenarios (MANDATORY - task incomplete without these):
++  ```
++  Scenario: Chrome visual smoke starts RED
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && (pnpm dashboard:materiality-smoke > evidence/task-3-dark-agent-smoke-red.txt 2>&1; test $? -ne 0)
++    Expected: Command exits 0 because the wrapped smoke fails before CSS satisfies dark computed-style checks.
++    Evidence: evidence/task-3-dark-agent-smoke-red.txt
++
++  Scenario: Smoke harness still targets real Chrome
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && rg -n "chromium.launch\\(\\{ headless: true, channel: \"chrome\" \\}\\)" scripts/dashboard-materiality-smoke.mjs > evidence/task-3-dark-agent-chrome-channel.txt
++    Expected: Command exits 0 and evidence includes the Chrome channel launch line.
++    Evidence: evidence/task-3-dark-agent-chrome-channel.txt
++  ```
++
++  Commit: NO | Message: `test(dashboard): add dark control room smoke expectations` | Files: [`scripts/dashboard-materiality-smoke.mjs`, `evidence/task-3-dark-agent-smoke-red.txt`, `evidence/task-3-dark-agent-chrome-channel.txt`]
++
++- [ ] 4. GREEN - implement dark tokens and base shell
++
++  What to do: Apply the smallest CSS changes to `styles.css` and `visual-polish.css` so the app root, body, typography, base controls, focus states, and topbar read as a dark command surface. Prefer replacing existing bright values over adding large new sections. Keep font stack local/system only.
++  Must NOT do: Do not add assets, dependencies, remote fonts, or behavior changes. Do not expand base CSS beyond what is needed for token compatibility.
++
++  Parallelization: Can parallel: NO | Wave 2 | Blocks: [5, 6, 7] | Blocked by: [1, 2]
++
++  References (executor has NO interview context - be exhaustive):
++  - Pattern:  `apps/dashboard/src/styles.css:1` - base root color/background currently bright.
++  - Pattern:  `apps/dashboard/src/styles.css:24` - global button base style.
++  - Pattern:  `apps/dashboard/src/styles.css:37` - form field base style.
++  - Pattern:  `apps/dashboard/src/styles.css:53` - `.app-shell` base layout.
++  - Pattern:  `apps/dashboard/src/styles.css:58` - `.topbar` base layout.
++  - Pattern:  `apps/dashboard/src/visual-polish.css:1` - dark token layer should own command color variables.
++  - Pattern:  `apps/dashboard/src/visual-polish.css:42` - transition/focus rules belong in the visual polish layer.
++  - Pattern:  `apps/dashboard/src/visual-polish.css:91` - topbar polish is already isolated from behavior.
++
++  Acceptance criteria (agent-executable only):
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm test -- apps/dashboard/src/visual-design.test.ts -t "dark agent control room|anti-patterns"`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && (rg -n "font-size:[^;]*vw|letter-spacing:\\s*-|backdrop-filter|linear-gradient|radial-gradient|orb|bokeh" apps/dashboard/src/styles.css apps/dashboard/src/visual-polish.css > evidence/task-4-dark-agent-base-forbidden.txt; test $? -ne 0)`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && rg -n "--ck-command-bg:\\s*#05070a|--ck-agent-cyan:\\s*#8ee8ff|--ck-agent-green:\\s*#7df9c4" apps/dashboard/src/visual-polish.css`
++
++  QA scenarios (MANDATORY - task incomplete without these):
++  ```
++  Scenario: Base visual contract is GREEN
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm test -- apps/dashboard/src/visual-design.test.ts -t "dark agent control room|anti-patterns" | tee evidence/task-4-dark-agent-base-green.txt'
++    Expected: Command exits 0 and output reports matching visual contract tests passed.
++    Evidence: evidence/task-4-dark-agent-base-green.txt
++
++  Scenario: Base CSS avoids anti-slop primitives
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && (rg -n "font-size:[^;]*vw|letter-spacing:\\s*-|backdrop-filter|linear-gradient|radial-gradient|orb|bokeh" apps/dashboard/src/styles.css apps/dashboard/src/visual-polish.css > evidence/task-4-dark-agent-base-forbidden.txt; test $? -ne 0)
++    Expected: Command exits 0 because forbidden primitives are absent from base/polish CSS.
++    Evidence: evidence/task-4-dark-agent-base-forbidden.txt
++  ```
++
++  Commit: NO | Message: `style(dashboard): apply dark command shell tokens` | Files: [`apps/dashboard/src/styles.css`, `apps/dashboard/src/visual-polish.css`, `evidence/task-4-dark-agent-base-green.txt`, `evidence/task-4-dark-agent-base-forbidden.txt`]
++
++- [ ] 5. GREEN - implement toolbar, board, column, and card surfaces
++
++  What to do: Replace bright materiality in `visual-materiality.css` for `.board-toolbar`, `.quick-create`, `.board-grid`, `.board-column`, `.column-tools`, `.task-card`, `.card-open`, `.card-actions`, and `.empty-column`. Use dark panels, crisp borders, low radii on cards, luminous status rails/accents, and readable contrast. Preserve all selectors used by existing smoke scripts.
++  Must NOT do: Do not edit React components. Do not increase card radius above 8px. Do not hide action buttons or make hover shift layout.
++
++  Parallelization: Can parallel: YES | Wave 2 | Blocks: [7] | Blocked by: [1, 2, 4]
++
++  References (executor has NO interview context - be exhaustive):
++  - Pattern:  `apps/dashboard/src/BoardControls.tsx:29` - `.board-toolbar` wraps visible controls.
++  - Pattern:  `apps/dashboard/src/BoardControls.tsx:64` - `.quick-create` form must remain reachable.
++  - Pattern:  `apps/dashboard/src/App.tsx:182` - `.board-grid` owns the Kanban board region.
++  - Pattern:  `apps/dashboard/src/App.tsx:184` - `.board-column` repeats per lane.
++  - Pattern:  `apps/dashboard/src/App.tsx:187` - `.column-tools` count/create control.
++  - Pattern:  `apps/dashboard/src/TaskCard.tsx:14` - `.task-card` and selected state.
++  - Pattern:  `apps/dashboard/src/TaskCard.tsx:21` - `data-testid="move-..."` controls must remain visible.
++  - Pattern:  `apps/dashboard/src/visual-materiality.css:1` - toolbar/create/settings material styles currently use bright background.
++  - Pattern:  `apps/dashboard/src/visual-materiality.css:98` - column material styles currently use bright background.
++  - Pattern:  `apps/dashboard/src/visual-materiality.css:137` - card material styles currently use porcelain background.
++
++  Acceptance criteria (agent-executable only):
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm test -- apps/dashboard/src/visual-design.test.ts -t "rejects the previous light sage palette|material bezels"`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && (rg -n "#e7ece8|#f8fbf7|#cad6cc|porcelain|sage|soft structuralism" apps/dashboard/src/styles.css apps/dashboard/src/visual-polish.css apps/dashboard/src/visual-materiality.css > evidence/task-5-dark-agent-board-forbidden-light.txt; test $? -ne 0)`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm test -- apps/dashboard/src/ui.test.ts`
++
++  QA scenarios (MANDATORY - task incomplete without these):
++  ```
++  Scenario: Board/card CSS contract is GREEN
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm test -- apps/dashboard/src/visual-design.test.ts -t "rejects the previous light sage palette|material bezels" | tee evidence/task-5-dark-agent-board-green.txt'
++    Expected: Command exits 0 and output reports the palette/materiality tests passed.
++    Evidence: evidence/task-5-dark-agent-board-green.txt
++
++  Scenario: Workflow model still passes
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm test -- apps/dashboard/src/ui.test.ts | tee evidence/task-5-dark-agent-ui-model.txt'
++    Expected: Command exits 0 and output reports dashboard UI workflow model tests passed.
++    Evidence: evidence/task-5-dark-agent-ui-model.txt
++  ```
++
++  Commit: NO | Message: `style(dashboard): darken board and card surfaces` | Files: [`apps/dashboard/src/visual-materiality.css`, `evidence/task-5-dark-agent-board-green.txt`, `evidence/task-5-dark-agent-board-forbidden-light.txt`, `evidence/task-5-dark-agent-ui-model.txt`]
++
++- [ ] 6. GREEN - implement detail, run/review, settings, and form surfaces
++
++  What to do: Finish `visual-materiality.css` for `.detail-panel`, `.detail-stack`, `.spec-box`, `.run-card`, `.run-tail-card`, `.run-controls`, `.comment-form`, `.retry-form`, `.settings-drawer`, `.settings-panel`, `.workspace-row`, `.warning-button`, `.error-text`, inputs, selects, and textareas. Maintain high contrast and make review/cancel/error states clear without changing labels or handlers.
++  Must NOT do: Do not change settings safety rules, retry validation, run status text, or dialog behavior.
++
++  Parallelization: Can parallel: YES | Wave 2 | Blocks: [7] | Blocked by: [1, 2, 4]
++
++  References (executor has NO interview context - be exhaustive):
++  - Pattern:  `apps/dashboard/src/App.tsx:206` - settings drawer mount point.
++  - Pattern:  `apps/dashboard/src/App.tsx:212` - detail panel mount point.
++  - Pattern:  `apps/dashboard/src/App.tsx:122` - cancel run handler must remain unchanged.
++  - Pattern:  `apps/dashboard/src/App.tsx:134` - retry run handler and validation must remain unchanged.
++  - Pattern:  `apps/dashboard/src/styles.css:299` - forms/run/settings/workspace base grid selectors.
++  - Pattern:  `apps/dashboard/src/styles.css:309` - `.warning-button` base warning state.
++  - Pattern:  `apps/dashboard/src/visual-materiality.css:185` - detail panel material layer.
++  - Pattern:  `apps/dashboard/src/visual-materiality.css:200` - run tail card material layer.
++  - Pattern:  `scripts/dashboard-run-controls-smoke.mjs:73` - smoke clicks `.warning-button`.
++  - Pattern:  `scripts/dashboard-settings-smoke.mjs:54` - smoke opens settings.
++
++  Acceptance criteria (agent-executable only):
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm test -- apps/dashboard/src/visual-design.test.ts`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm test -- apps/dashboard/src/run-controls.test.ts apps/dashboard/src/settings.test.ts`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm test`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm typecheck`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && git status --short -- apps/dashboard/src/App.tsx apps/dashboard/src/BoardControls.tsx apps/dashboard/src/TaskCard.tsx apps/dashboard/src/ui-state.ts > /tmp/ck-dark-agent-behavior-current.txt && diff -u evidence/task-1-dark-agent-behavior-baseline.txt /tmp/ck-dark-agent-behavior-current.txt > evidence/task-6-dark-agent-behavior-scope.txt`
++
++  QA scenarios (MANDATORY - task incomplete without these):
++  ```
++  Scenario: Full visual contract is GREEN
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm test -- apps/dashboard/src/visual-design.test.ts | tee evidence/task-6-dark-agent-visual-green.txt'
++    Expected: Command exits 0 and output reports `visual-design.test.ts` passed.
++    Evidence: evidence/task-6-dark-agent-visual-green.txt
++
++  Scenario: Run/settings behavior tests still pass
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm test -- apps/dashboard/src/run-controls.test.ts apps/dashboard/src/settings.test.ts | tee evidence/task-6-dark-agent-behavior-tests.txt'
++    Expected: Command exits 0 and output reports run-controls and settings tests passed.
++    Evidence: evidence/task-6-dark-agent-behavior-tests.txt
++  ```
++
++  Commit: YES | Message: `style(dashboard): apply dark agent control room visuals` | Files: [`apps/dashboard/src/visual-design.ts`, `apps/dashboard/src/visual-design.test.ts`, `apps/dashboard/src/styles.css`, `apps/dashboard/src/visual-polish.css`, `apps/dashboard/src/visual-materiality.css`, `evidence/task-1-dark-agent-baseline.txt`, `evidence/task-1-dark-agent-behavior-baseline.txt`, `evidence/task-1-dark-agent-contract-red.txt`, `evidence/task-1-dark-agent-contract-green.txt`, `evidence/task-2-dark-agent-css-red.txt`, `evidence/task-2-dark-agent-forbidden-light.txt`, `evidence/task-2-dark-agent-behavior-scope.txt`, `evidence/task-4-dark-agent-base-green.txt`, `evidence/task-4-dark-agent-base-forbidden.txt`, `evidence/task-5-dark-agent-board-green.txt`, `evidence/task-5-dark-agent-board-forbidden-light.txt`, `evidence/task-5-dark-agent-ui-model.txt`, `evidence/task-6-dark-agent-visual-green.txt`, `evidence/task-6-dark-agent-behavior-tests.txt`, `evidence/task-6-dark-agent-behavior-scope.txt`]
++
++- [ ] 7. SURFACE - run Chrome QA, full gates, and reviewer approval
++
++  What to do: Run the plan-specific Chrome materiality smoke, then existing dashboard workflow smoke, settings smoke, typecheck, tests, verify-all, and scoped reviewer checks. Fix only defects caused by this visual pass. Capture final evidence and require F1-F4 approval before declaring done.
++  Must NOT do: Do not declare complete if Chrome cannot launch; record the blocker and use bundled Chromium only as additional diagnostic, not as the required pass. Do not commit unrelated dirty files.
++
++  Parallelization: Can parallel: NO | Wave 3 | Blocks: [Final verification] | Blocked by: [3, 4, 5, 6]
++
++  References (executor has NO interview context - be exhaustive):
++  - Pattern:  `package.json:11` - `pnpm test` gate.
++  - Pattern:  `package.json:10` - `pnpm typecheck` gate includes lint and TypeScript build.
++  - Pattern:  `package.json:15` - `pnpm dashboard:smoke` builds dashboard and runs workflow smoke.
++  - Pattern:  `package.json:16` - `pnpm dashboard:materiality-smoke` visual Chrome gate.
++  - Pattern:  `package.json:18` - `pnpm dashboard:settings-smoke` settings Chrome gate.
++  - Pattern:  `package.json:20` - `pnpm verify:all` final local gate.
++  - Pattern:  `scripts/dashboard-smoke.mjs:44` - existing smoke uses Chrome channel and workflow screenshots.
++  - Pattern:  `scripts/dashboard-settings-smoke.mjs:46` - settings smoke uses Chrome channel.
++  - Pattern:  `scripts/verify-all.sh:52` - final verify runs lint.
++  - Pattern:  `scripts/verify-all.sh:59` - final verify runs dashboard smoke.
++  - External: `https://playwright.dev/docs/browsers` - Chrome channel can depend on installed branded Chrome and enterprise policies.
++  - External: `https://playwright.dev/docs/screenshots` - screenshot evidence should use `page.screenshot` with explicit paths.
++
++  Acceptance criteria (agent-executable only):
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm dashboard:materiality-smoke`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm dashboard:smoke`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm dashboard:settings-smoke`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm test`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm typecheck`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && pnpm verify:all`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && git diff --check`
++  - [ ] `cd /Users/gwjeon/mac_work/codex-kanban && git status --short > evidence/final-dark-agent-status.txt`
++
++  QA scenarios (MANDATORY - task incomplete without these):
++  ```
++  Scenario: Real Chrome visual and workflow QA passes
++    Tool:     playwright(real Chrome)
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c '(pnpm dashboard:materiality-smoke && pnpm dashboard:smoke && pnpm dashboard:settings-smoke) 2>&1 | tee evidence/task-7-dark-agent-chrome-qa.txt'
++    Expected: Command exits 0; evidence includes Chrome Playwright receipts, create/move/dispatch/settings coverage, and non-empty desktop/mobile PNG paths.
++    Evidence: evidence/task-7-dark-agent-chrome-qa.txt
++
++  Scenario: Reviewer gate blocks scope creep
++    Tool:     bash
++    Steps:    cd /Users/gwjeon/mac_work/codex-kanban && bash -o pipefail -c 'pnpm test && pnpm typecheck && pnpm verify:all && git diff --check && git status --short > evidence/final-dark-agent-status.txt && git status --short -- apps/dashboard/src/App.tsx apps/dashboard/src/BoardControls.tsx apps/dashboard/src/TaskCard.tsx apps/dashboard/src/ui-state.ts > /tmp/ck-dark-agent-behavior-current.txt && diff -u evidence/task-1-dark-agent-behavior-baseline.txt /tmp/ck-dark-agent-behavior-current.txt > evidence/task-7-dark-agent-reviewer-gate.txt && printf "PASS behavior scope matched baseline\n" >> evidence/task-7-dark-agent-reviewer-gate.txt'
++    Expected: Command exits 0; behavior-file status matches the pre-redesign baseline and no whitespace errors exist.
++    Evidence: evidence/task-7-dark-agent-reviewer-gate.txt
++  ```
++
++  Commit: YES | Message: `test(dashboard): verify dark agent control room visuals` | Files: [`scripts/dashboard-materiality-smoke.mjs`, `evidence/task-3-dark-agent-smoke-red.txt`, `evidence/task-3-dark-agent-chrome-channel.txt`, `evidence/task-7-dark-agent-chrome-qa.txt`, `evidence/task-7-dark-agent-reviewer-gate.txt`, `evidence/final-dark-agent-status.txt`, `evidence/final-code-quality.json`, `evidence/task-17-verify-all.json`]
++
++## Final verification wave (MANDATORY - after all implementation tasks)
++> Runs in PARALLEL. ALL must APPROVE. Surface results to the caller and wait for an explicit "okay" before declaring complete.
++- [ ] F1. Plan compliance audit - every task done, every acceptance criterion met
++- [ ] F2. Code quality review - diagnostics clean, idioms match, no dead code
++- [ ] F3. Real manual QA - every QA scenario executed with evidence captured
++- [ ] F4. Scope fidelity - nothing extra shipped beyond Must-Have, nothing Must-NOT-Have introduced
++
++## Commit strategy
++- One logical change per commit. Conventional Commits (`<type>(<scope>): <subject>` body + footer).
++- Atomic: every commit builds and passes tests on its own.
++- No "WIP" / "fix typo squash later" commits on the final branch - clean up before merge.
++- Reference the plan file path in the final commit footer: `Plan: plans/dark-agent-control-room.md`.
++
++## Success criteria
++- All Must-Have shipped; all QA scenarios pass with captured evidence; F1-F4 approved; commit history clean.

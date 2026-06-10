@@ -63,6 +63,9 @@ importers:
       '@codex-kanban/core':
         specifier: workspace:*
         version: link:../core
+      '@codex-kanban/dashboard':
+        specifier: workspace:*
+        version: link:../../apps/dashboard
 
   packages/core: {}
 
@@ -83,6 +86,9 @@ importers:
       '@codex-kanban/core':
         specifier: workspace:*
         version: link:../core
+      '@openai/codex-sdk':
+        specifier: 0.138.0
+        version: 0.138.0
 
 packages:
 
@@ -103,6 +109,51 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1
       '@emnapi/runtime': ^1.7.1
+
+  '@openai/codex-sdk@0.138.0':
+    resolution: {integrity: sha512-n/dAp0AcfUyss1WPPfwEmT/KUypyw9LrnoO/00f3OTgGSWzNUhHJzSGmBkZgsidrpsNzLKlUP9DXqvfactIkwA==}
+    engines: {node: '>=18'}
+
+  '@openai/codex@0.138.0':
+    resolution: {integrity: sha512-m5vUQeN+oFkCt594xbVujSzzT3CiihFuRXlbQfqJ7sEXH4yNeY99e6ryqFZgQSz/deQcaVbjhhO/TR0YJ1Vsjg==}
+    engines: {node: '>=16'}
+    hasBin: true
+
+  '@openai/codex@0.138.0-darwin-arm64':
+    resolution: {integrity: sha512-kQyY2E25GVUUmNhHwUzg8CylA71SX/3H8Fy8h/hy6lu+uB/I5dWzwpQlcMqAFJToT8lPS6FjHX0UYOizpPle0g==}
+    engines: {node: '>=16'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@openai/codex@0.138.0-darwin-x64':
+    resolution: {integrity: sha512-N7du+rxsvubFYhEgiUWN3lZyjdNdVrqwLhUrjUHsb1ZrlIakV+1alIBonURQ0lRunU8SWZ+Ncfsw5eryejooyw==}
+    engines: {node: '>=16'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@openai/codex@0.138.0-linux-arm64':
+    resolution: {integrity: sha512-ZMnhHRPJk+tx9PTVcjbWkNr+WniTUNDax3sQ2+WusV8XWJbdtFPA9v3kbcUqN5f5iw3Aqzgl/PvbHVJzum7cEg==}
+    engines: {node: '>=16'}
+    cpu: [arm64]
+    os: [linux]
+
+  '@openai/codex@0.138.0-linux-x64':
+    resolution: {integrity: sha512-/nLUrXRPthrSLZWtDGrn/LkREDJCz3oLoaEknYCVZVDmiMnoB3IEgBdmoLqeyor4uKOs0/AN0h/opqmJrRBf8w==}
+    engines: {node: '>=16'}
+    cpu: [x64]
+    os: [linux]
+
+  '@openai/codex@0.138.0-win32-arm64':
+    resolution: {integrity: sha512-91EdgXIKnhbBUoNe0iK8TAnBoaXoIG/YZhBi9R50mx54wWVuVCYE3dWW/p0lby4ckbBxDZ67lwR9IgIpj5mNYw==}
+    engines: {node: '>=16'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@openai/codex@0.138.0-win32-x64':
+    resolution: {integrity: sha512-VbX+EgSdIAMMNwOzGOd1w+iCBq7N53JQC/11iSnNMTn7bWKTo1Ho3mp1UP7VJxvRoBVRRQxPErcvpvIuQkTwCA==}
+    engines: {node: '>=16'}
+    cpu: [x64]
+    os: [win32]
 
   '@oxc-project/types@0.133.0':
     resolution: {integrity: sha512-KzkdCd6Uxqnf6l3HOw1xfatAlUURA0g14cvBYFyJ5SaNOQbOUvBr9PKArcPcrNIeRsBdgcUzOGrhKveVpvOIGA==}
@@ -599,6 +650,37 @@ snapshots:
       '@emnapi/core': 1.10.0
       '@emnapi/runtime': 1.10.0
       '@tybys/wasm-util': 0.10.2
+    optional: true
+
+  '@openai/codex-sdk@0.138.0':
+    dependencies:
+      '@openai/codex': 0.138.0
+
+  '@openai/codex@0.138.0':
+    optionalDependencies:
+      '@openai/codex-darwin-arm64': '@openai/codex@0.138.0-darwin-arm64'
+      '@openai/codex-darwin-x64': '@openai/codex@0.138.0-darwin-x64'
+      '@openai/codex-linux-arm64': '@openai/codex@0.138.0-linux-arm64'
+      '@openai/codex-linux-x64': '@openai/codex@0.138.0-linux-x64'
+      '@openai/codex-win32-arm64': '@openai/codex@0.138.0-win32-arm64'
+      '@openai/codex-win32-x64': '@openai/codex@0.138.0-win32-x64'
+
+  '@openai/codex@0.138.0-darwin-arm64':
+    optional: true
+
+  '@openai/codex@0.138.0-darwin-x64':
+    optional: true
+
+  '@openai/codex@0.138.0-linux-arm64':
+    optional: true
+
+  '@openai/codex@0.138.0-linux-x64':
+    optional: true
+
+  '@openai/codex@0.138.0-win32-arm64':
+    optional: true
+
+  '@openai/codex@0.138.0-win32-x64':
     optional: true
 
   '@oxc-project/types@0.133.0': {}

@@ -1,0 +1,39 @@
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+-----------x---
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/dashboard/src/api.test.ts > dashboard api > streams task events over server-sent events while a live run is active
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ apps/dashboard/src/api.test.ts:314:3
+    312|   }, 20_000);
+    313|
+    314|   it("streams task events over server-sent events while a live run is …
+       |   ^
+    315|     const fixture = await startFixture();
+    316|     const harness = createIsolatedHarness();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  apps/dashboard/src/api.test.ts > dashboard api > streams task events over server-sent events while a live run is active
+Error: Hook timed out in 10000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ apps/dashboard/src/api.test.ts:27:3
+     25|
+     26| describe("dashboard api", () => {
+     27|   afterEach(async () => {
+       |   ^
+     28|     while (fixtures.length > 0) {
+     29|       const fixture = fixtures.pop();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  09:42:28
+   Duration  30.25s (transform 86ms, setup 0ms, import 131ms, tests 30.01s, environment 0ms)
+

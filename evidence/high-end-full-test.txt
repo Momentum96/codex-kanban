@@ -1,0 +1,13 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+
+ Test Files  17 passed (17)
+      Tests  79 passed (79)
+   Start at  18:20:07
+   Duration  3.91s (transform 617ms, setup 0ms, import 1.07s, tests 4.84s, environment 1ms)
+

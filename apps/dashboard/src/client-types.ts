@@ -12,16 +12,31 @@ export interface RunsResponse {
   readonly runs: readonly TaskRun[];
 }
 
-export interface DispatchResponse {
-  readonly processed: readonly DispatchResult[];
+export interface TaskComment {
+  readonly id: string;
+  readonly task_id: string;
+  readonly author: string;
+  readonly body: string;
+  readonly created_at: string;
 }
 
-export interface DispatchResult {
-  readonly taskId: string;
-  readonly runId: string;
-  readonly role: string;
-  readonly finalStatus: TaskStatus;
-  readonly runStatus: string;
+export type RunLogStream = "stdout_jsonl" | "stderr" | "final_message";
+
+export interface TaskRunLog {
+  readonly id: string;
+  readonly task_id: string;
+  readonly run_id: string;
+  readonly stream: RunLogStream;
+  readonly body: string;
+  readonly created_at: string;
+}
+
+export interface CommentsResponse {
+  readonly comments: readonly TaskComment[];
+}
+
+export interface RunLogsResponse {
+  readonly logs: readonly TaskRunLog[];
 }
 
 export interface CreateTaskInput {
@@ -46,6 +61,8 @@ export interface CardDetail {
   readonly task: Task;
   readonly events: readonly TaskEvent[];
   readonly runs: readonly TaskRun[];
+  readonly comments: readonly TaskComment[];
+  readonly runLogs: readonly TaskRunLog[];
 }
 
 export interface RuntimeConfig {
@@ -71,17 +88,15 @@ export interface DashboardSettings {
   readonly tokenPresent: boolean;
   readonly codexExecutablePath: string;
   readonly codexConfigMode: CodexConfigMode;
-  readonly workerMode: "fake";
+  readonly workerMode: "fake" | "live";
   readonly liveModeEnabled: boolean;
   readonly liveExecutorWorkspaceId: string;
   readonly liveMutationAcknowledged: boolean;
   readonly liveCodexSmoke: "opt-in";
+  readonly workspacePath: string;
 }
 
 export interface SaveDashboardSettingsInput {
   readonly codexExecutablePath: string;
-  readonly codexConfigMode: CodexConfigMode;
-  readonly liveModeEnabled: boolean;
-  readonly liveExecutorWorkspaceId: string;
-  readonly liveMutationAcknowledged: boolean;
+  readonly workspacePath: string;
 }

@@ -1,0 +1,35 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run packages/worker/src/triage-flow.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+ ❯ packages/worker/src/triage-flow.test.ts (5 tests | 1 failed) 12ms
+     × triage-flow includes the task body in generated spec evidence 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/worker/src/triage-flow.test.ts > triage-flow > triage-flow includes the task body in generated spec evidence
+AssertionError: expected '{"objective":"Concretize layout fix",…' to contain 'keep columns stable and scroll cards …'
+
+Expected: "keep columns stable and scroll cards internally"
+Received: "{"objective":"Concretize layout fix","steps":["Review current layout fix content","Apply the smallest focused cleanup"],"acceptance":["README content is clearer and the requested cleanup is visible"],"risks":["layout fix scope may need human review if requirements expand"],"suggested_workspace":null}"
+
+ ❯ packages/worker/src/triage-flow.test.ts:137:32
+    135|     const updated = getTask(board, task.id);
+    136|
+    137|     expect(updated?.spec_json).toContain("keep columns stable and scro…
+       |                                ^
+    138|     expect(readComments(board, task.id)).toEqual([
+    139|       expect.objectContaining({ body: expect.stringContaining("keep co…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  14:38:06
+   Duration  161ms (transform 36ms, setup 0ms, import 52ms, tests 12ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

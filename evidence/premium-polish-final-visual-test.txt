@@ -1,0 +1,13 @@
+
+> @codex-kanban/dashboard@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> vitest run -- apps/dashboard/src/visual-design.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+
+
+ Test Files  5 passed (5)
+      Tests  24 passed (24)
+   Start at  17:10:36
+   Duration  517ms (transform 271ms, setup 0ms, import 497ms, tests 408ms, environment 0ms)
+

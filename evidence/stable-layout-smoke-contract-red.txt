@@ -1,0 +1,232 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run apps/dashboard/src/visual-design.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+ ❯ apps/dashboard/src/visual-design.test.ts (11 tests | 1 failed) 6ms
+     × requires the stable layout smoke to prove lane counts, mobile stability, and detail scrolling 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/dashboard/src/visual-design.test.ts > dashboard visual design contract > requires the stable layout smoke to prove lane counts, mobile stability, and detail scrolling
+AssertionError: expected 'import { mkdirSync, mkdtempSync, rmSy…' to match /\/api\/tasks\/\$\{taskId\}\/move/api\
+
+- Expected:
+/\/api\/tasks\/\$\{taskId\}\/move/
+
++ Received:
+"import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from \"node:fs\";
+import { tmpdir } from \"node:os\";
+import { dirname, join } from \"node:path\";
+import { fileURLToPath } from \"node:url\";
+import { chromium } from \"playwright\";
+import { createServer as createViteServer } from \"vite\";
+import { createLocalToken } from \"@codex-kanban/core/security\";
+import { createDashboardApi, listenDashboardApi } from \"@codex-kanban/dashboard\";
+
+const root = dirname(fileURLToPath(import.meta.url));
+const repoRoot = dirname(root);
+const evidenceDir = join(repoRoot, \"evidence\");
+const smokeEvidence = join(evidenceDir, \"task-3-stable-layout-smoke.txt\");
+const desktopScreenshot = join(evidenceDir, \"task-3-stable-layout-desktop.png\");
+const mobileScreenshot = join(evidenceDir, \"task-3-stable-layout-mobile.png\");
+
+mkdirSync(evidenceDir, { recursive: true });
+
+const tempHome = mkdtempSync(join(tmpdir(), \"ck-stable-layout-smoke-\"));
+const issued = createLocalToken();
+const api = createDashboardApi({ home: tempHome, tokenHash: issued.tokenHash });
+let runningApi = null;
+let vite = null;
+let browser = null;
+const receipts = [];
+
+try {
+  runningApi = await listenDashboardApi(api, { port: 0 });
+  process.env.CK_DASHBOARD_API_TARGET = runningApi.url;
+  process.env.VITE_CK_API_TOKEN = issued.token;
+
+  vite = await createViteServer({
+    root: join(repoRoot, \"apps/dashboard\"),
+    configFile: join(repoRoot, \"apps/dashboard/vite.config.ts\"),
+    server: { host: \"127.0.0.1\", port: 0 }
+  });
+  await vite.listen();
+  const dashboardUrl = firstLocalUrl(vite.resolvedUrls);
+
+  browser = await chromium.launch({ headless: true, channel: \"chrome\" });
+  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+  await page.goto(dashboardUrl, { waitUntil: \"networkidle\" });
+  await page.waitForSelector(\"text=Kanban\");
+  const emptyDesktop = await collectLayoutMetrics(page);
+
+  await seedCards(runningApi.url, issued.token);
+  await page.reload({ waitUntil: \"networkidle\" });
+  await page.waitForSelector(\"text=Stable backlog 00\");
+  const fullDesktop = await collectLayoutMetrics(page);
+  await page.screenshot({ path: desktopScreenshot, fullPage: true });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForSelector(\"text=Stable backlog 00\");
+  const fullMobile = await collectLayoutMetrics(page);
+  await page.screenshot({ path: mobileScreenshot, fullPage: true });
+
+  const desktopBytes = statSync(desktopScreenshot).size;
+  const mobileBytes = statSync(mobileScreenshot).size;
+  const desktopStable = stableBox(emptyDesktop.board, fullDesktop.board) && stableBox(emptyDesktop.detail, fullDesktop.detail);
+  const overloadedColumnScrollable = fullDesktop.cardLists.some((list) => list.scrollable && list.scrolled);
+  const pageDidNotGrow = fullDesktop.documentScrollHeight <= emptyDesktop.documentScrollHeight + 1;
+  const mobileStable = fullMobile.board.height > 300 && fullMobile.detail.height > 300;
+  const pass =
+    desktopStable &&
+    overloadedColumnScrollable &&
+    pageDidNotGrow &&
+    mobileStable &&
+    desktopBytes > 10000 &&
+    mobileBytes > 10000;
+
+  writeFileSync(
+    smokeEvidence,
+    [
+      `PASS stable-layout-smoke=${String(pass)}`,
+      `url=${dashboardUrl}`,
+      \"manual-channel=browser use with Chrome Playwright\",
+      `page.goto('${dashboardUrl}') PASS`,
+      \"seed=42 backlog, 14 triage, 7 todo PASS\",
+      `desktopStable=${String(desktopStable)}`,
+      `mobileStable=${String(mobileStable)}`,
+      `overloadedColumnScrollable=${String(overloadedColumnScrollable)}`,
+      `pageDidNotGrow=${String(pageDidNotGrow)}`,
+      `emptyBoardHeight=${String(emptyDesktop.board.height)}`,
+      `fullBoardHeight=${String(fullDesktop.board.height)}`,
+      `emptyDetailHeight=${String(emptyDesktop.detail.height)}`,
+      `fullDetailHeight=${String(fullDesktop.detail.height)}`,
+      `emptyDocumentScrollHeight=${String(emptyDesktop.documentScrollHeight)}`,
+      `fullDocumentScrollHeight=${String(fullDesktop.documentScrollHeight)}`,
+      `desktop=${desktopScreenshot} bytes=${String(desktopBytes)}`,
+      `mobile=${mobileScreenshot} bytes=${String(mobileBytes)}`
+    ].join(\"\\n\") + \"\\n\"
+  );
+  if (!pass) {
+    throw new Error(`CK_STABLE_LAYOUT_SMOKE_FAILED ${smokeEvidence}`);
+  }
+  console.log(`dashboard:stable-layout-smoke PASS ${smokeEvidence}`);
+} finally {
+  if (browser) {
+    await browser.close();
+    receipts.push(\"browser closed\");
+  }
+  if (vite) {
+    await vite.close();
+    receipts.push(\"vite closed\");
+  }
+  if (runningApi) {
+    await runningApi.close();
+    receipts.push(\"api closed\");
+  } else {
+    api.db.close();
+    receipts.push(\"api db closed before listen\");
+  }
+  rmSync(tempHome, { recursive: true, force: true });
+  receipts.push(`removed ${tempHome}`);
+  writeFileSync(smokeEvidence, receipts.map((receipt) => `cleanup=${receipt}`).join(\"\\n\") + \"\\n\", { flag: \"a\" });
+}
+
+function firstLocalUrl(resolvedUrls) {
+  const local = resolvedUrls?.local?.[0];
+  if (!local) {
+    throw new Error(\"CK_STABLE_LAYOUT_VITE_URL_MISSING\");
+  }
+  return local;
+}
+
+async function seedCards(baseUrl, token) {
+  for (let index = 0; index < 42; index += 1) {
+    await createTask(baseUrl, token, `Stable backlog ${String(index).padStart(2, \"0\")}`, \"Overflow card\", \"backlog\");
+  }
+  for (let index = 0; index < 14; index += 1) {
+    await createTask(baseUrl, token, `Stable triage ${String(index).padStart(2, \"0\")}`, \"Overflow card\", \"triage\");
+  }
+  for (let index = 0; index < 7; index += 1) {
+    await createTask(baseUrl, token, `Stable todo ${String(index).padStart(2, \"0\")}`, \"Overflow card\", \"todo\");
+  }
+}
+
+async function createTask(baseUrl, token, title, body, status) {
+  const response = await fetch(`${baseUrl}/api/tasks`, {
+    method: \"POST\",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      \"Content-Type\": \"application/json\"
+    },
+    body: JSON.stringify({ title, body, status })
+  });
+  if (!response.ok) {
+    throw new Error(`CK_STABLE_LAYOUT_CREATE_FAILED: ${response.status}`);
+  }
+}
+
+async function collectLayoutMetrics(page) {
+  return page.evaluate(() => {
+    const board = document.querySelector(\".board-grid\");
+    const detail = document.querySelector(\".detail-panel\");
+    if (!(board instanceof HTMLElement) || !(detail instanceof HTMLElement)) {
+      throw new Error(\"stable layout nodes missing\");
+    }
+    const rectMetrics = (element) => {
+      const box = element.getBoundingClientRect();
+      return {
+        y: box.y,
+        height: box.height
+      };
+    };
+    for (const list of document.querySelectorAll(\".card-list\")) {
+      if (list instanceof HTMLElement) {
+        list.scrollTop = list.scrollHeight;
+      }
+    }
+    return {
+      board: rectMetrics(board),
+      detail: rectMetrics(detail),
+      documentScrollHeight: document.documentElement.scrollHeight,
+      viewportHeight: window.innerHeight,
+      cardLists: Array.from(document.querySelectorAll(\".card-list\")).map((list) => {
+        if (!(list instanceof HTMLElement)) {
+          throw new Error(\"card list node missing\");
+        }
+        return {
+          clientHeight: list.clientHeight,
+          scrollHeight: list.scrollHeight,
+          scrollTop: list.scrollTop,
+          scrollable: list.scrollHeight > list.clientHeight + 1,
+          scrolled: list.scrollTop > 0
+        };
+      })
+    };
+  });
+}
+
+function stableBox(before, after) {
+  return Math.abs(before.y - after.y) <= 1 && Math.abs(before.height - after.height) <= 1;
+}
+"
+
+ ❯ apps/dashboard/src/visual-design.test.ts:148:25
+    146|     const smokeSource = readFileSync(join(packageRoot, "scripts/dashbo…
+    147|
+    148|     expect(smokeSource).toMatch(/\/api\/tasks\/\$\{taskId\}\/move/);
+       |                         ^
+    149|     expect(smokeSource).toMatch(/emptyMobile/);
+    150|     expect(smokeSource).toMatch(/fullMobile/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  12:35:22
+   Duration  124ms (transform 15ms, setup 0ms, import 21ms, tests 6ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

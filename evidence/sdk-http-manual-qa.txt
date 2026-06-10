@@ -1,0 +1,59 @@
+# settings
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Mon, 08 Jun 2026 23:55:16 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"home":"/tmp/ck-sdk-qa.SHsvbL/home","host":"127.0.0.1","requireToken":true,"tokenPresent":true,"codexExecutablePath":"/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-fake-codex-bbXXI1/bin/codex-success.mjs","codexConfigMode":"inherit","workerMode":"live","liveModeEnabled":true,"liveExecutorWorkspaceId":"awl_68bd8834cc4b","liveMutationAcknowledged":true,"liveCodexSmoke":"opt-in","workspacePath":"/private/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-fake-codex-bbXXI1/workspace"}
+# create
+HTTP/1.1 201 Created
+Content-Type: application/json
+Date: Mon, 08 Jun 2026 23:55:16 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"id":"t_f5e390f9319c","title":"SDK HTTP QA","body":"Run through SDK dashboard path","status":"running","spec_json":null,"created_at":"2026-06-08T23:55:16.509Z","updated_at":"2026-06-08T23:55:16.510Z"}
+# poll t_f5e390f9319c
+poll:1:running
+poll:2:running
+poll:3:running
+poll:4:running
+poll:5:running
+poll:6:running
+poll:7:running
+poll:8:running
+poll:9:running
+poll:10:running
+poll:11:running
+poll:12:done
+
+# comments
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Mon, 08 Jun 2026 23:55:20 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"comments":[{"id":"c_7f2a14e51769","task_id":"t_f5e390f9319c","author":"dashboard-api","body":"Fake Codex final response: completed the card.","created_at":"2026-06-08T23:55:18.348Z"},{"id":"c_3a277a1e0036","task_id":"t_f5e390f9319c","author":"dashboard-api","body":"Fake Codex final response: completed the card.","created_at":"2026-06-08T23:55:20.037Z"}]}
+# logs
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Mon, 08 Jun 2026 23:55:20 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"logs":[{"id":"rl_01c14b25ca99","task_id":"t_f5e390f9319c","run_id":"r_7e647082e695","stream":"final_message","body":"Fake Codex final response: completed the card.","created_at":"2026-06-08T23:55:18.348Z"},{"id":"rl_7364f97846f6","task_id":"t_f5e390f9319c","run_id":"r_7e647082e695","stream":"stdout_jsonl","body":"{\"type\":\"session.started\",\"fixture\":\"success\"}\n{\"type\":\"agent.action\",\"action\":\"read_task\"}\n{\"type\":\"agent.progress\",\"message\":\"parsed card\"}\n{\"type\":\"agent.progress\",\"message\":\"prepared result\"}\n{\"type\":\"item.completed\",\"item\":{\"type\":\"agent_message\",\"text\":\"Fake Codex final response: completed the card.\"}}\n{\"type\":\"assistant.final\",\"outcome\":\"success\"}","created_at":"2026-06-08T23:55:18.348Z"},{"id":"rl_1368f404bdee","task_id":"t_f5e390f9319c","run_id":"r_41c6cb568d62","stream":"stdout_jsonl","body":"{\"type\":\"session.started\",\"fixture\":\"success\"}\n{\"type\":\"agent.action\",\"action\":\"read_task\"}\n{\"type\":\"agent.progress\",\"message\":\"parsed card\"}\n{\"type\":\"agent.progress\",\"message\":\"prepared result\"}\n{\"type\":\"item.completed\",\"item\":{\"type\":\"agent_message\",\"text\":\"Fake Codex final response: completed the card.\"}}\n{\"type\":\"assistant.final\",\"outcome\":\"success\"}","created_at":"2026-06-08T23:55:20.037Z"},{"id":"rl_6a8da938748b","task_id":"t_f5e390f9319c","run_id":"r_41c6cb568d62","stream":"final_message","body":"Fake Codex final response: completed the card.","created_at":"2026-06-08T23:55:20.037Z"}]}
+# events
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Mon, 08 Jun 2026 23:55:20 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"events":[{"id":"e_bc06062cca9e","task_id":"t_f5e390f9319c","type":"task_claimed","actor":"dashboard-api","from_status":"triage","to_status":"running","message":"claimed by dashboard-api","data_json":"{\"runId\":\"r_7e647082e695\",\"role\":\"triage\",\"expiresAt\":\"2026-06-08T23:56:16.510Z\"}","created_at":"2026-06-08T23:55:16.511Z"},{"id":"e_8d379a956e44","task_id":"t_f5e390f9319c","type":"codex_action","actor":"dashboard-api","from_status":null,"to_status":null,"message":"read_task","data_json":"{\"json\":\"{\\\"type\\\":\\\"agent.action\\\",\\\"action\\\":\\\"read_task\\\"}\"}","created_at":"2026-06-08T23:55:18.344Z"},{"id":"e_a65f0b14807d","task_id":"t_f5e390f9319c","type":"codex_session","actor":"dashboard-api","from_status":null,"to_status":null,"message":"session.started","data_json":"{\"json\":\"{\\\"type\\\":\\\"session.started\\\",\\\"fixture\\\":\\\"success\\\"}\"}","created_at":"2026-06-08T23:55:18.344Z"},{"id":"e_3f5fe7c71aaf","task_id":"t_f5e390f9319c","type":"codex_progress","actor":"dashboard-api","from_status":null,"to_status":null,"message":"prepared result","data_json":"{\"json\":\"{\\\"type\\\":\\\"agent.progress\\\",\\\"message\\\":\\\"prepared result\\\"}\"}","created_at":"2026-06-08T23:55:18.345Z"},{"id":"e_8a21b494a003","task_id":"t_f5e390f9319c","type":"codex_progress","actor":"dashboard-api","from_status":null,"to_status":null,"message":"parsed card","data_json":"{\"json\":\"{\\\"type\\\":\\\"agent.progress\\\",\\\"message\\\":\\\"parsed card\\\"}\"}","created_at":"2026-06-08T23:55:18.345Z"},{"id":"e_e73788065cce","task_id":"t_f5e390f9319c","type":"codex_final","actor":"dashboard-api","from_status":null,"to_status":null,"message":"success","data_json":"{\"json\":\"{\\\"type\\\":\\\"assistant.final\\\",\\\"outcome\\\":\\\"success\\\"}\"}","created_at":"2026-06-08T23:55:18.346Z"},{"id":"e_f8131f948545","task_id":"t_f5e390f9319c","type":"codex_progress","actor":"dashboard-api","from_status":null,"to_status":null,"message":"Fake Codex final response: completed the card.","data_json":"{\"json\":\"{\\\"type\\\":\\\"item.completed\\\",\\\"item\\\":{\\\"type\\\":\\\"agent_message\\\",\\\"text\\\":\\\"Fake Codex final response: completed the card.\\\"}}\"}","created_at":"2026-06-08T23:55:18.346Z"},{"id":"e_32531420f4cf","task_id":"t_f5e390f9319c","type":"run_finished","actor":"dashboard-api","from_status":"running","to_status":"todo","message":"succeeded","data_json":"{\"runId\":\"r_7e647082e695\",\"runStatus\":\"succeeded\",\"metadata\":{\"reason\":\"codex_sdk_events\"}}","created_at":"2026-06-08T23:55:18.347Z"},{"id":"e_3a22322dc1f4","task_id":"t_f5e390f9319c","type":"comment_added","actor":"dashboard-api","from_status":null,"to_status":null,"message":"Fake Codex final response: completed the card.","data_json":null,"created_at":"2026-06-08T23:55:18.348Z"},{"id":"e_31369b3f8b0a","task_id":"t_f5e390f9319c","type":"task_claimed","actor":"dashboard-api","from_status":"todo","to_status":"running","message":"claimed by dashboard-api","data_json":"{\"runId\":\"r_41c6cb568d62\",\"role\":\"executor\",\"expiresAt\":\"2026-06-08T23:56:18.348Z\"}","created_at":"2026-06-08T23:55:18.349Z"},{"id":"e_6a331aeaa082","task_id":"t_f5e390f9319c","type":"codex_session","actor":"dashboard-api","from_status":null,"to_status":null,"message":"session.started","data_json":"{\"json\":\"{\\\"type\\\":\\\"session.started\\\",\\\"fixture\\\":\\\"success\\\"}\"}","created_at":"2026-06-08T23:55:20.034Z"},{"id":"e_253a6ac86ae2","task_id":"t_f5e390f9319c","type":"codex_progress","actor":"dashboard-api","from_status":null,"to_status":null,"message":"prepared result","data_json":"{\"json\":\"{\\\"type\\\":\\\"agent.progress\\\",\\\"message\\\":\\\"prepared result\\\"}\"}","created_at":"2026-06-08T23:55:20.035Z"},{"id":"e_82f1c311ed69","task_id":"t_f5e390f9319c","type":"codex_action","actor":"dashboard-api","from_status":null,"to_status":null,"message":"read_task","data_json":"{\"json\":\"{\\\"type\\\":\\\"agent.action\\\",\\\"action\\\":\\\"read_task\\\"}\"}","created_at":"2026-06-08T23:55:20.035Z"},{"id":"e_84f298b9020f","task_id":"t_f5e390f9319c","type":"codex_progress","actor":"dashboard-api","from_status":null,"to_status":null,"message":"Fake Codex final response: completed the card.","data_json":"{\"json\":\"{\\\"type\\\":\\\"item.completed\\\",\\\"item\\\":{\\\"type\\\":\\\"agent_message\\\",\\\"text\\\":\\\"Fake Codex final response: completed the card.\\\"}}\"}","created_at":"2026-06-08T23:55:20.035Z"},{"id":"e_abd2a3d29c75","task_id":"t_f5e390f9319c","type":"codex_progress","actor":"dashboard-api","from_status":null,"to_status":null,"message":"parsed card","data_json":"{\"json\":\"{\\\"type\\\":\\\"agent.progress\\\",\\\"message\\\":\\\"parsed card\\\"}\"}","created_at":"2026-06-08T23:55:20.035Z"},{"id":"e_19a3b6c283bf","task_id":"t_f5e390f9319c","type":"codex_final","actor":"dashboard-api","from_status":null,"to_status":null,"message":"success","data_json":"{\"json\":\"{\\\"type\\\":\\\"assistant.final\\\",\\\"outcome\\\":\\\"success\\\"}\"}","created_at":"2026-06-08T23:55:20.036Z"},{"id":"e_562901bccecc","task_id":"t_f5e390f9319c","type":"run_finished","actor":"dashboard-api","from_status":"running","to_status":"done","message":"succeeded","data_json":"{\"runId\":\"r_41c6cb568d62\",\"runStatus\":\"succeeded\",\"metadata\":{\"reason\":\"codex_sdk_events\"}}","created_at":"2026-06-08T23:55:20.037Z"},{"id":"e_3a372e5c0623","task_id":"t_f5e390f9319c","type":"comment_added","actor":"dashboard-api","from_status":null,"to_status":null,"message":"Fake Codex final response: completed the card.","data_json":null,"created_at":"2026-06-08T23:55:20.038Z"}]}

@@ -1,0 +1,22 @@
+PASS task-7-dark-agent-chrome-qa=true
+materiality_smoke=evidence/dark-agent-dynamic-materiality-smoke-green.txt
+settings_smoke=evidence/dark-agent-settings-smoke.txt
+dashboard_smoke=evidence/dark-agent-final-dashboard-smoke.txt
+final_browser=evidence/dark-agent-final-browser.txt
+screenshot=evidence/dark-agent-final-browser.png
+PASS dark-agent-final-browser=true
+manual-channel=browser use with Chrome Playwright
+page.goto('http://127.0.0.1:5173/') PASS
+url=http://127.0.0.1:5173/
+bodyBackground=rgb(5, 7, 10)
+cardBackground=rgb(16, 24, 33)
+retryBackground=rgb(17, 27, 36)
+retryColor=rgb(238, 252, 255)
+toolbarRadius=8px
+columnRadius=8px
+cardRadius=8px
+detailRadius=8px
+radiiOk=true
+screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/dark-agent-final-browser.png bytes=414195
+cleanup=browser closed
+server_left_running=http://127.0.0.1:5173/

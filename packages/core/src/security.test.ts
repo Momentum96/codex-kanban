@@ -46,6 +46,22 @@ describe("security", () => {
     }
   });
 
+  it("security rejects missing workspace directories before allowlisting", () => {
+    // Given: a path that has never existed on disk.
+    const board = createInMemoryBoard();
+    applyMigrations(board);
+    const missingWorkspace = join(tmpdir(), `ck-missing-workspace-${String(Date.now())}`);
+    rmSync(missingWorkspace, { recursive: true, force: true });
+
+    // When: the path is added to the workspace allowlist.
+    const addMissingWorkspace = (): void => {
+      addWorkspaceAllowlist(board, missingWorkspace);
+    };
+
+    // Then: the workspace is rejected before it can be stored.
+    expect(addMissingWorkspace).toThrow("CK_WORKSPACE_DIRECTORY_MISSING");
+  });
+
   it("security rejects symlink escapes and .env writes without creating files", () => {
     const board = createInMemoryBoard();
     applyMigrations(board);

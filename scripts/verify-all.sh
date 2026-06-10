@@ -57,6 +57,7 @@ run_check "build" pnpm build
 run_check "package:check" pnpm package:check
 run_check "mcp:smoke" pnpm mcp:smoke
 run_check "dashboard:smoke" pnpm dashboard:smoke
+run_check "dashboard:stable-layout-smoke" pnpm dashboard:stable-layout-smoke
 
 node - "$SUMMARY_LINES" "$SUMMARY_JSON" "$FINAL_CODE_QUALITY_JSON" "$ROOT" <<'NODE'
 const fs = require("node:fs");

@@ -1,0 +1,100 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run apps/dashboard/src/ui.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+ ❯ apps/dashboard/src/ui.test.ts (7 tests | 2 failed) 5ms
+     × keeps long mobile card titles available without truncating workflow controls 3ms
+     × uses drag-and-drop instead of move buttons for status changes 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/dashboard/src/ui.test.ts > dashboard-ui workflow model > keeps long mobile card titles available without truncating workflow controls
+AssertionError: expected [ '+ New card', 'Move', 'Comment' ] to deeply equal [ Array(3) ]
+
+- Expected
++ Received
+
+  [
+    "+ New card",
+-   "Drag card",
++   "Move",
+    "Comment",
+  ]
+
+ ❯ apps/dashboard/src/ui.test.ts:69:43
+     67|
+     68|     expect(summary.mobile.cards[0]?.title).toBe(title);
+     69|     expect(summary.mobile.primaryActions).toEqual(["+ New card", "Drag…
+       |                                           ^
+     70|   });
+     71|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  apps/dashboard/src/ui.test.ts > dashboard-ui workflow model > uses drag-and-drop instead of move buttons for status changes
+AssertionError: expected 'import type { Task, TaskStatus } from…' to match /draggable=/
+
+- Expected:
+/draggable=/
+
++ Received:
+"import type { Task, TaskStatus } from \"@codex-kanban/core\";
+import { dashboardStatusLabel } from \"./ui-state.js\";
+
+interface TaskCardProps {
+  readonly task: Task;
+  readonly selectedId: string | undefined;
+  readonly onSelect: (taskId: string) => Promise<void>;
+  readonly onMove: (task: Task, to: TaskStatus) => Promise<void>;
+}
+
+export function TaskCard(props: TaskCardProps): React.JSX.Element {
+  const nextMoves = moveTargets(props.task.status);
+  return (
+    <article className={props.selectedId === props.task.id ? \"task-card selected\" : \"task-card\"}>
+      <button className=\"card-open\" onClick={() => void props.onSelect(props.task.id)} type=\"button\">
+        <strong>{props.task.title}</strong>
+        <span>{props.task.body}</span>
+      </button>
+      <div className=\"card-actions\">
+        {nextMoves.map((status) => (
+          <button data-testid={`move-${status}`} key={status} onClick={() => void props.onMove(props.task, status)} type=\"button\">
+            {dashboardStatusLabel(status)}
+          </button>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function moveTargets(status: TaskStatus): readonly TaskStatus[] {
+  if (status === \"backlog\") {
+    return [\"triage\"];
+  }
+  if (status === \"done\" || status === \"review_needed\" || status === \"blocked\") {
+    return [\"todo\"];
+  }
+  return [];
+}
+"
+
+ ❯ apps/dashboard/src/ui.test.ts:133:28
+    131|     const taskCardSource = readFileSync(join(testDir, "TaskCard.tsx"),…
+    132|
+    133|     expect(taskCardSource).toMatch(/draggable=/);
+       |                            ^
+    134|     expect(taskCardSource).toMatch(/onDragStart=/);
+    135|     expect(appSource).toMatch(/onDrop=/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  14:56:09
+   Duration  117ms (transform 14ms, setup 0ms, import 20ms, tests 5ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

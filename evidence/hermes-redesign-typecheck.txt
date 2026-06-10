@@ -1,0 +1,4 @@
+
+> @codex-kanban/dashboard@0.1.0 typecheck /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> tsc -b --pretty false
+

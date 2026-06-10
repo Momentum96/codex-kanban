@@ -1,0 +1,46 @@
+stable-layout scope receipt
+intended files touched for this request:
+- apps/dashboard/src/styles.css: board/detail fixed viewport heights and internal scroll containment
+- apps/dashboard/src/App.tsx: card-list region aria-label/role/tabIndex only for keyboard scroll regions
+- apps/dashboard/src/visual-design.test.ts: static layout contracts and smoke-script proof requirements
+- scripts/dashboard-stable-layout-smoke.mjs: Playwright Chrome empty/full, mobile, lane count, detail scroll smoke
+- package.json scripts/verify-all.sh scripts/final-dashboard-smoke-summary.mjs: wire stable-layout smoke into verification
+- .ulw/stable-board-viewport-layout-notepad.md and plans/stable-board-viewport-layout.md: ULW plan/evidence notes
+
+pre-existing dirty files observed and not intentionally edited for this request include BoardControls.tsx, TaskCard.tsx, ui-state.ts, visual-polish.css, visual-materiality.css, materiality/dark-agent evidence and prior dashboard smoke artifacts.
+
+critical stable-layout selectors in tracked diff:
+129:       <section className="board-grid" aria-label="Kanban board">
+131:           <article className="board-column" key={column.status}>
+138:+                  <button aria-label={`Create in ${column.label}`} onClick={() => openCreateForm(column.status)} type="button">
+144:-            <div className="card-list">
+145:+            <div aria-label={`${column.label} cards`} className="card-list" role="region" tabIndex={0}>
+156:+        <aside className="settings-drawer" aria-label="Settings drawer">
+161:       <aside className="detail-panel" aria-label="Card detail">
+314: .board-column {
+327:-.board-column header span {
+356: .card-list,
+357: .detail-stack,
+363:+.card-list {
+377: .detail-panel {
+386:+.detail-stack {
+397: .detail-stack p {
+432:   .board-grid {
+438:   .detail-panel {
+
+smoke proof fields:
+1:PASS stable-layout-smoke=true
+6:laneCounts={"backlog":42,"triage":14,"todo":7}
+7:desktopStable=true
+8:mobileStable=true
+9:overloadedColumnScrollable=true
+10:detailStackScrollable=true
+11:detailStackScrolled=true
+19:emptyMobileDetailHeight=405.109375
+20:fullMobileDetailHeight=405.109375
+25:cleanup=browser closed
+26:cleanup=vite closed
+27:cleanup=api closed
+28:cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-stable-layout-smoke-sbrYRk
+
+full diff includes untracked files: evidence/stable-layout-full-diff.patch

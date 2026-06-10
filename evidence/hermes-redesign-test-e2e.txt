@@ -1,0 +1,22 @@
+
+> codex-kanban@0.1.0 test:e2e /Users/gwjeon/mac_work/codex-kanban
+> node scripts/e2e-placeholder.mjs && node scripts/integrated-acceptance.mjs
+
+PASS CLI fake-worker demo
+manual-channel=tmux send-keys equivalent CLI command sequence executed by bash
+home=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T//ck-demo-cli-D4Aock
+task_id=t_2dd69660cffc
+final_status=done
+runs_count=2
+events_count=6
+mode=fake
+live_mode=not-required
+prompt_injection=inert
+test:e2e PASS CLI fake-worker board flow
+
+> codex-kanban@0.1.0 build /Users/gwjeon/mac_work/codex-kanban
+> tsc -b
+
+Port 5173 is in use, trying another one...
+Port 5174 is in use, trying another one...
+integrated acceptance PASS /Users/gwjeon/mac_work/codex-kanban/evidence/task-18-integrated.txt

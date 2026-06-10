@@ -1,0 +1,44 @@
+
+> codex-kanban@0.1.0 test /Users/gwjeon/mac_work/codex-kanban
+> vitest run
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+ ❯ packages/worker/src/fake-codex.test.ts (4 tests | 1 failed) 497ms
+     × fake-codex-success emits at least five parseable event frames 113ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/worker/src/fake-codex.test.ts > fake-codex > fake-codex-success emits at least five parseable event frames
+AssertionError: expected [ 'session.started', …(5) ] to deeply equal [ 'session.started', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "session.started",
+    "agent.action",
+    "agent.progress",
+    "agent.progress",
++   "item.completed",
+    "assistant.final",
+  ]
+
+ ❯ packages/worker/src/fake-codex.test.ts:23:49
+     21|       expect(result.status).toBe(0);
+     22|       expect(frames.length).toBeGreaterThanOrEqual(5);
+     23|       expect(frames.map((frame) => frame.type)).toEqual([
+       |                                                 ^
+     24|         "session.started",
+     25|         "agent.action",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 19 passed (20)
+      Tests  1 failed | 105 passed (106)
+   Start at  08:55:32
+   Duration  28.23s (transform 1.01s, setup 0ms, import 1.71s, tests 40.65s, environment 2ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

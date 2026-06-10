@@ -6,6 +6,7 @@ import { chromium } from "playwright";
 import { createServer as createViteServer } from "vite";
 import { createLocalToken } from "@codex-kanban/core/security";
 import { createDashboardApi, listenDashboardApi } from "@codex-kanban/dashboard";
+import { cleanupHarness, createFakeCodexExecutable, createIsolatedHarness } from "../packages/worker/dist/index.js";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const repoRoot = dirname(root);
@@ -23,6 +24,7 @@ let runningApi = null;
 let vite = null;
 let browser = null;
 let context = null;
+const harness = createIsolatedHarness();
 const receipts = [];
 const observations = [];
 
@@ -30,6 +32,7 @@ try {
   runningApi = await listenDashboardApi(api, { port: 0 });
   process.env.CK_DASHBOARD_API_TARGET = runningApi.url;
   process.env.VITE_CK_API_TOKEN = issued.token;
+  await saveLiveSettings(runningApi.url, issued.token, harness, "success");
 
   vite = await createViteServer({
     root: join(repoRoot, "apps/dashboard"),
@@ -51,22 +54,17 @@ try {
   await page.goto(dashboardUrl);
   await createTask(page, "Live timeline", "Show progress");
   const liveTaskId = await taskIdByTitle(runningApi.url, issued.token, "Live timeline");
-  await page.locator("article.task-card", { hasText: "Live timeline" }).locator('[data-testid="move-triage"]').click();
-  await page.click("text=Run dispatch");
+  await dragCardToColumn(page, "Live timeline", "Triage");
   await waitForTaskStatus(runningApi.url, issued.token, liveTaskId, "running");
   await page.waitForSelector("text=task_claimed");
   await page.waitForSelector("text=Cancel run");
   observations.push("live-timeline=task_claimed and Cancel run were visible before final status");
-  await waitForTaskStatus(runningApi.url, issued.token, liveTaskId, "todo");
-  await page.waitForSelector("text=TODO");
-  await page.click("text=Run dispatch");
   await waitForTaskStatus(runningApi.url, issued.token, liveTaskId, "done");
   await page.waitForSelector("text=DONE");
 
   await createTask(page, "Cancel live", "Cancel and retry");
   const cancelTaskId = await taskIdByTitle(runningApi.url, issued.token, "Cancel live");
-  await page.locator("article.task-card", { hasText: "Cancel live" }).locator('[data-testid="move-triage"]').click();
-  await page.click("text=Run dispatch");
+  await dragCardToColumn(page, "Cancel live", "Triage");
   await waitForTaskStatus(runningApi.url, issued.token, cancelTaskId, "running");
   await page.locator("article.task-card", { hasText: "Cancel live" }).locator(".card-open").click();
   await page.waitForSelector("text=Cancel run");
@@ -79,14 +77,13 @@ try {
   await page.waitForSelector("text=Retry requires a new instruction comment.");
   await page.fill('[name="retryComment"]', "try smaller scope $(touch /tmp/ck-task14-injected)");
   await page.locator(".retry-form button").click();
-  await waitForTaskStatus(runningApi.url, issued.token, cancelTaskId, "todo");
-  await page.waitForSelector("text=Retry sent to Todo");
+  await waitForTaskStatus(runningApi.url, issued.token, cancelTaskId, "running");
+  await page.waitForSelector("text=Retry started");
   await page.reload();
   await page.locator("article.task-card", { hasText: "Cancel live" }).locator(".card-open").click();
   await page.waitForSelector("text=triage / failed");
-  observations.push("retry=empty retry was rejected; retry with instruction moved card to todo and preserved failed run");
+  observations.push("retry=empty retry was rejected; retry with instruction started executor and preserved failed run");
 
-  await page.click("text=Run dispatch");
   await waitForTaskStatus(runningApi.url, issued.token, cancelTaskId, "done");
   await page.locator("article.task-card", { hasText: "Cancel live" }).locator(".card-open").click();
   await page.waitForSelector("text=executor / succeeded");
@@ -115,12 +112,12 @@ try {
     [
       `PASS dashboard run-controls smoke url=${dashboardUrl}`,
       "manual-channel=browser use with Chrome Playwright",
-      "page.click('text=Run dispatch') PASS running event visible",
+      "auto-triage=move to triage PASS running event visible",
       "page.click('.warning-button') PASS review_needed",
       "page.click('.retry-form button') PASS empty retry validation",
       "page.fill('[name=\"retryComment\"]','try smaller scope $(touch /tmp/ck-task14-injected)') PASS",
-      "page.click('.retry-form button') PASS todo retry",
-      "page.click('text=Run dispatch') PASS executor succeeded",
+      "page.click('.retry-form button') PASS executor retry started",
+      "auto-executor=retry completion PASS executor succeeded",
       `retry=${retryScreenshot} bytes=${String(screenshotBytes)}`,
       ...observations
     ].join("\n") + "\n"
@@ -150,14 +147,40 @@ try {
   receipts.push(`removed ${tempHome}`);
   rmSync(injectionFile, { force: true });
   receipts.push(`removed ${injectionFile} if present`);
+  cleanupHarness(harness);
+  receipts.push(`removed ${harness.root}`);
   writeFileSync(smokeEvidence, receipts.map((receipt) => `cleanup=${receipt}`).join("\n") + "\n", { flag: "a" });
 }
 
+async function saveLiveSettings(baseUrl, token, harness, fixture) {
+  const response = await fetch(`${baseUrl}/api/settings`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      codexExecutablePath: createFakeCodexExecutable(harness, fixture),
+      workspacePath: harness.workspace
+    })
+  });
+  if (response.status >= 400) {
+    throw new Error(`CK_RUN_CONTROLS_SAVE_SETTINGS_FAILED: ${await response.text()}`);
+  }
+}
+
 async function createTask(page, title, body) {
-  await page.fill('[name="title"]', title);
-  await page.fill('[name="body"]', body);
-  await page.click("text=Create");
+  await page.click("text=+ New card");
+  await page.locator("form.quick-create").locator('[name="title"]').fill(title);
+  await page.locator("form.quick-create").locator('[name="body"]').fill(body);
+  await page.locator("form.quick-create").locator('button[type="submit"]').click();
   await page.locator("article.task-card", { hasText: title }).locator(".card-open").click();
+}
+
+async function dragCardToColumn(page, title, columnLabel) {
+  await page
+    .locator("article.task-card", { hasText: title })
+    .dragTo(page.getByRole("region", { name: `${columnLabel} cards` }));
 }
 
 function firstLocalUrl(resolvedUrls) {

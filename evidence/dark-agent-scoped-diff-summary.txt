@@ -1,0 +1,2 @@
+scoped_diff_lines=1268
+scoped_diff_bytes=63762

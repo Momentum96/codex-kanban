@@ -1,0 +1,36 @@
+PASS f1_f3_acceptance_map=true
+
+Exact plan evidence files present:
+- evidence/task-1-dark-agent-baseline.txt
+- evidence/task-1-dark-agent-behavior-baseline.txt
+- evidence/task-1-dark-agent-contract-red.txt
+- evidence/task-1-dark-agent-contract-green.txt
+- evidence/task-2-dark-agent-css-red.txt
+- evidence/task-2-dark-agent-forbidden-light.txt
+- evidence/task-2-dark-agent-behavior-scope.txt
+- evidence/task-3-dark-agent-smoke-red.txt
+- evidence/task-3-dark-agent-chrome-channel.txt
+- evidence/task-4-dark-agent-base-green.txt
+- evidence/task-4-dark-agent-base-forbidden.txt
+- evidence/task-5-dark-agent-board-green.txt
+- evidence/task-5-dark-agent-board-forbidden-light.txt
+- evidence/task-5-dark-agent-ui-model.txt
+- evidence/task-6-dark-agent-visual-green.txt
+- evidence/task-6-dark-agent-behavior-tests.txt
+- evidence/task-6-dark-agent-behavior-scope.txt
+- evidence/task-7-dark-agent-chrome-qa.txt
+- evidence/task-7-dark-agent-reviewer-gate.txt
+- evidence/final-dark-agent-status.txt
+
+Final QA evidence:
+- evidence/dark-agent-final-full-test.txt
+- evidence/dark-agent-final-typecheck.txt
+- evidence/dark-agent-final-dashboard-smoke.txt
+- evidence/dark-agent-settings-smoke.txt
+- evidence/dark-agent-final-verify-all.txt
+- evidence/task-3-materiality-smoke.txt
+- evidence/dark-agent-final-browser.txt
+- evidence/dark-agent-final-browser.png
+
+Known limitation:
+- F4 exact pre-Option-A baseline for prior behavior-file dirtiness was not captured before this pass and cannot be reconstructed honestly. See evidence/dark-agent-scope-audit.txt.

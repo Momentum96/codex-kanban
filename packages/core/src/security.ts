@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { realpathSync } from "node:fs";
+import { realpathSync, statSync } from "node:fs";
 import { basename, dirname, extname, isAbsolute, normalize, resolve, sep } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
@@ -137,7 +137,14 @@ export function localhostApiDefaults(): LocalhostApiDefaults {
 
 function canonicalizeWorkspacePath(workspacePath: string): string {
   const resolved = resolve(workspacePath);
-  return safeRealpath(resolved) ?? normalize(resolved);
+  const realPath = safeRealpath(resolved);
+  if (!realPath) {
+    throw new WorkspacePathError("CK_WORKSPACE_DIRECTORY_MISSING");
+  }
+  if (!statSync(realPath).isDirectory()) {
+    throw new WorkspacePathError("CK_WORKSPACE_DIRECTORY_REQUIRED");
+  }
+  return normalize(realPath);
 }
 
 function listAllowlistedWorkspaces(db: DatabaseSync): string[] {
@@ -178,4 +185,10 @@ function safeRealpath(path: string): string | null {
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
+}
+
+class WorkspacePathError extends Error {
+  constructor(code: "CK_WORKSPACE_DIRECTORY_MISSING" | "CK_WORKSPACE_DIRECTORY_REQUIRED") {
+    super(code);
+  }
 }

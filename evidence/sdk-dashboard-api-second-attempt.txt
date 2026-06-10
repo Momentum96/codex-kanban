@@ -1,0 +1,36 @@
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+--------·x·---
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/dashboard/src/api.test.ts > dashboard api > exposes live Codex comments and raw run logs for card detail
+AssertionError: expected [ …(2) ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
+-   StringContaining "Fake Codex final response",
++ [
++   "Codex completed the run without a final text response.",
++   "Codex completed the run without a final text response.",
+  ]
+
+ ❯ apps/dashboard/src/api.test.ts:267:83
+    265|
+    266|       // Then: the detail endpoints expose agent comments and raw JSON…
+    267|       expect(comments.map((comment) => stringField(readObject(comment)…
+       |                                                                                   ^
+    268|         expect.arrayContaining([expect.stringContaining("Fake Codex fi…
+    269|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed | 11 skipped (14)
+   Start at  08:51:16
+   Duration  19.33s (transform 69ms, setup 0ms, import 106ms, tests 19.12s, environment 0ms)
+

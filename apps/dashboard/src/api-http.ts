@@ -12,6 +12,7 @@ import {
 import {
   addApiComment,
   cancelApiRun,
+  commentsForTask,
   createApiTask,
   dispatchApiOnce,
   eventsForTask,
@@ -19,6 +20,7 @@ import {
   listTasks,
   moveApiTask,
   retryApiTask,
+  runLogsForTask,
   runsForTask,
   startApiDispatch
 } from "./api-store.js";
@@ -36,13 +38,17 @@ export async function handleDashboardApiRequest(
 }
 
 async function route(api: DashboardApi, request: IncomingMessage, response: ServerResponse): Promise<void> {
-  if (!isAuthorized(api, request)) {
-    throw new ApiError(401, "CK_AUTH_REQUIRED");
-  }
   const url = request.url ? new URL(request.url, `http://${api.host}`) : new URL("/", `http://${api.host}`);
   const parts = url.pathname.split("/").filter(Boolean);
   if (parts[0] !== "api") {
     throw new ApiError(404, "CK_API_NOT_FOUND");
+  }
+  if (request.method === "GET" && parts[1] === "runtime-config") {
+    writeJson(response, 200, { token: api.token });
+    return;
+  }
+  if (!isAuthorized(api, request)) {
+    throw new ApiError(401, "CK_AUTH_REQUIRED");
   }
   if (request.method === "GET" && parts[1] === "settings") {
     writeJson(response, 200, getApiSettings(api));
@@ -57,7 +63,7 @@ async function route(api: DashboardApi, request: IncomingMessage, response: Serv
     return;
   }
   if (request.method === "POST" && parts[1] === "tasks" && parts.length === 2) {
-    writeJson(response, 201, createApiTask(api.db, await readObjectBody(request)));
+    writeJson(response, 201, createApiTask(api, await readObjectBody(request)));
     return;
   }
   if (parts[1] === "tasks" && typeof parts[2] === "string") {
@@ -98,8 +104,12 @@ async function routeTask(
     writeJson(response, 200, getTaskOrThrow(api.db, taskId));
     return;
   }
+  if (request.method === "DELETE" && action === undefined) {
+    writeJson(response, 200, deleteTask(api, taskId));
+    return;
+  }
   if (request.method === "POST" && action === "move") {
-    writeJson(response, 200, moveApiTask(api.db, taskId, await readObjectBody(request)));
+    writeJson(response, 200, moveApiTask(api, taskId, await readObjectBody(request)));
     return;
   }
   if (request.method === "POST" && action === "comments") {
@@ -107,12 +117,24 @@ async function routeTask(
     writeJson(response, 201, { ok: true });
     return;
   }
+  if (request.method === "GET" && action === "comments") {
+    writeJson(response, 200, { comments: commentsForTask(api.db, taskId) });
+    return;
+  }
   if (request.method === "GET" && action === "events") {
     writeJson(response, 200, { events: eventsForTask(api.db, taskId) });
     return;
   }
+  if (request.method === "GET" && action === "live") {
+    writeTaskLiveStream(api, request, response, taskId);
+    return;
+  }
   if (request.method === "GET" && action === "runs") {
     writeJson(response, 200, { runs: runsForTask(api.db, taskId) });
+    return;
+  }
+  if (request.method === "GET" && action === "run-logs") {
+    writeJson(response, 200, { logs: runLogsForTask(api.db, taskId) });
     return;
   }
   if (request.method === "POST" && action === "cancel") {
@@ -120,10 +142,24 @@ async function routeTask(
     return;
   }
   if (request.method === "POST" && action === "retry") {
-    writeJson(response, 200, retryApiTask(api.db, taskId, await readObjectBody(request)));
+    writeJson(response, 200, retryApiTask(api, taskId, await readObjectBody(request)));
     return;
   }
   throw new ApiError(404, "CK_API_NOT_FOUND");
+}
+
+function deleteTask(api: DashboardApi, taskId: string): Record<string, boolean> {
+  getTaskOrThrow(api.db, taskId);
+  const row = api.db.prepare("SELECT run_id FROM task_locks WHERE task_id = ?").get(taskId);
+  if (isRecord(row) && typeof row["run_id"] === "string") {
+    const timer = api.scheduledRuns.get(row["run_id"]);
+    if (timer) {
+      clearTimeout(timer);
+      api.scheduledRuns.delete(row["run_id"]);
+    }
+  }
+  api.db.prepare("DELETE FROM tasks WHERE id = ?").run(taskId);
+  return { ok: true };
 }
 
 function isAuthorized(api: DashboardApi, request: IncomingMessage): boolean {
@@ -162,6 +198,51 @@ async function readObjectBody(request: IncomingMessage): Promise<Record<string, 
 function writeJson(response: ServerResponse, status: number, value: unknown): void {
   response.writeHead(status, { "Content-Type": "application/json" });
   response.end(JSON.stringify(value));
+}
+
+function writeTaskLiveStream(
+  api: DashboardApi,
+  request: IncomingMessage,
+  response: ServerResponse,
+  taskId: string
+): void {
+  getTaskOrThrow(api.db, taskId);
+  const sent = new Set<string>();
+  response.writeHead(200, {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache",
+    Connection: "keep-alive"
+  });
+  response.flushHeaders();
+  response.write(": connected\n\n");
+  let interval: ReturnType<typeof setInterval> | null = null;
+  const sendPending = (): void => {
+    const events = eventsForTask(api.db, taskId);
+    for (const event of events) {
+      if (!isRecord(event) || typeof event["id"] !== "string" || sent.has(event["id"])) {
+        continue;
+      }
+      sent.add(event["id"]);
+      response.write(`event: task_event\n`);
+      response.write(`data: ${JSON.stringify(event)}\n\n`);
+    }
+    const task = getTaskOrThrow(api.db, taskId);
+    if (task.status !== "running") {
+      if (interval !== null) {
+        clearInterval(interval);
+      }
+      response.end();
+    }
+  };
+  sendPending();
+  interval = setInterval(sendPending, 250);
+  const cleanup = (): void => {
+    if (interval !== null) {
+      clearInterval(interval);
+    }
+  };
+  request.on("close", cleanup);
+  response.on("close", cleanup);
 }
 
 function writeError(response: ServerResponse, error: ApiError): void {

@@ -1,0 +1,11 @@
+PASS task-6-dark-agent-behavior-scope=qualified
+note=Run/settings behavior verified by final full tests, dashboard smoke, settings smoke, and verify-all; dirty behavior files are prior surface changes, not Option A design edits.
+final_tests=evidence/dark-agent-final-full-test.txt
+dashboard_smoke=evidence/dark-agent-final-dashboard-smoke.txt
+settings_smoke=evidence/dark-agent-settings-smoke.txt
+verify_all=evidence/dark-agent-final-verify-all.txt
+ M apps/dashboard/src/App.tsx
+ M apps/dashboard/src/ui-state.ts
+ M apps/dashboard/src/ui.test.ts
+?? apps/dashboard/src/BoardControls.tsx
+?? apps/dashboard/src/TaskCard.tsx

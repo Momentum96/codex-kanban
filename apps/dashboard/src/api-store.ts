@@ -5,7 +5,6 @@ import {
   claimNextTask,
   createTask,
   finishRun,
-  getTask,
   listTaskEvents,
   listTaskRuns,
   transitionTask,
@@ -13,7 +12,7 @@ import {
   type TaskRun
 } from "@codex-kanban/core";
 import { redactSecrets } from "@codex-kanban/core/security";
-import { runFakeRoleWorker } from "@codex-kanban/worker";
+import { listRunLogs, runFakeRoleWorker } from "@codex-kanban/worker";
 import type { DashboardApi } from "./api.js";
 import { ApiError } from "./api-errors.js";
 import {
@@ -26,25 +25,31 @@ import {
   stringInput
 } from "./api-inputs.js";
 import { readRunRow, readTaskRow } from "./api-rows.js";
+import { cancelScheduledRun, requireTask, startAutoRunForTask } from "./api-worker.js";
 
 export function listTasks(db: DatabaseSync): readonly Task[] {
   return db.prepare("SELECT * FROM tasks ORDER BY created_at ASC, id ASC").all().map(readTaskRow);
 }
 
-export function createApiTask(db: DatabaseSync, input: Record<string, unknown>): Task {
-  return createTask(db, {
+export function createApiTask(api: DashboardApi, input: Record<string, unknown>): Task {
+  const status = createStatusInput(input);
+  const task = createTask(api.db, {
     title: stringInput(input, "title"),
-    body: stringInput(input, "body")
+    body: stringInput(input, "body"),
+    status
   });
+  return status === "triage" ? startAutoRunForTask(api, task.id, "triage") : task;
 }
 
-export function moveApiTask(db: DatabaseSync, taskId: string, input: Record<string, unknown>): Task {
-  return transitionTask(db, {
+export function moveApiTask(api: DashboardApi, taskId: string, input: Record<string, unknown>): Task {
+  const to = statusInput(input, "to");
+  const task = transitionTask(api.db, {
     taskId,
-    to: statusInput(input, "to"),
+    to,
     actor: "dashboard-api",
     message: optionalString(input, "message")
   });
+  return to === "triage" || to === "todo" ? startAutoRunForTask(api, task.id, to) : task;
 }
 
 export function addApiComment(db: DatabaseSync, taskId: string, input: Record<string, unknown>): void {
@@ -162,15 +167,16 @@ export function cancelApiRun(api: DashboardApi, taskId: string): TaskRun {
   return result.run;
 }
 
-export function retryApiTask(db: DatabaseSync, taskId: string, input: Record<string, unknown>): Task {
+export function retryApiTask(api: DashboardApi, taskId: string, input: Record<string, unknown>): Task {
   const comment = stringInput(input, "comment");
-  addApiComment(db, taskId, { body: comment });
-  return transitionTask(db, {
+  addApiComment(api.db, taskId, { body: comment });
+  const task = transitionTask(api.db, {
     taskId,
     to: "todo",
     actor: "dashboard-api",
     message: "retry requested"
   });
+  return startAutoRunForTask(api, task.id, "todo");
 }
 
 export function getTaskOrThrow(db: DatabaseSync, taskId: string): Task {
@@ -182,9 +188,19 @@ export function eventsForTask(db: DatabaseSync, taskId: string): readonly unknow
   return listTaskEvents(db, taskId);
 }
 
+export function commentsForTask(db: DatabaseSync, taskId: string): readonly unknown[] {
+  requireTask(db, taskId);
+  return db.prepare("SELECT * FROM task_comments WHERE task_id = ? ORDER BY created_at ASC, id ASC").all(taskId);
+}
+
 export function runsForTask(db: DatabaseSync, taskId: string): readonly unknown[] {
   requireTask(db, taskId);
   return listTaskRuns(db, taskId);
+}
+
+export function runLogsForTask(db: DatabaseSync, taskId: string): readonly unknown[] {
+  requireTask(db, taskId);
+  return listRunLogs(db, taskId);
 }
 
 function latestRunningRun(db: DatabaseSync, taskId: string): TaskRun {
@@ -209,23 +225,29 @@ function scheduleFakeRun(
 ): void {
   const timer = setTimeout(() => {
     api.scheduledRuns.delete(input.runId);
-    runFakeRoleWorker(api.db, {
+    const result = runFakeRoleWorker(api.db, {
       taskId: input.taskId,
       runId: input.runId,
       owner: "dashboard-api",
       role: input.role === "triage" ? "triage" : "executor",
       fixture: input.fixture
     });
+    if (result.finalStatus === "todo") {
+      startAutoRunForTask(api, input.taskId, "todo");
+    }
   }, input.delayMs);
   api.scheduledRuns.set(input.runId, timer);
 }
 
-function cancelScheduledRun(api: DashboardApi, runId: string): void {
-  const timer = api.scheduledRuns.get(runId);
-  if (timer) {
-    clearTimeout(timer);
-    api.scheduledRuns.delete(runId);
+function createStatusInput(input: Record<string, unknown>): "backlog" | "triage" {
+  const status = optionalString(input, "status");
+  if (status === undefined || status === "backlog") {
+    return "backlog";
   }
+  if (status === "triage") {
+    return "triage";
+  }
+  throw new ApiError(400, "CK_API_CREATE_STATUS_UNSUPPORTED");
 }
 
 function lockOwner(db: DatabaseSync, taskId: string): string {
@@ -234,14 +256,6 @@ function lockOwner(db: DatabaseSync, taskId: string): string {
     throw new ApiError(409, "CK_API_LOCK_NOT_FOUND");
   }
   return row["owner"];
-}
-
-function requireTask(db: DatabaseSync, taskId: string): Task {
-  const task = getTask(db, taskId);
-  if (!task) {
-    throw new ApiError(404, "CK_TASK_NOT_FOUND");
-  }
-  return task;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

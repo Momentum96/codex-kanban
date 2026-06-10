@@ -1,0 +1,10 @@
+PASS dark-agent-browser-post-polish=true
+manual-channel=browser use with Chrome Playwright
+page.goto('http://127.0.0.1:5173/') PASS
+bodyBackground=rgb(5, 7, 10)
+cardBackground=rgb(16, 24, 33)
+retryBackground=rgb(17, 27, 36)
+retryColor=rgb(238, 252, 255)
+retryBorder=rgba(125, 249, 196, 0.56)
+screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/dark-agent-browser-post-polish.png bytes=418035
+cleanup=browser closed

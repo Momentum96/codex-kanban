@@ -1,0 +1,25 @@
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+···x
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/worker/src/sdk-runtime.test.ts > sdk-runtime > runs a Codex worker through the SDK adapter bridge
+TypeError: runCodexWorkerSdk is not a function
+ ❯ packages/worker/src/sdk-runtime.test.ts:187:28
+    185|         throw new Error("expected todo task to be claimed");
+    186|       }
+    187|       const result = await runCodexWorkerSdk(board, {
+       |                            ^
+    188|         executable: createFakeCodexExecutable(harness, "modern-success…
+    189|         prompt: "complete the card",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  08:49:56
+   Duration  167ms (transform 43ms, setup 0ms, import 61ms, tests 10ms, environment 0ms)
+

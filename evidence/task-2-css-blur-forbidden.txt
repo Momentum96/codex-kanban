@@ -1,0 +1,1 @@
+PASS: no backdrop-filter in dashboard CSS

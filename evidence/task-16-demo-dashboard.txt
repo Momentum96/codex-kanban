@@ -1,13 +1,14 @@
-PASS dashboard fake-worker demo url=http://127.0.0.1:5173/
+PASS dashboard fake-worker demo url=http://127.0.0.1:5174/
 manual-channel=browser use with Chrome Playwright
+page.click('text=+ New card') PASS
 page.fill('[name="title"]','Dashboard demo card') PASS
-page.click('[data-testid="move-triage"]') PASS
-page.click('text=Run dispatch') triage PASS
-page.click('text=Run dispatch') executor PASS
-home=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-demo-dashboard-HOaZwy
-task_id=t_69845ba53e51
+drag-card-to-column('Dashboard demo card','Triage') PASS
+auto-triage=move to triage PASS
+auto-executor=triage completion PASS
+home=/var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-demo-dashboard-G1YhNj
+task_id=t_c1eee429ed9c
 final_status=done
-screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/task-16-demo-dashboard.png bytes=264194
+screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/task-16-demo-dashboard.png bytes=142526
 stale_state=reload preserved triage output
 prompt_injection=inert
 mode=fake
@@ -15,5 +16,5 @@ live_mode=not-required
 cleanup=browser closed
 cleanup=vite closed
 cleanup=api closed
-cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-demo-dashboard-HOaZwy
+cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-demo-dashboard-G1YhNj
 cleanup=removed /var/folders/tf/_qzcpw8x2x17d4bsbz1gvwd40000gn/T/ck-task16-dashboard-injected if present

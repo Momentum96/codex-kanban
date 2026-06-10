@@ -1,0 +1,14 @@
+PASS dark-agent-browser=true
+manual-channel=browser use with Chrome Playwright
+page.goto('http://127.0.0.1:5173/') PASS
+url=http://127.0.0.1:5173/
+viewport=1440x980
+bodyBackground=rgb(5, 7, 10)
+columnBackground=rgba(13, 19, 28, 0.9)
+cardBackground=rgb(16, 24, 33)
+detailBackground=rgba(8, 12, 18, 0.92)
+cardBoxShadow=rgba(242, 247, 251, 0.1) 0px 1px 0px 0px inset, rgba(1, 5, 12, 0.42) 0px 10px 24px 0px
+columnBoxShadow=rgba(1, 5, 12, 0.5) 0px 14px 34px 0px, rgba(125, 249, 196, 0.06) 0px 0px 24px 0px, rgba(242, 247, 251, 0.1) 0px 1px 0px 0px inset
+cardRadius=8px
+screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/dark-agent-browser.png bytes=414606
+cleanup=browser closed

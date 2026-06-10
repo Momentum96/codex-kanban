@@ -1,0 +1,10 @@
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban
+
+·············
+
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Start at  09:42:28
+   Duration  166ms (transform 69ms, setup 0ms, import 94ms, tests 5ms, environment 0ms)
+

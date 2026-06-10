@@ -1,0 +1,31 @@
+
+> @codex-kanban/dashboard@0.1.0 test /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+> vitest run -- apps/dashboard/src/visual-design.test.ts
+
+
+ RUN  v4.1.8 /Users/gwjeon/mac_work/codex-kanban/apps/dashboard
+
+ ❯ src/visual-design.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/visual-design.test.ts [ src/visual-design.test.ts ]
+Error: Cannot find module './visual-design.js' imported from /Users/gwjeon/mac_work/codex-kanban/apps/dashboard/src/visual-design.test.ts
+ ❯ src/visual-design.test.ts:2:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { dashboardVisualDesign } from "./visual-design.js";
+       | ^
+      3|
+      4| describe("dashboard visual design contract", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  21 passed (21)
+   Start at  17:01:12
+   Duration  457ms (transform 204ms, setup 0ms, import 321ms, tests 364ms, environment 0ms)
+
+/Users/gwjeon/mac_work/codex-kanban/apps/dashboard:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @codex-kanban/dashboard@0.1.0 test: `vitest run -- apps/dashboard/src/visual-design.test.ts`
+Exit status 1

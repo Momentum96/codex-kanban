@@ -42,17 +42,13 @@ try {
   browser = await chromium.launch({ headless: true, channel: "chrome" });
   const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
   await page.goto(dashboardUrl);
-  await page.fill('[name="title"]', "Dashboard demo card");
-  await page.fill('[name="body"]', "Run fake triage $(touch /tmp/ck-task16-dashboard-injected)");
-  await page.click("text=Create");
+  await createViaQuickForm(page, "Dashboard demo card", "Run fake triage $(touch /tmp/ck-task16-dashboard-injected)");
   const taskId = await taskIdByTitle(runningApi.url, issued.token, "Dashboard demo card");
-  await page.locator("article.task-card", { hasText: "Dashboard demo card" }).locator('[data-testid="move-triage"]').click();
-  await page.click("text=Run dispatch");
-  await waitForTaskStatus(runningApi.url, issued.token, taskId, "todo");
+  await dragCardToColumn(page, "Dashboard demo card", "Triage");
+  await waitForTaskStatus(runningApi.url, issued.token, taskId, "running");
   await page.waitForSelector("text=triage prepared a concrete plan");
   await page.reload();
   await page.waitForSelector("text=triage prepared a concrete plan");
-  await page.click("text=Run dispatch");
   await waitForTaskStatus(runningApi.url, issued.token, taskId, "done");
   await page.waitForSelector("text=DONE");
   await page.locator("article.task-card", { hasText: "Dashboard demo card" }).locator(".card-open").click();
@@ -71,10 +67,11 @@ try {
     [
       `PASS dashboard fake-worker demo url=${dashboardUrl}`,
       "manual-channel=browser use with Chrome Playwright",
+      "page.click('text=+ New card') PASS",
       "page.fill('[name=\"title\"]','Dashboard demo card') PASS",
-      "page.click('[data-testid=\"move-triage\"]') PASS",
-      "page.click('text=Run dispatch') triage PASS",
-      "page.click('text=Run dispatch') executor PASS",
+      "drag-card-to-column('Dashboard demo card','Triage') PASS",
+      "auto-triage=move to triage PASS",
+      "auto-executor=triage completion PASS",
       `home=${tempHome}`,
       `task_id=${taskId}`,
       "final_status=done",
@@ -131,6 +128,19 @@ function firstLocalUrl(resolvedUrls) {
     throw new Error("CK_DASHBOARD_VITE_URL_MISSING");
   }
   return local;
+}
+
+async function createViaQuickForm(page, title, body) {
+  await page.click("text=+ New card");
+  await page.locator("form.quick-create").locator('[name="title"]').fill(title);
+  await page.locator("form.quick-create").locator('[name="body"]').fill(body);
+  await page.locator("form.quick-create").locator('button[type="submit"]').click();
+}
+
+async function dragCardToColumn(page, title, columnLabel) {
+  await page
+    .locator("article.task-card", { hasText: title })
+    .dragTo(page.getByRole("region", { name: `${columnLabel} cards` }));
 }
 
 async function waitForTaskStatus(baseUrl, token, taskId, status) {

@@ -41,11 +41,12 @@ function readDashboardSettings(value: unknown): DashboardSettings {
     tokenPresent: booleanField(record, "tokenPresent"),
     codexExecutablePath: stringField(record, "codexExecutablePath"),
     codexConfigMode: codexConfigModeField(record),
-    workerMode: "fake",
+    workerMode: workerModeField(record),
     liveModeEnabled: booleanField(record, "liveModeEnabled"),
     liveExecutorWorkspaceId: stringField(record, "liveExecutorWorkspaceId"),
     liveMutationAcknowledged: booleanField(record, "liveMutationAcknowledged"),
-    liveCodexSmoke: "opt-in"
+    liveCodexSmoke: "opt-in",
+    workspacePath: optionalStringField(record, "workspacePath")
   };
 }
 
@@ -80,6 +81,11 @@ function stringField(record: Record<string, unknown>, key: string): string {
   return value;
 }
 
+function optionalStringField(record: Record<string, unknown>, key: string): string {
+  const value = record[key];
+  return typeof value === "string" ? value : "";
+}
+
 function booleanField(record: Record<string, unknown>, key: string): boolean {
   const value = record[key];
   if (typeof value !== "boolean") {
@@ -98,6 +104,14 @@ function hostField(record: Record<string, unknown>): "127.0.0.1" {
 function codexConfigModeField(record: Record<string, unknown>): CodexConfigMode {
   const value = stringField(record, "codexConfigMode");
   if (value === "inherit" || value === "isolated") {
+    return value;
+  }
+  throw new Error("CK_DASHBOARD_RESPONSE_INVALID");
+}
+
+function workerModeField(record: Record<string, unknown>): "fake" | "live" {
+  const value = stringField(record, "workerMode");
+  if (value === "fake" || value === "live") {
     return value;
   }
   throw new Error("CK_DASHBOARD_RESPONSE_INVALID");

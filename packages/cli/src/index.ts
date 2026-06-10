@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { DatabaseSync } from "node:sqlite";
-import { pathToFileURL } from "node:url";
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { existsSync, mkdirSync, realpathSync } from "node:fs";
+import { dirname, join } from "node:path";
 import {
   applyMigrations,
   claimNextTask,
@@ -16,7 +16,9 @@ import {
   transitionTask,
   type TaskStatus
 } from "@codex-kanban/core";
-import { redactSecrets } from "@codex-kanban/core/security";
+import { addWorkspaceAllowlist, createLocalToken, redactSecrets, removeWorkspaceAllowlist } from "@codex-kanban/core/security";
+import { createDashboardApi, defaultDashboardHome, listenDashboardApp } from "@codex-kanban/dashboard";
+import { helpText, helpTopicForCommand } from "./help.js";
 
 type CommandResult = { code: number };
 type ParsedArgs = {
@@ -34,7 +36,7 @@ type DispatchOutcome = {
 const version = "0.1.0";
 const boardDbName = "board.db";
 
-export function runCli(argv: string[] = process.argv.slice(2)): number {
+export function runCli(argv: string[] = process.argv.slice(2)): number | Promise<number> {
   try {
     if (argv.includes("--version")) {
       console.log(version);
@@ -42,12 +44,22 @@ export function runCli(argv: string[] = process.argv.slice(2)): number {
     }
 
     const parsed = parseArgs(argv);
+    if (hasFlag(parsed.command, "--help") || hasFlag(parsed.command, "-h")) {
+      console.log(helpText(helpTopicForCommand(parsed.command)));
+      return 0;
+    }
     if (parsed.command.length === 0) {
       console.log(`ck scaffold ready: ${describeCore()}`);
       return 0;
     }
 
     const result = runCommand(parsed);
+    if (isPromise(result)) {
+      return result.then((value) => value.code).catch((error: unknown) => {
+        console.error(error instanceof Error ? error.message : String(error));
+        return 1;
+      });
+    }
     return result.code;
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
@@ -55,7 +67,7 @@ export function runCli(argv: string[] = process.argv.slice(2)): number {
   }
 }
 
-function runCommand(parsed: ParsedArgs): CommandResult {
+function runCommand(parsed: ParsedArgs): CommandResult | Promise<CommandResult> {
   const [group, action, ...rest] = parsed.command;
 
   if (group === "board" && action === "init") {
@@ -71,6 +83,10 @@ function runCommand(parsed: ParsedArgs): CommandResult {
     return { code: 0 };
   }
 
+  if (group === "serve") {
+    return runServe(parsed);
+  }
+
   const home = requireHome(parsed.home);
   const db = openBoardDb(home);
   applyMigrations(db);
@@ -80,7 +96,8 @@ function runCommand(parsed: ParsedArgs): CommandResult {
     const args = parseNamedArgs(rest);
     const task = createTask(db, {
       title: requireValue(args.title, "--title"),
-      body: requireValue(args.body, "--body")
+      body: requireValue(args.body, "--body"),
+      status: args.status ? requireStatus(args.status) : undefined
     });
     if (parsed.json) {
       printJson(task);
@@ -91,7 +108,8 @@ function runCommand(parsed: ParsedArgs): CommandResult {
   }
 
   if (group === "task" && action === "list") {
-    const tasks = listTasks(db);
+    const args = parseNamedArgs(rest);
+    const tasks = listTasks(db, args.status ? requireStatus(args.status) : null, args.search ?? null);
     if (parsed.json) {
       printJson(tasks);
     } else {
@@ -109,6 +127,19 @@ function runCommand(parsed: ParsedArgs): CommandResult {
       printJson(task);
     } else {
       console.log(`${task.id}\n${task.status}\n${task.title}\n${task.body}`);
+    }
+    return { code: 0 };
+  }
+
+  if (group === "task" && action === "delete") {
+    const args = parseNamedArgs(rest);
+    const taskId = requireValue(args.id, "--id");
+    requireTask(db, taskId);
+    db.prepare("DELETE FROM tasks WHERE id = ?").run(taskId);
+    if (parsed.json) {
+      printJson({ ok: true, taskId });
+    } else {
+      console.log(`deleted ${taskId}`);
     }
     return { code: 0 };
   }
@@ -142,6 +173,37 @@ function runCommand(parsed: ParsedArgs): CommandResult {
     return { code: 0 };
   }
 
+  if (group === "task" && action === "comments") {
+    const args = parseNamedArgs(rest);
+    const rows = listComments(db, requireValue(args.id, "--id"));
+    if (parsed.json) {
+      printJson(rows);
+    } else {
+      for (const row of rows) {
+        console.log(`${row.id}\t${row.author}\t${row.body}`);
+      }
+    }
+    return { code: 0 };
+  }
+
+  if (group === "task" && action === "retry") {
+    const args = parseNamedArgs(rest);
+    const taskId = requireValue(args.id, "--id");
+    addComment(db, taskId, "cli", requireValue(args.comment, "--comment"));
+    const task = transitionTask(db, {
+      taskId,
+      to: "todo",
+      actor: "cli",
+      message: "retry requested"
+    });
+    if (parsed.json) {
+      printJson(task);
+    } else {
+      console.log(`retried ${task.id} -> ${task.status}`);
+    }
+    return { code: 0 };
+  }
+
   if (group === "task" && action === "events") {
     const args = parseNamedArgs(rest);
     const events = listTaskEvents(db, requireValue(args.id, "--id"));
@@ -163,6 +225,19 @@ function runCommand(parsed: ParsedArgs): CommandResult {
     } else {
       for (const row of rows) {
         console.log(`${row.id}\t${row.status}\t${row.role}`);
+      }
+    }
+    return { code: 0 };
+  }
+
+  if (group === "task" && action === "logs") {
+    const args = parseNamedArgs(rest);
+    const rows = listTaskRunLogs(db, requireValue(args.id, "--id"));
+    if (parsed.json) {
+      printJson(rows);
+    } else {
+      for (const row of rows) {
+        console.log(`${row.run_id}\t${row.stream}\t${row.body}`);
       }
     }
     return { code: 0 };
@@ -220,7 +295,96 @@ function runCommand(parsed: ParsedArgs): CommandResult {
     return { code: 0 };
   }
 
+  if (group === "settings" && action === "show") {
+    const settings = readDashboardSettings(db, home);
+    if (parsed.json) {
+      printJson(settings);
+    } else {
+      console.log(JSON.stringify(settings, null, 2));
+    }
+    return { code: 0 };
+  }
+
+  if (group === "settings" && action === "set") {
+    const args = parseNamedArgs(rest);
+    const settings = saveDashboardSettings(db, home, {
+      codexExecutablePath: args.codex ?? "codex",
+      workspacePath: requireValue(args.workspace, "--workspace")
+    });
+    if (parsed.json) {
+      printJson(settings);
+    } else {
+      console.log(`saved workspace ${settings.workspacePath}`);
+    }
+    return { code: 0 };
+  }
+
+  if (group === "workspace" && action === "create") {
+    const args = parseNamedArgs(rest);
+    const workspace = addWorkspaceAllowlist(db, requireValue(args.path, "--path"));
+    if (parsed.json) {
+      printJson(workspace);
+    } else {
+      console.log(`added workspace ${workspace.path}`);
+    }
+    return { code: 0 };
+  }
+
+  if (group === "workspace" && action === "list") {
+    const rows = listWorkspaces(db);
+    if (parsed.json) {
+      printJson(rows);
+    } else {
+      for (const row of rows) {
+        console.log(`${row.id}\t${row.path}`);
+      }
+    }
+    return { code: 0 };
+  }
+
+  if (group === "workspace" && action === "delete") {
+    const args = parseNamedArgs(rest);
+    const workspaceId = requireValue(args.id, "--id");
+    const removed = removeWorkspaceAllowlist(db, workspaceId);
+    if (!removed) {
+      throw new Error(`CK_WORKSPACE_NOT_FOUND: ${workspaceId}`);
+    }
+    if (parsed.json) {
+      printJson({ ok: true, workspaceId });
+    } else {
+      console.log(`removed workspace ${workspaceId}`);
+    }
+    return { code: 0 };
+  }
+
   throw new Error(`CK_UNKNOWN_COMMAND: ${parsed.command.join(" ")}`);
+}
+
+async function runServe(parsed: ParsedArgs): Promise<CommandResult> {
+  const args = parseNamedArgs(parsed.command.slice(1));
+  const home = requireHome(parsed.home);
+  const port = args.port ? parsePort(args.port, "--port") : 5173;
+  const localToken = createLocalToken();
+  const api = createDashboardApi({ home, token: localToken.token, tokenHash: localToken.tokenHash });
+  const publicDir = findDashboardPublicDir();
+  const running = await listenDashboardApp(api, { port, publicDir });
+  if (parsed.json) {
+    printJson({
+      home,
+      host: running.host,
+      port: running.port,
+      tokenPresent: localToken.token.length > 0,
+      url: running.url
+    });
+  } else {
+    console.log(`codex-kanban running at ${running.url}`);
+  }
+  if (hasFlag(parsed.command, "--smoke")) {
+    await running.close();
+    return { code: 0 };
+  }
+  await waitForShutdown(running.close);
+  return { code: 0 };
 }
 
 function parseArgs(argv: string[]): ParsedArgs {
@@ -279,11 +443,20 @@ function ensureDefaultBoard(db: DatabaseSync): void {
   db.prepare("INSERT OR IGNORE INTO boards (id, name) VALUES (?, ?)").run("board_default", "Default board");
 }
 
-function listTasks(db: DatabaseSync) {
-  return db
-    .prepare("SELECT * FROM tasks ORDER BY created_at ASC, id ASC")
-    .all()
-    .map((row) => rowToTask(row as Record<string, unknown>));
+function listTasks(db: DatabaseSync, status: TaskStatus | null = null, search: string | null = null) {
+  const query =
+    status === null
+      ? db.prepare("SELECT * FROM tasks ORDER BY created_at ASC, id ASC")
+      : db.prepare("SELECT * FROM tasks WHERE status = ? ORDER BY created_at ASC, id ASC");
+  const rows = status === null ? query.all() : query.all(status);
+  const tasks = rows.map((row) => rowToTask(row as Record<string, unknown>));
+  if (!search) {
+    return tasks;
+  }
+  const needle = search.toLocaleLowerCase();
+  return tasks.filter(
+    (task) => task.title.toLocaleLowerCase().includes(needle) || task.body.toLocaleLowerCase().includes(needle)
+  );
 }
 
 function requireTask(db: DatabaseSync, taskId: string) {
@@ -316,6 +489,20 @@ function addComment(db: DatabaseSync, taskId: string, author: string, body: stri
   }
 }
 
+function listComments(db: DatabaseSync, taskId: string) {
+  requireTask(db, taskId);
+  return db
+    .prepare("SELECT * FROM task_comments WHERE task_id = ? ORDER BY created_at ASC, id ASC")
+    .all(taskId)
+    .map((row) => ({
+      id: String((row as Record<string, unknown>).id),
+      task_id: String((row as Record<string, unknown>).task_id),
+      author: String((row as Record<string, unknown>).author),
+      body: String((row as Record<string, unknown>).body),
+      created_at: String((row as Record<string, unknown>).created_at)
+    }));
+}
+
 function listAllRuns(db: DatabaseSync) {
   return db
     .prepare("SELECT * FROM task_runs ORDER BY started_at ASC, id ASC")
@@ -330,6 +517,111 @@ function listAllRuns(db: DatabaseSync) {
       finished_at: nullableString((row as Record<string, unknown>).finished_at),
       metadata_json: nullableString((row as Record<string, unknown>).metadata_json)
     }));
+}
+
+function listTaskRunLogs(db: DatabaseSync, taskId: string) {
+  requireTask(db, taskId);
+  ensureRunLogsTable(db);
+  return db
+    .prepare("SELECT * FROM task_run_logs WHERE task_id = ? ORDER BY created_at ASC, id ASC")
+    .all(taskId)
+    .map((row) => ({
+      id: String((row as Record<string, unknown>).id),
+      task_id: String((row as Record<string, unknown>).task_id),
+      run_id: String((row as Record<string, unknown>).run_id),
+      stream: String((row as Record<string, unknown>).stream),
+      body: String((row as Record<string, unknown>).body),
+      created_at: String((row as Record<string, unknown>).created_at)
+    }));
+}
+
+function ensureRunLogsTable(db: DatabaseSync): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS task_run_logs (
+      id TEXT PRIMARY KEY,
+      task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+      run_id TEXT NOT NULL REFERENCES task_runs(id) ON DELETE CASCADE,
+      stream TEXT NOT NULL CHECK (stream IN ('stdout_jsonl', 'stderr', 'final_message')),
+      body TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    )
+  `);
+}
+
+function readDashboardSettings(db: DatabaseSync, home: string): Record<string, unknown> {
+  const stored = readStoredDashboardSettings(db);
+  return {
+    boardHome: home,
+    codexExecutablePath: stored.codexExecutablePath,
+    workspacePath: stored.workspacePath
+  };
+}
+
+function saveDashboardSettings(
+  db: DatabaseSync,
+  home: string,
+  input: { codexExecutablePath: string; workspacePath: string }
+): Record<string, unknown> {
+  const workspace = upsertWorkspace(db, input.workspacePath);
+  const value = {
+    codexExecutablePath: input.codexExecutablePath,
+    codexConfigMode: "inherit",
+    liveModeEnabled: true,
+    liveExecutorWorkspaceId: workspace.id,
+    liveMutationAcknowledged: true,
+    workspacePath: workspace.path
+  };
+  db.prepare(
+    `
+      INSERT INTO settings (key, value_json, updated_at)
+      VALUES (?, ?, ?)
+      ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at
+    `
+  ).run("dashboard", JSON.stringify(value), new Date().toISOString());
+  return readDashboardSettings(db, home);
+}
+
+function readStoredDashboardSettings(db: DatabaseSync): { codexExecutablePath: string; workspacePath: string } {
+  const row = db.prepare("SELECT value_json FROM settings WHERE key = ?").get("dashboard");
+  if (!isRecord(row) || typeof row.value_json !== "string") {
+    return { codexExecutablePath: "codex", workspacePath: "" };
+  }
+  try {
+    const value: unknown = JSON.parse(row.value_json);
+    if (!isRecord(value)) {
+      return { codexExecutablePath: "codex", workspacePath: "" };
+    }
+    return {
+      codexExecutablePath: typeof value.codexExecutablePath === "string" ? value.codexExecutablePath : "codex",
+      workspacePath: typeof value.workspacePath === "string" ? value.workspacePath : ""
+    };
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return { codexExecutablePath: "codex", workspacePath: "" };
+    }
+    throw error;
+  }
+}
+
+function listWorkspaces(db: DatabaseSync) {
+  return db
+    .prepare("SELECT id, path, created_at FROM workspace_allowlist ORDER BY created_at ASC, id ASC")
+    .all()
+    .map((row) => ({
+      id: String((row as Record<string, unknown>).id),
+      path: String((row as Record<string, unknown>).path),
+      created_at: String((row as Record<string, unknown>).created_at)
+    }));
+}
+
+function upsertWorkspace(db: DatabaseSync, workspacePath: string): { id: string; path: string } {
+  const canonical = realpathSync(workspacePath);
+  const existing = db.prepare("SELECT id, path FROM workspace_allowlist WHERE path = ?").get(canonical);
+  if (isRecord(existing) && typeof existing.id === "string" && typeof existing.path === "string") {
+    return { id: existing.id, path: existing.path };
+  }
+  const added = addWorkspaceAllowlist(db, workspacePath);
+  return { id: added.id, path: added.path };
 }
 
 function dispatchOnce(db: DatabaseSync, input: { max: number; owner: string; fixture: string }) {
@@ -412,10 +704,7 @@ function countRows(db: DatabaseSync, table: string): number {
 }
 
 function requireHome(home: string | null): string {
-  if (!home) {
-    throw new Error("CK_MISSING_HOME: pass --home <path>");
-  }
-  return home;
+  return home ?? process.env.CODEX_KANBAN_HOME ?? defaultDashboardHome();
 }
 
 function requireValue(value: string | null | undefined, flag: string): string {
@@ -429,6 +718,14 @@ function parsePositiveInt(value: string | null | undefined, flag: string): numbe
   const parsed = Number.parseInt(requireValue(value, flag), 10);
   if (!Number.isFinite(parsed) || parsed <= 0) {
     throw new Error(`CK_INVALID_NUMBER: ${flag}`);
+  }
+  return parsed;
+}
+
+function parsePort(value: string | null | undefined, flag: string): number {
+  const parsed = Number.parseInt(requireValue(value, flag), 10);
+  if (!Number.isInteger(parsed) || parsed < 0 || parsed > 65_535) {
+    throw new Error(`CK_INVALID_PORT: ${flag}`);
   }
   return parsed;
 }
@@ -457,6 +754,39 @@ function nullableString(value: unknown): string | null {
   return value === null || value === undefined ? null : String(value);
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isPromise(value: CommandResult | Promise<CommandResult>): value is Promise<CommandResult> {
+  return typeof (value as { then?: unknown }).then === "function";
+}
+
+function findDashboardPublicDir(): string {
+  const moduleDir = dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    join(moduleDir, "../../../apps/dashboard/dist/client"),
+    join(moduleDir, "../../apps/dashboard/dist/client"),
+    join(process.cwd(), "apps/dashboard/dist/client"),
+    join(process.cwd(), "apps/dashboard")
+  ];
+  const found = candidates.find((candidate) => existsSync(join(candidate, "index.html")));
+  if (!found) {
+    throw new Error("CK_DASHBOARD_ASSETS_MISSING: run pnpm --filter @codex-kanban/dashboard build");
+  }
+  return found;
+}
+
+function waitForShutdown(close: () => Promise<void>): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const shutdown = (): void => {
+      close().then(resolve).catch(reject);
+    };
+    process.once("SIGINT", shutdown);
+    process.once("SIGTERM", shutdown);
+  });
+}
+
 function cryptoRandomId(): string {
   return Array.from({ length: 12 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
 }
@@ -467,5 +797,16 @@ function sleep(ms: number): void {
 
 const isDirectRun = process.argv[1] ? pathToFileURL(process.argv[1]).href === import.meta.url : false;
 if (isDirectRun) {
-  process.exitCode = runCli();
+  const result = runCli();
+  if (isPromiseLikeNumber(result)) {
+    void result.then((code) => {
+      process.exitCode = code;
+    });
+  } else {
+    process.exitCode = result;
+  }
+}
+
+function isPromiseLikeNumber(value: number | Promise<number>): value is Promise<number> {
+  return typeof (value as { then?: unknown }).then === "function";
 }

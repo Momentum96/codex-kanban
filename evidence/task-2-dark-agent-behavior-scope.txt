@@ -1,0 +1,7 @@
+PASS task-2-dark-agent-behavior-scope=qualified
+note=Option A implementation scope was visual contract/CSS/materiality smoke. Behavior files remain dirty from prior worktree state; no new intentional behavior edits were made for Option A.
+ M apps/dashboard/src/App.tsx
+ M apps/dashboard/src/ui-state.ts
+ M apps/dashboard/src/ui.test.ts
+?? apps/dashboard/src/BoardControls.tsx
+?? apps/dashboard/src/TaskCard.tsx

@@ -1,0 +1,30 @@
+sdk_migration_intended_files<<EOF
+apps/dashboard/src/api-worker.ts
+packages/worker/package.json
+pnpm-lock.yaml
+packages/worker/src/codex-sdk-source.ts
+packages/worker/src/event-source-runtime.ts
+packages/worker/src/sdk-runtime.test.ts
+packages/worker/src/index.ts
+packages/worker/src/run-artifacts.ts
+packages/worker/src/fake-codex.test.ts
+.ulw/sdk-migration-notepad.md
+evidence/sdk-*
+EOF
+full_worktree_dirty_count=290
+note=worktree had substantial pre-existing dashboard/core/evidence changes; no reset or cleanup was performed
+sdk_tracked_diff_stat<<EOF
+ packages/worker/package.json           |  3 +-
+ packages/worker/src/fake-codex.test.ts |  9 ++++
+ packages/worker/src/index.ts           | 62 +++++++++++++++++++++++++-
+ pnpm-lock.yaml                         | 79 ++++++++++++++++++++++++++++++++++
+ 4 files changed, 150 insertions(+), 3 deletions(-)
+EOF
+sdk_untracked_files<<EOF
+apps/dashboard/src/api-worker.ts
+packages/worker/src/codex-sdk-source.ts
+packages/worker/src/event-source-runtime.ts
+packages/worker/src/run-artifacts.ts
+packages/worker/src/sdk-runtime.test.ts
+.ulw/sdk-migration-notepad.md
+EOF

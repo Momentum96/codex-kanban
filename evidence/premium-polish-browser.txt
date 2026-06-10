@@ -1,0 +1,17 @@
+Browser QA channel: Playwright Chrome page.goto('http://127.0.0.1:5173/')
+PASS observable: PASS
+bodyBg=rgb(231, 236, 232)
+fontFamily=Geist, "Cabinet Grotesk", ui-sans-serif, system-ui, -apple-system, "system-ui", "Segoe UI", sans-serif
+h1FontSize=46px
+h1LetterSpacing=normal
+primaryBg=rgb(23, 22, 20)
+primaryColor=rgb(248, 251, 247)
+primaryBackgroundImage=none
+boardY=194
+columnBg=rgba(248, 251, 247, 0.72)
+columnRadius=8px
+createdCard=Premium polish QA 1780561236738
+createdCardVisible=true
+screenshot=/Users/gwjeon/mac_work/codex-kanban/evidence/premium-polish-browser.png
+screenshotBytes=137104
+cleanup=browser.close() executed in finally
